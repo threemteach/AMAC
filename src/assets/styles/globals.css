@@ -1,0 +1,73 @@
+:root {
+  --color-paper: #f8f9f4;
+  --color-forest: #143820;
+  --color-white: #f8f9f4;
+  --font-inter: "Inter Variable", Arial, sans-serif;
+  --font-dm-sans: "DM Sans Variable", Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-forest);
+  outline-offset: 2px;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-forest);
+  font-family: var(--font-inter);
+}
+
+a {
+  color: inherit;
+}
+
+html[lang="ar"] {
+  --font-arabic: "Readex Pro Variable", Tahoma, Arial, sans-serif;
+  --font-inter: var(--font-arabic);
+  --font-dm-sans: var(--font-arabic);
+}
+
+html[lang="ar"] main > section {
+  --font-bricolage: var(--font-arabic);
+  --font-myriad-pro: var(--font-arabic);
+}
+
+html[lang="ar"] h1,
+html[lang="ar"] h2,
+html[lang="ar"] h3 {
+  line-height: 1.3;
+}
+
+html[lang="ar"] main p {
+  line-height: 1.55;
+}
+
+/* Russian uses Onest for display type and Inter for reading and interface text. */
+html[lang="ru"] {
+  --font-russian-display: "Onest Variable", var(--font-inter);
+  --font-dm-sans: var(--font-inter);
+}
+
+html[lang="ru"] main > section {
+  --font-bricolage: var(--font-russian-display);
+  --font-myriad-pro: var(--font-inter);
+}
+
+html:where([lang="fr"], [lang="de"], [lang="it"], [lang="ru"], [lang="es"]) main {
+  overflow-wrap: anywhere;
+}

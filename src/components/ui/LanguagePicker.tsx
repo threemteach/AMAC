@@ -1,0 +1,70 @@
+"use client";
+
+import { useRef } from "react";
+import {
+  aboutPath,
+  categoryPath,
+  contactPath,
+  enquiryPath,
+  homePaths,
+  journalPath,
+  languageNames,
+  localeLabels,
+  productPath,
+  productsPath,
+  type Category,
+  type EnquiryKind,
+  type Locale,
+  type SiteView,
+} from "@/i18n/config";
+import styles from "@/components/layout/SiteHeader.module.css";
+
+export function LanguagePicker({ locale, view, slug, category, enquiryKind, availableLocales }: {
+  locale: Locale; view: SiteView; slug?: string; category?: Category; enquiryKind?: EnquiryKind; availableLocales?: Locale[];
+}) {
+  const picker = useRef<HTMLDetailsElement>(null);
+  const trigger = useRef<HTMLElement>(null);
+  function link(language: Locale) {
+    if (view === "home") return homePaths[language];
+    if (view === "products") return category ? categoryPath(language, category) : productsPath(language);
+    if (view === "about") return aboutPath(language);
+    if (view === "contact") return enquiryKind && enquiryKind !== "product" ? enquiryPath(language, enquiryKind) : contactPath(language);
+    if (view === "journal" || view === "article") return journalPath(language, availableLocales?.includes(language) ? slug : undefined);
+    return slug ? productPath(language, slug, category) : productsPath(language);
+  }
+
+  return (
+    <details
+      ref={picker}
+      className={styles.languagePicker}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !picker.current?.open) return;
+        event.preventDefault();
+        picker.current.open = false;
+        trigger.current?.focus();
+      }}
+    >
+      <summary ref={trigger} className={styles.language} aria-label={localeLabels[locale].language}>
+        {languageNames[locale]}
+      </summary>
+      <ul className={styles.languageOptions}>
+        {(Object.keys(languageNames) as Locale[]).map((language) => (
+          <li key={language}>
+            <a
+              href={link(language)}
+              hrefLang={language}
+              lang={language}
+              dir={language === "ar" ? "rtl" : "ltr"}
+              aria-current={language === locale ? "page" : undefined}
+            >
+              {languageNames[language]}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}

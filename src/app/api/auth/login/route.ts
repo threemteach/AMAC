@@ -1,55 +1,44 @@
-import { NextResponse } from 'next/server';
-import { getAdminUser } from '@/lib/db';
-import { hashPassword, createSessionToken, SESSION_COOKIE_NAME } from '@/lib/auth';
+import { NextResponse } from "next/server";
+import { createSessionToken, SESSION_COOKIE, verifyPassword } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { ensureInitialData } from "@/lib/seed";
 
 export async function POST(request: Request) {
   try {
-    const { email, password } = await request.json();
+    const body = (await request.json()) as { email?: string; password?: string };
+    const email = body.email?.toLowerCase().trim() || "";
+    const password = body.password || "";
 
     if (!email || !password) {
-      return NextResponse.json(
-        { success: false, message: 'Email and password are required' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Email and password are required." }, { status: 400 });
     }
 
-    const admin = getAdminUser();
-    const inputHash = hashPassword(password);
+    await ensureInitialData();
+    const user = await prisma.adminUser.findUnique({ where: { email } });
 
-    if (email.toLowerCase().trim() !== admin.email.toLowerCase().trim() || inputHash !== admin.passwordHash) {
-      return NextResponse.json(
-        { success: false, message: 'Invalid email or password' },
-        { status: 401 }
-      );
+    if (!user || !verifyPassword(password, user.passwordHash)) {
+      return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
     }
 
-    const token = createSessionToken(admin.email);
+    const token = createSessionToken(user.id, user.email);
     const response = NextResponse.json({
       success: true,
-      message: 'Logged in successfully',
-      user: {
-        id: admin.id,
-        email: admin.email,
-        name: admin.name,
-        role: admin.role,
-      },
+      user: { id: user.id, email: user.email, name: user.name, role: user.role },
     });
 
     response.cookies.set({
-      name: SESSION_COOKIE_NAME,
+      name: SESSION_COOKIE,
       value: token,
       httpOnly: true,
-      path: '/',
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 7, // 7 days
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 7 * 24 * 60 * 60,
     });
 
     return response;
   } catch (error) {
-    return NextResponse.json(
-      { success: false, message: 'Internal server error' },
-      { status: 500 }
-    );
+    console.error("Login error:", error);
+    return NextResponse.json({ error: "Database connection failed. Check DATABASE_URL." }, { status: 500 });
   }
 }

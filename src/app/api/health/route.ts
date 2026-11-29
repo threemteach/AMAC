@@ -1,11 +1,20 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
 
 export async function GET() {
+  let dbStatus = "disconnected";
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    dbStatus = "connected";
+  } catch (error) {
+    dbStatus = error instanceof Error ? error.message : "connection_error";
+  }
+
   return NextResponse.json({
-    status: 'healthy',
-    service: 'AMAC Group API & Website',
-    timestamp: new Date().toISOString(),
+    status: "ok",
+    service: "AMAC Group API",
     nodeVersion: process.version,
-    environment: process.env.NODE_ENV || 'production',
+    database: dbStatus,
+    timestamp: new Date().toISOString(),
   });
 }

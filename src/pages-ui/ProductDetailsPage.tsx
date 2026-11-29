@@ -1,0 +1,53 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { MotionReveal } from "@/components/ui/MotionReveal";
+import { getContactCopy } from "@/data/contact";
+import { getBaseHomeContent } from "@/data/home-localized";
+import { ContactBanner } from "@/features/home/contact-banner";
+import { ProductDetails } from "@/features/products/product-details";
+import styles from "@/features/products/product-details.module.css";
+import { ProductSwitcher } from "@/features/products/product-switcher";
+import { categoryPath, homePaths, productsPath, type Category, type Locale, type ProductId } from "@/i18n/config";
+import { fetchCatalog, fetchProductDetails } from "@/services/products.service";
+
+export function ProductDetailsPage({ locale, id, category }: { locale: Locale; id: ProductId; category?: Category }) {
+  const product = fetchProductDetails(locale, id);
+  if (!product) notFound();
+  const catalog = fetchCatalog(locale);
+  const catalogItem = catalog.products.find((entry) => entry.id === id);
+  const activeCategory = catalogItem?.category ?? category;
+  if (category && activeCategory && category !== activeCategory) notFound();
+
+  const categoryCard = catalog.categories.find((entry) => entry.id === activeCategory);
+  const [homeLabel, productsLabel] = getBaseHomeContent(locale).header.navigation;
+  const choices = catalog.products.map(({ id, title, category }) => ({ id, title, category }));
+
+  return (
+    <>
+      <SiteHeader locale={locale} view="product" slug={id} category={activeCategory} />
+      <main>
+        <div className={styles.container}>
+          <div className={styles.productNavigation}>
+            <nav className={styles.breadcrumb} aria-label={productsLabel}>
+              <ol>
+                <li><Link href={homePaths[locale]}>{homeLabel}</Link></li>
+                <li><Link href={productsPath(locale)}>{productsLabel}</Link></li>
+                {activeCategory && categoryCard && (
+                  <li><Link href={categoryPath(locale, activeCategory)}>{categoryCard.title}</Link></li>
+                )}
+                <li aria-current="page">{product.title}</li>
+              </ol>
+            </nav>
+            <ProductSwitcher key={id} locale={locale} current={id} choices={choices} />
+          </div>
+          <ProductDetails key={id} product={product} locale={locale} contactCopy={getContactCopy(locale)} />
+        </div>
+        <ContactBanner locale={locale} kind="product" product={id} />
+      </main>
+      <SiteFooter locale={locale} />
+      <MotionReveal key={id} />
+    </>
+  );
+}

@@ -1,0 +1,285 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { languageNames, type Locale } from "@/i18n/config";
+import { loadPreviewCms, publishPreviewCms } from "@/services/admin.service";
+import { deleteQuote, getQuotes, updateQuoteNotes, updateQuoteStatus } from "@/services/quotes.service";
+import type { CmsContent } from "@/types/cms";
+import type { ClientQuote } from "@/types/quote";
+import { ArticlesEditor, ProductsEditor } from "./admin-entries";
+import { Field, ImageField, SelectField } from "./admin-fields";
+import { adminUiCopy, type AdminUiLang } from "./admin-i18n";
+import { QuotesManager } from "./admin-quotes";
+import styles from "./admin.module.css";
+
+type Tab = "overview" | "products" | "quotes" | "articles" | "certificates";
+
+export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; onSignOut?: () => void }) {
+  const [uiLang, setUiLang] = useState<AdminUiLang>("ar");
+  const [tab, setTab] = useState<Tab>("overview");
+  const [locale, setLocale] = useState<Locale>("en");
+  const [content, setContent] = useState(() => loadPreviewCms(initial));
+  const [saved, setSaved] = useState(() => loadPreviewCms(initial));
+  const [quotes, setQuotes] = useState<ClientQuote[]>(() => getQuotes());
+  const [uploads, setUploads] = useState(0);
+  const [publishing, setPublishing] = useState(false);
+  const [status, setStatus] = useState("");
+  const [error, setError] = useState("");
+  const signingOut = useRef(false);
+
+  const t = adminUiCopy[uiLang];
+  const dirty = saved !== content;
+  const onBusy = (change: number) => setUploads((value) => value + change);
+  const edit = (update: (current: CmsContent) => CmsContent) => {
+    setContent(update);
+    setStatus("");
+    setError("");
+  };
+
+  useEffect(() => {
+    fetch("/api/admin/quotes")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.quotes) setQuotes(data.quotes);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!dirty) return;
+    function confirmLeave(event: BeforeUnloadEvent) {
+      if (!signingOut.current) event.preventDefault();
+    }
+    window.addEventListener("beforeunload", confirmLeave);
+    return () => window.removeEventListener("beforeunload", confirmLeave);
+  }, [dirty]);
+
+  async function publish() {
+    if (uploads || publishing || !dirty) return;
+    const snapshot = content;
+    setPublishing(true);
+    setError("");
+    setStatus("");
+    try {
+      const response = await fetch("/api/admin/content", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(snapshot),
+      });
+      if (response.ok) {
+        const result = await response.json();
+        const next = { ...snapshot, revision: result.revision as number };
+        setContent((current) => current === snapshot ? next : { ...current, revision: next.revision });
+        setSaved(next);
+        setStatus(t.savedMsg);
+      } else {
+        const result = await publishPreviewCms(snapshot);
+        const next = { ...snapshot, revision: result.revision };
+        setContent((current) => current === snapshot ? next : { ...current, revision: next.revision });
+        setSaved(next);
+        setStatus(t.savedMsg);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.saveErr);
+    } finally {
+      setPublishing(false);
+    }
+  }
+
+  async function signOut() {
+    if (dirty && !window.confirm(t.confirmLeave)) return;
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    signingOut.current = true;
+    if (onSignOut) onSignOut();
+    else window.location.replace("/admin");
+  }
+
+  function editCertificate(index: number, change: Partial<CmsContent["certificates"][number]>) {
+    edit((current) => ({
+      ...current, certificates: current.certificates.map((item, i) => i === index ? { ...item, ...change } : item),
+    }));
+  }
+
+  const publishedProducts = content.products.filter((entry) => entry.published).length;
+  const publishedArticles = content.articles.filter((entry) => entry.published).length;
+  const newQuotes = quotes.filter((entry) => entry.status === "new").length;
+
+  return (
+    <div className={styles.shell} lang={uiLang} dir={uiLang === "ar" ? "rtl" : "ltr"}>
+      <aside className={styles.sidebar}>
+        <div className={styles.brand}>
+          <Image src="/images/amac-logo.svg" alt="AMAC Group" width={116} height={51} unoptimized />
+          <span>{t.brandSub}</span>
+        </div>
+        <nav aria-label={t.navLabel} className={styles.nav}>
+          {(Object.keys(t.tabs) as Tab[]).map((id) => (
+            <button type="button" key={id} aria-current={id === tab ? "page" : undefined} onClick={() => setTab(id)}>
+              <span>{t.tabs[id]}</span>
+              {id === "quotes" && newQuotes > 0 && <span className={styles.badge}>{newQuotes}</span>}
+            </button>
+          ))}
+        </nav>
+        <div className={styles.sidebarEnd}>
+          <div className={styles.uiLangSwitch} role="group" aria-label={t.uiLangLabel}>
+            <button type="button" aria-pressed={uiLang === "ar"} onClick={() => setUiLang("ar")}>العربية</button>
+            <button type="button" aria-pressed={uiLang === "en"} onClick={() => setUiLang("en")}>English</button>
+          </div>
+          <a href="/" target="_blank" rel="noreferrer">{t.viewSite}</a>
+          <button type="button" onClick={signOut}>{t.signOut}</button>
+        </div>
+      </aside>
+
+      <main className={styles.main}>
+        <header className={styles.toolbar}>
+          <h1>{t.tabs[tab]}</h1>
+          <div className={styles.tools}>
+            {(tab === "products" || tab === "articles") && (
+              <SelectField label={t.contentLang} value={locale} onChange={(value) => setLocale(value as Locale)}>
+                {(Object.keys(languageNames) as Locale[]).map((lang) => <option key={lang} value={lang}>{languageNames[lang]}</option>)}
+              </SelectField>
+            )}
+            {(tab === "products" || tab === "articles" || tab === "certificates") && (
+              <button type="button" className={styles.primary} disabled={!dirty || publishing || uploads > 0} onClick={publish}>
+                {publishing ? t.publishing : t.publish}
+              </button>
+            )}
+          </div>
+        </header>
+
+        <div className={styles.status} aria-live="polite">
+          {error ? <p className={styles.error} role="alert">{error}</p> : <p>{status || (uploads ? t.uploadingMsg : dirty ? t.dirtyMsg : t.cleanMsg)}</p>}
+        </div>
+
+        {tab === "overview" && (
+          <>
+            <section className={styles.welcome}>
+              <div>
+                <p>AMAC GROUP</p>
+                <h2>{t.welcomeTitle}</h2>
+                <p>{t.welcomeDesc}</p>
+              </div>
+            </section>
+            <div className={styles.stats}>
+              <article className={styles.statCard} onClick={() => setTab("products")} style={{ cursor: "pointer" }}>
+                <strong>{publishedProducts}</strong>
+                <span>{t.stats.products}</span>
+              </article>
+              <article className={styles.statCard} onClick={() => setTab("quotes")} style={{ cursor: "pointer" }}>
+                <strong>{newQuotes}</strong>
+                <span>{t.stats.quotes}</span>
+              </article>
+              <article className={styles.statCard} onClick={() => setTab("articles")} style={{ cursor: "pointer" }}>
+                <strong>{publishedArticles}</strong>
+                <span>{t.stats.articles}</span>
+              </article>
+              <article className={styles.statCard} onClick={() => setTab("certificates")} style={{ cursor: "pointer" }}>
+                <strong>{content.certificates.length}</strong>
+                <span>{t.stats.certificates}</span>
+              </article>
+            </div>
+          </>
+        )}
+
+        {tab === "products" && (
+          <ProductsEditor
+            entries={content.products}
+            locale={locale}
+            uiLang={uiLang}
+            onBusy={onBusy}
+            onAdd={(entry) => edit((current) => ({ ...current, products: [...current.products, entry] }))}
+            onChange={(slug, patch) => edit((current) => ({
+              ...current,
+              products: current.products.map((entry) => entry.slug === slug
+                ? { ...entry, ...(typeof patch === "function" ? patch(entry) : patch) } : entry),
+            }))}
+            onRemove={(slug) => edit((current) => ({ ...current, products: current.products.filter((entry) => entry.slug !== slug) }))}
+          />
+        )}
+
+        {tab === "quotes" && (
+          <QuotesManager
+            quotes={quotes}
+            uiLang={uiLang}
+            onStatusChange={async (id, nextStatus) => {
+              setQuotes((prev) => prev.map((q) => (q.id === id ? { ...q, status: nextStatus } : q)));
+              updateQuoteStatus(id, nextStatus);
+              await fetch("/api/admin/quotes", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id, status: nextStatus }),
+              }).catch(() => {});
+            }}
+            onNotesSave={async (id, notes) => {
+              setQuotes((prev) => prev.map((q) => (q.id === id ? { ...q, notes } : q)));
+              updateQuoteNotes(id, notes);
+              await fetch("/api/admin/quotes", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id, notes }),
+              }).catch(() => {});
+              setStatus(t.savedMsg);
+            }}
+            onDelete={async (id) => {
+              setQuotes((prev) => prev.filter((q) => q.id !== id));
+              deleteQuote(id);
+              await fetch(`/api/admin/quotes?id=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {});
+            }}
+          />
+        )}
+
+        {tab === "articles" && (
+          <ArticlesEditor
+            entries={content.articles}
+            locale={locale}
+            uiLang={uiLang}
+            onBusy={onBusy}
+            onAdd={(entry) => edit((current) => ({ ...current, articles: [...current.articles, entry] }))}
+            onChange={(slug, patch) => edit((current) => ({
+              ...current,
+              articles: current.articles.map((entry) => entry.slug === slug
+                ? { ...entry, ...(typeof patch === "function" ? patch(entry) : patch) } : entry),
+            }))}
+            onRemove={(slug) => edit((current) => ({ ...current, articles: current.articles.filter((entry) => entry.slug !== slug) }))}
+          />
+        )}
+
+        {tab === "certificates" && (
+          <div className={styles.sections}>
+            <section className={styles.panel}>
+              <h2>{t.certificates.heading}</h2>
+              <p className={styles.note}>{t.certificates.desc}</p>
+              <div className={styles.grid}>
+                {content.certificates.map((item, index) => (
+                  <div className={styles.subCard} key={index}>
+                    <Field label={`${t.certificates.name} ${index + 1}`} value={item.name} onChange={(name) => editCertificate(index, { name })} />
+                    <SelectField label={t.certificates.shape} value={item.shape} onChange={(value) => editCertificate(index, { shape: value === "seal" ? "seal" : "wordmark" })}>
+                      <option value="seal">{t.certificates.seal}</option>
+                      <option value="wordmark">{t.certificates.wordmark}</option>
+                    </SelectField>
+                    <ImageField label={`${t.certificates.image} ${index + 1}`} preset="certificate" value={item.image} onBusy={onBusy}
+                      onChange={(image) => editCertificate(index, { image })} />
+                    <div className={styles.fieldActions}>
+                      <button type="button" disabled={uploads > 0 || index === 0} className={styles.textButton} onClick={() => edit((current) => {
+                        const certificates = [...current.certificates];
+                        [certificates[index - 1], certificates[index]] = [certificates[index], certificates[index - 1]];
+                        return { ...current, certificates };
+                      })}>{t.certificates.moveUp}</button>
+                      <button type="button" className={styles.danger} disabled={uploads > 0}
+                        onClick={() => edit((current) => ({ ...current, certificates: current.certificates.filter((_, i) => i !== index) }))}>
+                        {t.certificates.remove}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <button className={styles.outline} type="button" onClick={() => edit((current) => ({
+                ...current, certificates: [...current.certificates, { name: "", image: "", shape: "seal" }],
+              }))}>{t.certificates.add}</button>
+            </section>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

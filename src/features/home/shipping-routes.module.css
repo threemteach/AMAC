@@ -1,0 +1,313 @@
+.section {
+  --route-ink: #244b3d;
+  padding: 0 clamp(20px, 4.17vw, 60px) clamp(45px, 4.72vw, 68px);
+  color: #203b31;
+  font-family: var(--font-myriad-pro), var(--font-inter);
+  scroll-margin-top: 16px;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0;
+  color: #657b5c;
+  font-size: clamp(12px, 1.25vw, 18px);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.heading,
+.title,
+.number {
+  font-family: var(--font-bricolage), var(--font-inter);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.heading {
+  margin: 4px 0 0;
+  font-size: clamp(34px, 5.21vw, 75px);
+}
+
+.heading span {
+  display: block;
+}
+
+.heading span + span {
+  color: #678163;
+}
+
+.intro,
+.note {
+  margin-inline: auto;
+  color: #5d785a;
+  font-size: clamp(15px, 1.39vw, 20px);
+  line-height: 1.15;
+}
+
+.intro {
+  width: min(100%, 535px);
+  margin-block: clamp(10px, 1.15vw, 17px) 0;
+}
+
+.routes {
+  --route-curve-width: clamp(4px, 0.5vw, 7px);
+  position: relative;
+  display: grid;
+  width: min(100%, 820px);
+  margin: clamp(25px, 2.4vw, 34px) auto 0;
+  padding: 0;
+  grid-template-columns: 1fr 0.88fr 1fr;
+  align-items: start;
+  list-style: none;
+}
+
+.route {
+  --route-radius-y: 24%;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-height: 0;
+  padding: clamp(16px, 1.55vw, 22px);
+  aspect-ratio: 300 / 450;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid var(--route-ink);
+  border-radius: 50% / 25% 25% var(--route-radius-y) var(--route-radius-y);
+  background: #cbd2bf;
+  color: var(--route-ink);
+  border-bottom-color: transparent;
+}
+
+.route::after,
+.route[data-route="air"]::before {
+  position: absolute;
+  right: calc(var(--route-curve-width) / -2);
+  left: calc(var(--route-curve-width) / -2);
+  height: var(--route-radius-y);
+  border: var(--route-curve-width) solid var(--route-ink);
+  pointer-events: none;
+  content: "";
+}
+
+.route::after {
+  bottom: calc(var(--route-curve-width) / -2);
+  border-top: 0;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+
+.route[data-route="air"] {
+  --route-radius-y: 22%;
+  width: 100%;
+  justify-self: center;
+  margin-top: clamp(125px, 14.5vw, 205px);
+  flex-direction: column-reverse;
+  border-radius: 50% / var(--route-radius-y) var(--route-radius-y) 23% 23%;
+  border-top-color: transparent;
+}
+
+.route[data-route="air"]::after {
+  display: none;
+}
+
+.route[data-route="air"]::before {
+  top: calc(var(--route-curve-width) / -2);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+
+.disc {
+  display: flex;
+  width: 86%;
+  min-width: 0;
+  padding-top: 20%;
+  aspect-ratio: 1;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(7px, 0.9vw, 13px);
+  border: 1px solid var(--route-ink);
+  border-radius: 50%;
+  background: #fdfdfb;
+}
+
+.route[data-route="air"] .disc {
+  padding: 0 0 12%;
+  flex-direction: column-reverse;
+}
+
+.icon {
+  display: block;
+  width: auto;
+  max-width: 52%;
+  max-height: clamp(48px, 5.3vw, 76px);
+  height: auto;
+  object-fit: contain;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(18px, 1.65vw, 24px);
+}
+
+.number {
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  display: grid;
+  width: clamp(32px, 3.2vw, 46px);
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--route-ink);
+  color: #fff;
+  font-size: clamp(20px, 2.15vw, 31px);
+  transform: translateX(-50%);
+}
+
+.route[data-route="air"] .number {
+  top: auto;
+  bottom: -1px;
+}
+
+.routeDescription {
+  margin: clamp(14px, 1.6vw, 23px) 0 0;
+  font-size: clamp(12px, 0.98vw, 14px);
+  line-height: 1.1;
+}
+
+.route[data-route="air"] .routeDescription {
+  margin: 0 0 clamp(14px, 1.6vw, 23px);
+}
+
+.note {
+  width: min(100%, 820px);
+  margin-block: clamp(27px, 2.75vw, 40px) 0;
+  font-weight: 700;
+}
+
+.action {
+  display: inline-flex;
+  width: min(100%, 418px);
+  min-height: 48px;
+  margin-top: clamp(22px, 2.56vw, 37px);
+  padding: 8px 16px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #203b31;
+  color: #fdfff9;
+  font: 700 clamp(15px, 1.25vw, 18px)/1.25 var(--font-dm-sans);
+}
+
+@media (max-width: 820px) {
+  .section {
+    padding-inline: clamp(20px, 6.15vw, 32px);
+  }
+
+  .heading {
+    font-size: clamp(29px, 7.3vw, 48px);
+  }
+
+  .routes {
+    width: min(100%, 510px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+
+  .route,
+  .route[data-route="air"] {
+    display: grid;
+    margin: 0;
+    padding: 12px;
+    aspect-ratio: auto;
+    grid-template-columns: clamp(94px, 31vw, 132px) minmax(0, 1fr);
+    gap: clamp(10px, 3vw, 19px);
+    border-width: 1px;
+    border-radius: 72px;
+  }
+
+  .route[data-route="air"] {
+    grid-template-columns: minmax(0, 1fr) clamp(94px, 31vw, 132px);
+  }
+
+  .route[data-route="air"] {
+    width: 100%;
+    border-top-color: var(--route-ink);
+  }
+
+  .route[data-route="air"]::before,
+  .route::after {
+    display: none;
+  }
+
+  .route {
+    border-bottom-color: var(--route-ink);
+  }
+
+  .disc,
+  .route[data-route="air"] .disc {
+    padding: 0;
+    flex-direction: column;
+    gap: 6px;
+    border-width: 1px;
+  }
+
+  .route[data-route="air"] .disc {
+    grid-area: 1 / 2;
+  }
+
+  .route .number,
+  .route[data-route="air"] .number {
+    top: 7px;
+    bottom: auto;
+    inset-inline-start: 7px;
+    width: 28px;
+    font-size: 18px;
+    transform: none;
+  }
+
+  .route[data-route="air"] .number {
+    inset-inline-end: 7px;
+    inset-inline-start: auto;
+  }
+
+  .title {
+    font-size: clamp(16px, 4vw, 20px);
+  }
+
+  .routeDescription,
+  .route[data-route="air"] .routeDescription {
+    margin: 0;
+    padding-inline: 3px;
+    font-size: clamp(14px, 3.7vw, 17px);
+    line-height: 1.2;
+  }
+
+  .action {
+    width: min(100%, 290px);
+    min-height: 42px;
+  }
+}
+
+/* The mobile layout gives each transport card its own scroll position. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 460px) and (max-width: 820px) {
+  .routes {
+    isolation: isolate;
+    padding-bottom: 44px;
+  }
+
+  .route {
+    position: sticky;
+    top: calc(clamp(44px, 10svh, 96px) + var(--stack-offset, 0px));
+  }
+
+  .route[data-route="air"] {
+    --stack-offset: 8px;
+    z-index: auto;
+  }
+
+  .route[data-route="sea"] {
+    --stack-offset: 16px;
+  }
+}

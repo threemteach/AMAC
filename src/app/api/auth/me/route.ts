@@ -1,21 +1,10 @@
-import { NextResponse } from 'next/server';
-import { isAuthenticated } from '@/lib/auth';
-import { getAdminUser } from '@/lib/db';
+import { NextResponse } from "next/server";
+import { getSessionAdmin } from "@/lib/auth";
 
 export async function GET() {
-  const authed = await isAuthenticated();
-  if (!authed) {
+  const user = await getSessionAdmin();
+  if (!user) {
     return NextResponse.json({ authenticated: false }, { status: 401 });
   }
-
-  const admin = getAdminUser();
-  return NextResponse.json({
-    authenticated: true,
-    user: {
-      id: admin.id,
-      email: admin.email,
-      name: admin.name,
-      role: admin.role,
-    },
-  });
+  return NextResponse.json({ authenticated: true, user });
 }

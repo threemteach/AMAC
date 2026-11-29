@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("admin")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Product {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  category         String   // "fruits" | "vegetables"
+  published        Boolean  @default(false)
+  featured         Boolean  @default(false)
+  image            String   @db.Text
+  featuredImage    String   @db.Text
+  botanicalName    String   @default("")
+  paletteJson      Json     // [surface, border, ink, accent, accentText]
+  aliasesJson      Json     // string[]
+  sizesJson        Json     // number[]
+  cutsJson         Json     // Cut[]
+  attributesJson   Json     // Attribute[]
+  translationsJson Json     // title, description, featuredDescription, origin, packaging, availability, packWeight, packagingType, packagingOptions, qualityStandards, storageConditions, seoTitle, seoDescription
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model JournalArticle {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  category         String   @default("company") // "company" | "season" | "product"
+  published        Boolean  @default(false)
+  image            String   @db.Text
+  translationsJson Json     // title, summary, imageAlt, body, seoTitle, seoDescription
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Certificate {
+  id        String   @id @default(cuid())
+  name      String
+  image     String   @db.Text
+  shape     String   @default("seal") // "seal" | "wordmark"
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ClientQuote {
+  id        String   @id @default(cuid())
+  reference String   @unique
+  name      String
+  company   String   @default("")
+  email     String
+  country   String   @default("")
+  product   String   @default("")
+  volume    String   @default("")
+  details   String   @db.Text
+  status    String   @default("new") // "new" | "contacted" | "closed"
+  notes     String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

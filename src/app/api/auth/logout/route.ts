@@ -1,19 +1,14 @@
-import { NextResponse } from 'next/server';
-import { SESSION_COOKIE_NAME } from '@/lib/auth';
+import { NextResponse } from "next/server";
+import { SESSION_COOKIE } from "@/lib/auth";
 
 export async function POST() {
-  const response = NextResponse.json({
-    success: true,
-    message: 'Logged out successfully',
-  });
-
+  const response = NextResponse.json({ success: true });
   response.cookies.set({
-    name: SESSION_COOKIE_NAME,
-    value: '',
+    name: SESSION_COOKIE,
+    value: "",
     httpOnly: true,
-    path: '/',
+    path: "/",
     maxAge: 0,
   });
-
   return response;
 }

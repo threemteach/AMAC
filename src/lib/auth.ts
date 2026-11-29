@@ -1,51 +1,70 @@
-import crypto from 'crypto';
-import { cookies } from 'next/headers';
-import { getAdminUser } from './db';
+import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { cookies } from "next/headers";
+import { prisma } from "@/lib/prisma";
 
-const SESSION_COOKIE_NAME = 'amac_admin_session';
-const SECRET_SALT = process.env.AUTH_SECRET || 'amac-secret-salt-key-2026';
+export const SESSION_COOKIE = "amac_admin_session";
+const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
+
+function getSecret() {
+  return process.env.AUTH_SECRET || "amac-group-local-dev-secret-key-at-least-32-chars";
+}
 
 export function hashPassword(password: string): string {
-  return crypto.createHash('sha256').update(password).digest('hex');
+  const salt = randomBytes(16).toString("hex");
+  const derived = scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${derived}`;
 }
 
-export function createSessionToken(email: string): string {
-  const timestamp = Date.now().toString();
-  const signature = crypto
-    .createHmac('sha256', SECRET_SALT)
-    .update(`${email}:${timestamp}`)
-    .digest('hex');
-  return Buffer.from(JSON.stringify({ email, timestamp, signature })).toString('base64');
+export function verifyPassword(password: string, storedHash: string): boolean {
+  const [salt, key] = storedHash.split(":");
+  if (!salt || !key) return false;
+  const derived = scryptSync(password, salt, 64);
+  const keyBuf = Buffer.from(key, "hex");
+  if (derived.length !== keyBuf.length) return false;
+  return timingSafeEqual(derived, keyBuf);
 }
 
-export function verifySessionToken(token: string): boolean {
+export function createSessionToken(userId: string, email: string): string {
+  const exp = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
+  const payload = Buffer.from(JSON.stringify({ userId, email, exp })).toString("base64url");
+  const sig = createHmac("sha256", getSecret()).update(payload).digest("base64url");
+  return `${payload}.${sig}`;
+}
+
+export function verifySessionToken(token: string | undefined): { userId: string; email: string } | null {
+  if (!token) return null;
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  const expectedSig = createHmac("sha256", getSecret()).update(payload).digest("base64url");
+  const sigBuf = Buffer.from(sig);
+  const expectedBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expectedBuf.length || !timingSafeEqual(sigBuf, expectedBuf)) return null;
+
   try {
-    const raw = Buffer.from(token, 'base64').toString('utf-8');
-    const { email, timestamp, signature } = JSON.parse(raw);
-
-    const expectedSignature = crypto
-      .createHmac('sha256', SECRET_SALT)
-      .update(`${email}:${timestamp}`)
-      .digest('hex');
-
-    if (signature !== expectedSignature) return false;
-
-    // Token expires in 7 days
-    const age = Date.now() - parseInt(timestamp, 10);
-    if (age > 7 * 24 * 60 * 60 * 1000) return false;
-
-    const admin = getAdminUser();
-    return admin.email === email;
+    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      userId: string;
+      email: string;
+      exp: number;
+    };
+    if (!parsed.exp || parsed.exp < Math.floor(Date.now() / 1000)) return null;
+    return { userId: parsed.userId, email: parsed.email };
   } catch {
-    return false;
+    return null;
   }
 }
 
-export async function isAuthenticated(): Promise<boolean> {
+export async function getSessionAdmin() {
   const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  if (!token) return false;
-  return verifySessionToken(token);
+  const token = cookieStore.get(SESSION_COOKIE)?.value;
+  const session = verifySessionToken(token);
+  if (!session) return null;
+  try {
+    return await prisma.adminUser.findUnique({
+      where: { id: session.userId },
+      select: { id: true, email: true, name: true, role: true },
+    });
+  } catch {
+    return null;
+  }
 }
-
-export { SESSION_COOKIE_NAME };
