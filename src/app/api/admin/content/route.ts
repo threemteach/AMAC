@@ -22,7 +22,7 @@ export async function PUT(request: Request) {
     const body = (await request.json()) as CmsContent;
 
     const [prevProducts, prevArticles, prevCerts] = await Promise.all([
-      prisma.product.findMany({ select: { image: true, featuredImage: true, cutsJson: true } }),
+      prisma.product.findMany({ select: { image: true, featuredImage: true, cutsJson: true, translationsJson: true } }),
       prisma.journalArticle.findMany({ select: { image: true } }),
       prisma.certificate.findMany({ select: { image: true } }),
     ]);
@@ -36,6 +36,10 @@ export async function PUT(request: Request) {
       trackUrl(p.featuredImage);
       const cuts = Array.isArray(p.cutsJson) ? (p.cutsJson as Array<{ image?: string }>) : [];
       for (const c of cuts) trackUrl(c?.image);
+      const t = (p.translationsJson || {}) as { gallery?: unknown };
+      if (Array.isArray(t.gallery)) {
+        for (const g of t.gallery) if (typeof g === "string") trackUrl(g);
+      }
     }
     for (const a of prevArticles) trackUrl(a.image);
     for (const c of prevCerts) trackUrl(c.image);
@@ -61,6 +65,7 @@ export async function PUT(request: Request) {
               title: item.title,
               description: item.description,
               featuredDescription: item.featuredDescription,
+              gallery: item.gallery ?? [],
               origin: item.origin,
               packaging: item.packaging,
               availability: item.availability,

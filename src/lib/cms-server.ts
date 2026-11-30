@@ -27,6 +27,7 @@ export async function loadCmsFromDb(): Promise<CmsContent> {
       featured: row.featured,
       image: row.image,
       featuredImage: row.featuredImage,
+      gallery: Array.isArray(t.gallery) ? (t.gallery as string[]) : [],
       botanicalName: row.botanicalName,
       palette: row.paletteJson as CmsProduct["palette"],
       aliases: row.aliasesJson as CmsProduct["aliases"],

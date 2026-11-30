@@ -26,7 +26,7 @@ const articleSections = z.array(z.tuple([short, text])).max(25);
 const product = z.object({
   slug, category: z.enum(categoryIds), published: z.boolean(), featured: z.boolean(), title: translatedName,
   description: localized, featuredDescription: localized,
-  image, featuredImage: image, palette: z.tuple([hex, hex, hex, hex, hex]),
+  image, featuredImage: image, gallery: z.array(image).max(12).optional(), palette: z.tuple([hex, hex, hex, hex, hex]),
   aliases: tags, sizes: z.array(z.number().positive().max(10000)).max(35),
   cuts: z.array(z.object({ id: slug, label: translatedName, image, illustrative: z.boolean() })).min(1).max(30),
   botanicalName: short, origin: localized, packaging: localized, availability: localized,

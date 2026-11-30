@@ -177,6 +177,7 @@ export function getProductDetails(locale: Locale, id: ProductId) {
       storageConditions: contentText(entry?.storageConditions, locale, defaults.storageConditions),
     },
     cuts: product.cuts.map((cut) => ({ ...cut, image: cut.image || product.image })),
+    gallery: (entry?.gallery ?? []).filter(Boolean),
     attributes: product.attributes,
     sizes: product.sizes,
     defaultCut: strawberry ? Math.max(0, product.cuts.findIndex((cut) => cut.id === "diced")) : 0,

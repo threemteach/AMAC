@@ -29,9 +29,10 @@ export function ProductDetails({
   locale: Locale;
   contactCopy: ContactCopy;
 }) {
-  const { id, title, botanicalName, copy, extraLabels, extraSpecs, cuts, sizes, defaultCut, defaultSize, enquiry } = product;
+  const { id, title, botanicalName, copy, extraLabels, extraSpecs, cuts, gallery, sizes, defaultCut, defaultSize, enquiry } = product;
   const savedProductKey = "amac:saved-" + id;
   const [cutIndex, setCutIndex] = useState(defaultCut);
+  const [selectedGalleryIndex, setSelectedGalleryIndex] = useState<number | null>(null);
   const [hasChangedCut, setHasChangedCut] = useState(false);
   const [size, setSize] = useState<number | undefined>(defaultSize);
   const [savedSelection, setSavedSelection] = useState<string | null>(null);
@@ -63,10 +64,34 @@ export function ProductDetails({
   }, [cuts, savedProductKey, sizes]);
 
   function chooseCut(index: number) {
+    setSelectedGalleryIndex(null);
     if (index === cutIndex) return;
     setHasChangedCut(true);
     setCutIndex(index);
   }
+
+  const galleryItems = [
+    ...cuts.map((option, index) => ({
+      key: `cut-${option.id}`,
+      image: option.image,
+      label: option.label,
+      position: option.position,
+      illustrative: option.illustrative,
+      cutIndex: index,
+    })),
+    ...(gallery ?? []).map((img, index) => ({
+      key: `sub-${index}`,
+      image: img,
+      label: `${title} ${index + 1}`,
+      position: undefined,
+      illustrative: false,
+      cutIndex: undefined as number | undefined,
+    })),
+  ];
+
+  const activePhoto = selectedGalleryIndex !== null && galleryItems[selectedGalleryIndex]
+    ? galleryItems[selectedGalleryIndex]
+    : { key: `cut-${cut.id}`, image: cut.image, label: cut.label, position: cut.position, illustrative: cut.illustrative };
 
   function toggleSavedSelection() {
     const next = saved ? null : selection;
@@ -110,36 +135,45 @@ export function ProductDetails({
 
   return (
     <>
-      <section className={styles.overview} aria-labelledby="product-title" data-gallery={cuts.length > 1 ? "multiple" : "single"}>
+      <section className={styles.overview} aria-labelledby="product-title" data-gallery={galleryItems.length > 1 ? "multiple" : "single"}>
         <figure data-reveal className={styles.gallery} aria-label={copy.gallery}>
           <div className={styles.mainPhoto}>
             <Image
-              key={cut.id}
-              className={hasChangedCut ? styles.cutPhoto : undefined}
+              key={activePhoto.key}
+              className={hasChangedCut || selectedGalleryIndex !== null ? styles.cutPhoto : undefined}
               onLoad={(event) => { event.currentTarget.dataset.ready = "true"; }}
-              src={cut.image}
-              alt={title + " · " + cut.label}
+              src={activePhoto.image}
+              alt={title + " · " + activePhoto.label}
               fill
               loading="eager"
-              sizes={cuts.length > 1 ? "(max-width: 760px) 92vw, (max-width: 1440px) 38vw, 540px" : "(max-width: 760px) 92vw, 46vw"}
-              style={{ objectPosition: cut.position }}
+              sizes={galleryItems.length > 1 ? "(max-width: 760px) 92vw, (max-width: 1440px) 38vw, 540px" : "(max-width: 760px) 92vw, 46vw"}
+              style={{ objectPosition: activePhoto.position }}
             />
-            {cut.illustrative && <span className={styles.photoNote}>{copy.referencePhoto}</span>}
+            {activePhoto.illustrative && <span className={styles.photoNote}>{copy.referencePhoto}</span>}
           </div>
-          {cuts.length > 1 && (
+          {galleryItems.length > 1 && (
             <ul className={styles.thumbnails}>
-              {cuts.map((option, index) => (
-                <li key={option.id}>
-                  <button
-                    type="button"
-                    aria-label={option.label}
-                    aria-pressed={cutIndex === index}
-                    onClick={() => chooseCut(index)}
-                  >
-                    <Image src={option.image} alt="" fill sizes="100px" style={{ objectPosition: option.position }} />
-                  </button>
-                </li>
-              ))}
+              {galleryItems.map((option, index) => {
+                const pressed = selectedGalleryIndex !== null ? selectedGalleryIndex === index : option.cutIndex === cutIndex;
+                return (
+                  <li key={option.key}>
+                    <button
+                      type="button"
+                      aria-label={option.label}
+                      aria-pressed={pressed}
+                      onClick={() => {
+                        if (option.cutIndex !== undefined) {
+                          chooseCut(option.cutIndex);
+                        } else {
+                          setSelectedGalleryIndex(index);
+                        }
+                      }}
+                    >
+                      <Image src={option.image} alt="" fill sizes="100px" style={{ objectPosition: option.position }} />
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </figure>

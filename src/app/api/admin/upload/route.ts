@@ -71,12 +71,26 @@ export async function DELETE(request: Request) {
       await tx.journalArticle.updateMany({ where: { image: url }, data: { image: "" } });
       await tx.certificate.updateMany({ where: { image: url }, data: { image: "" } });
 
-      const products = await tx.product.findMany({ select: { id: true, cutsJson: true } });
+      const products = await tx.product.findMany({ select: { id: true, cutsJson: true, translationsJson: true } });
       for (const product of products) {
         const cuts = Array.isArray(product.cutsJson) ? (product.cutsJson as Array<Record<string, unknown>>) : [];
-        if (cuts.some((cut) => cut?.image === url)) {
-          const nextCuts = cuts.map((cut) => (cut?.image === url ? { ...cut, image: "" } : cut));
-          await tx.product.update({ where: { id: product.id }, data: { cutsJson: nextCuts as any } });
+        const hasCutMatch = cuts.some((cut) => cut?.image === url);
+        const translations = (product.translationsJson || {}) as Record<string, unknown>;
+        const gallery = Array.isArray(translations.gallery) ? (translations.gallery as string[]) : [];
+        const hasGalleryMatch = gallery.includes(url);
+
+        if (hasCutMatch || hasGalleryMatch) {
+          await tx.product.update({
+            where: { id: product.id },
+            data: {
+              ...(hasCutMatch
+                ? { cutsJson: cuts.map((cut) => (cut?.image === url ? { ...cut, image: "" } : cut)) as any }
+                : {}),
+              ...(hasGalleryMatch
+                ? { translationsJson: { ...translations, gallery: gallery.filter((g) => g !== url) } as any }
+                : {}),
+            },
+          });
         }
       }
     });

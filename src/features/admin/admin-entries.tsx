@@ -353,10 +353,55 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
         <LocalizedField locale={locale} label="وصف المنتج" value={product.description} onChange={(description) => change({ description })} multiline />
         {product.featured && <LocalizedField locale={locale} label="وصف المنتج في الرئيسية" value={product.featuredDescription}
           onChange={(featuredDescription) => change({ featuredDescription })} multiline />}
-        <div className={styles.grid}>
-          <ImageField label="صورة بطاقة الكتالوج" preset="product" value={product.image} onChange={(image) => change({ image })} onBusy={onBusy} />
-          <ImageField label="صورة عرض الرئيسية" preset="product" value={product.featuredImage} optional onChange={(featuredImage) => change({ featuredImage })} onBusy={onBusy} />
-        </div>
+        <ImageField
+          label={uiLang === "en" ? "Product Photo (Home & Catalog)" : "صورة المنتج (الرئيسية والكتالوج)"}
+          preset="product"
+          value={product.image}
+          onChange={(image) => change({ image, featuredImage: "" })}
+          onBusy={onBusy}
+        />
+        <fieldset className={styles.group}>
+          <legend>{uiLang === "en" ? "Product Sub-Photos (Gallery)" : "صور فرعية إضافية للمنتج (المعرض)"}</legend>
+          {(product.gallery ?? []).map((subImage, index) => (
+            <div key={index} className={styles.subCard}>
+              <div className={styles.subHead}>
+                <strong>{uiLang === "en" ? `Sub-Photo ${index + 1}` : `صورة فرعية ${index + 1}`}</strong>
+                <button
+                  type="button"
+                  className={styles.textButton}
+                  onClick={() => change({ gallery: (product.gallery ?? []).filter((_, i) => i !== index) })}
+                >
+                  {uiLang === "en" ? "Remove slot" : "إزالة الخانة"}
+                </button>
+              </div>
+              <ImageField
+                label={uiLang === "en" ? `Gallery Image ${index + 1}` : `صورة المعرض ${index + 1}`}
+                preset="product"
+                value={subImage}
+                optional
+                onChange={(nextUrl) => {
+                  const current = [...(product.gallery ?? [])];
+                  if (!nextUrl) {
+                    change({ gallery: current.filter((_, i) => i !== index) });
+                  } else {
+                    current[index] = nextUrl;
+                    change({ gallery: current });
+                  }
+                }}
+                onBusy={onBusy}
+              />
+            </div>
+          ))}
+          {(product.gallery ?? []).length < 12 && (
+            <button
+              type="button"
+              className={styles.outline}
+              onClick={() => change({ gallery: [...(product.gallery ?? []), ""] })}
+            >
+              {uiLang === "en" ? "+ Add Sub-Photo" : "+ إضافة صورة فرعية"}
+            </button>
+          )}
+        </fieldset>
         <fieldset className={styles.group}>
           <legend>ألوان البطاقة</legend>
           <div className={styles.swatches}>

@@ -71,6 +71,7 @@ export function collectMediaUrls(content: Pick<CmsContent, "products" | "article
   for (const product of content.products) {
     add(product.image);
     add(product.featuredImage);
+    for (const url of product.gallery ?? []) add(url);
     for (const cut of product.cuts) add(cut.image);
   }
   for (const article of content.articles) {

@@ -19,7 +19,7 @@ export function FeaturedHarvest({ locale }: { locale: Locale }) {
       ...base, id: product.id, categoryId: product.category, name: entry ? product.title : base?.name ?? product.title,
       category: entry ? categories.find(({ id }) => id === product.category)?.title : base?.category,
       description: contentText(entry?.featuredDescription, locale, contentText(entry?.description, locale, base?.description)),
-      image: product.featuredImage || base?.image || product.image,
+      image: product.image || product.featuredImage || base?.image,
     };
   });
   if (featured.length === 0) return null;
