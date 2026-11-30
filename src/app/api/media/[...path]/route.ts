@@ -1,19 +1,28 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { NextResponse } from "next/server";
-import { getUploadDir, SAFE_MEDIA_FILENAME_RE } from "@/lib/media-storage";
+import { getUploadDir, isAllowedMediaFolder, SAFE_MEDIA_FILENAME_RE } from "@/lib/media-storage";
 
 export async function GET(
   _request: Request,
-  context: { params: Promise<{ name: string }> },
+  context: { params: Promise<{ path: string[] }> },
 ) {
-  const { name } = await context.params;
-  if (!SAFE_MEDIA_FILENAME_RE.test(name)) {
+  const segments = (await context.params).path;
+  let filePath: string;
+
+  if (segments.length === 1 && SAFE_MEDIA_FILENAME_RE.test(segments[0])) {
+    filePath = join(getUploadDir(), segments[0]);
+  } else if (
+    segments.length === 2 &&
+    isAllowedMediaFolder(segments[0]) &&
+    SAFE_MEDIA_FILENAME_RE.test(segments[1])
+  ) {
+    filePath = join(getUploadDir(), segments[0], segments[1]);
+  } else {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
   try {
-    const filePath = join(getUploadDir(), name);
     const buffer = await readFile(filePath);
 
     return new Response(new Uint8Array(buffer), {

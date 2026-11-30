@@ -43,11 +43,9 @@ export const copyFields = {
 } as const;
 
 export const mediaPresets = {
-  hero: { width: 1920, height: 1080, minWidth: 1280, minHeight: 650, transparent: false },
   article: { width: 1600, height: 1000, minWidth: 1000, minHeight: 600, transparent: false },
   product: { width: 1600, height: 1200, minWidth: 650, minHeight: 480, transparent: true },
   certificate: { width: 900, height: 600, minWidth: 250, minHeight: 150, transparent: true },
-  section: { width: 1440, height: 1000, minWidth: 850, minHeight: 550, transparent: false },
 } as const;
 export type MediaPreset = keyof typeof mediaPresets;
 export const maxUploadBytes = 8 * 1024 * 1024;

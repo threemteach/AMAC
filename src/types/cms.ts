@@ -12,7 +12,7 @@ const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(75);
 const image = z.union([
   z.literal(""),
   z.string().regex(/^\/images\/[\w./-]+\.(?:webp|png|jpe?g|avif)$/i).refine((path) => !path.split("/").includes("..")),
-  z.string().regex(/^\/(?:api\/)?media\/[a-f0-9]{64}\.webp$/),
+  z.string().regex(/^\/(?:api\/)?media\/(?:(?:products|articles|certificates)\/)?[a-f0-9]{64}\.webp$/),
   z.string().startsWith("blob:"),
   z.string().startsWith("data:image/"),
 ]);

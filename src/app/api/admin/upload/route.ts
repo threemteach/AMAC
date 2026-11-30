@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import sharp from "sharp";
 import { maxUploadBytes, mediaPresets, type MediaPreset } from "@/data/cms-options";
 import { getSessionAdmin } from "@/lib/auth";
-import { getUploadDir } from "@/lib/media-storage";
+import { getPresetFolder, getUploadDir } from "@/lib/media-storage";
 
 export async function POST(request: Request) {
   const admin = await getSessionAdmin();
@@ -33,13 +33,14 @@ export async function POST(request: Request) {
 
     const hash = createHash("sha256").update(outputBuffer).digest("hex");
     const filename = `${hash}.webp`;
-    const uploadDir = getUploadDir();
+    const folder = getPresetFolder(presetKey);
+    const uploadDir = join(getUploadDir(), folder);
     await mkdir(uploadDir, { recursive: true });
     await writeFile(join(uploadDir, filename), outputBuffer);
 
     const meta = await sharp(outputBuffer).metadata();
     return NextResponse.json({
-      src: `/api/media/${filename}`,
+      src: `/api/media/${folder}/${filename}`,
       width: meta.width || preset.width,
       height: meta.height || preset.height,
       bytes: outputBuffer.byteLength,
