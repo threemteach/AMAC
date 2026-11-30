@@ -78,6 +78,30 @@ export function ImageField({ label, value, preset, onChange, onBusy, optional }:
       onBusy(-1);
     }
   }
+  async function removeImage() {
+    if (!value || state.busy) return;
+    setState({ busy: true, error: "", info: "" });
+    onBusy(1);
+    try {
+      if (value.startsWith("/api/media/")) {
+        const response = await fetch("/api/admin/upload", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: value }),
+        });
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          throw new Error(data.error || "تعذّر حذف الصورة.");
+        }
+      }
+      onChange("");
+      setState({ busy: false, error: "", info: "" });
+    } catch (error) {
+      setState({ busy: false, error: error instanceof Error ? error.message : "تعذّر حذف الصورة.", info: "" });
+    } finally {
+      onBusy(-1);
+    }
+  }
   return (
     <div className={styles.mediaField}>
       <div className={styles.mediaPreview}>
@@ -89,14 +113,15 @@ export function ImageField({ label, value, preset, onChange, onBusy, optional }:
         <small>الحد الأدنى <bdi>{size.minWidth} × {size.minHeight} px</bdi> · PNG / JPEG / WebP · حتى 8 MB</small>
         {size.transparent && <small>استخدم خلفية شفافة لو الصورة محتاجة دمج مع لون البطاقة.</small>}
         <div className={styles.fieldActions}>
-          <label className={styles.outline}>{state.busy ? "جاري الرفع…" : "اختيار صورة"}
+          <label className={styles.outline}>{state.busy ? "جاري التنفيذ…" : "اختيار صورة"}
             <input className={styles.visuallyHidden} type="file" accept="image/png,image/jpeg,image/webp" disabled={state.busy}
               aria-label={label} onChange={choose} />
           </label>
-          {optional && value && <button type="button" className={styles.textButton} disabled={state.busy} onClick={() => {
-            onChange("");
-            setState({ busy: false, error: "", info: "" });
-          }}>إزالة</button>}
+          {value && (
+            <button type="button" className={styles.textButton} disabled={state.busy} onClick={removeImage}>
+              {optional ? "إزالة" : "حذف الصورة"}
+            </button>
+          )}
         </div>
         {state.info && <small dir="ltr" role="status">{state.info}</small>}
         {state.error && <small role="alert" className={styles.error}>{state.error}</small>}

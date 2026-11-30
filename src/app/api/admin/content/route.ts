@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { getSessionAdmin } from "@/lib/auth";
 import { invalidateCmsCache, loadCmsFromDb } from "@/lib/cms-server";
+import { collectMediaUrls, deleteMediaFile } from "@/lib/media-storage";
 import { prisma } from "@/lib/prisma";
 import type { CmsContent } from "@/types/cms";
 
@@ -19,6 +20,25 @@ export async function PUT(request: Request) {
 
   try {
     const body = (await request.json()) as CmsContent;
+
+    const [prevProducts, prevArticles, prevCerts] = await Promise.all([
+      prisma.product.findMany({ select: { image: true, featuredImage: true, cutsJson: true } }),
+      prisma.journalArticle.findMany({ select: { image: true } }),
+      prisma.certificate.findMany({ select: { image: true } }),
+    ]);
+
+    const previousUrls = new Set<string>();
+    const trackUrl = (value?: string) => {
+      if (value && value.startsWith("/api/media/")) previousUrls.add(value);
+    };
+    for (const p of prevProducts) {
+      trackUrl(p.image);
+      trackUrl(p.featuredImage);
+      const cuts = Array.isArray(p.cutsJson) ? (p.cutsJson as Array<{ image?: string }>) : [];
+      for (const c of cuts) trackUrl(c?.image);
+    }
+    for (const a of prevArticles) trackUrl(a.image);
+    for (const c of prevCerts) trackUrl(c.image);
 
     await prisma.$transaction(async (tx) => {
       await tx.product.deleteMany();
@@ -89,6 +109,13 @@ export async function PUT(request: Request) {
         });
       }
     });
+
+    const nextUrls = collectMediaUrls(body);
+    for (const oldUrl of previousUrls) {
+      if (!nextUrls.has(oldUrl)) {
+        await deleteMediaFile(oldUrl);
+      }
+    }
 
     invalidateCmsCache();
     await loadCmsFromDb();

@@ -1,11 +1,14 @@
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import sharp from "sharp";
 import { maxUploadBytes, mediaPresets, type MediaPreset } from "@/data/cms-options";
 import { getSessionAdmin } from "@/lib/auth";
-import { getPresetFolder, getUploadDir } from "@/lib/media-storage";
+import { invalidateCmsCache, loadCmsFromDb } from "@/lib/cms-server";
+import { deleteMediaFile, getPresetFolder, getUploadDir } from "@/lib/media-storage";
+import { prisma } from "@/lib/prisma";
 
 export async function POST(request: Request) {
   const admin = await getSessionAdmin();
@@ -48,5 +51,44 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Upload error:", error);
     return NextResponse.json({ error: "Failed to process uploaded image." }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: Request) {
+  const admin = await getSessionAdmin();
+  if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  try {
+    const body = (await request.json()) as { url?: string };
+    const url = body.url?.trim() || "";
+    if (!url) {
+      return NextResponse.json({ error: "Image URL is required." }, { status: 400 });
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.product.updateMany({ where: { image: url }, data: { image: "" } });
+      await tx.product.updateMany({ where: { featuredImage: url }, data: { featuredImage: "" } });
+      await tx.journalArticle.updateMany({ where: { image: url }, data: { image: "" } });
+      await tx.certificate.updateMany({ where: { image: url }, data: { image: "" } });
+
+      const products = await tx.product.findMany({ select: { id: true, cutsJson: true } });
+      for (const product of products) {
+        const cuts = Array.isArray(product.cutsJson) ? (product.cutsJson as Array<Record<string, unknown>>) : [];
+        if (cuts.some((cut) => cut?.image === url)) {
+          const nextCuts = cuts.map((cut) => (cut?.image === url ? { ...cut, image: "" } : cut));
+          await tx.product.update({ where: { id: product.id }, data: { cutsJson: nextCuts as any } });
+        }
+      }
+    });
+
+    await deleteMediaFile(url);
+    invalidateCmsCache();
+    await loadCmsFromDb();
+    revalidatePath("/", "layout");
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Delete image error:", error);
+    return NextResponse.json({ error: "Failed to delete image." }, { status: 500 });
   }
 }
