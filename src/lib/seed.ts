@@ -4,7 +4,8 @@ import { prisma } from "@/lib/prisma";
 
 export async function ensureInitialData() {
   const adminCount = await prisma.adminUser.count();
-  if (adminCount === 0) {
+  const isFirstRun = adminCount === 0;
+  if (isFirstRun) {
     const email = (process.env.ADMIN_EMAIL || "admin@amacgroup-eg.com").toLowerCase().trim();
     const password = process.env.ADMIN_PASSWORD || "AmacAdmin@2026!";
     await prisma.adminUser.create({
@@ -16,6 +17,9 @@ export async function ensureInitialData() {
       },
     });
   }
+
+  // Only seed starter demo content on first database initialization so intentionally deleted items stay deleted.
+  if (!isFirstRun) return;
 
   const defaults = getCmsDefaults();
 
