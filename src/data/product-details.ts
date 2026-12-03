@@ -178,6 +178,11 @@ export function getProductDetails(locale: Locale, id: ProductId) {
     },
     cuts: product.cuts.map((cut) => ({ ...cut, image: cut.image || product.image })),
     gallery: (entry?.gallery ?? []).filter(Boolean),
+    specRows: entry?.specRows?.map((row) => ({
+      id: row.id,
+      label: contentText(row.label, locale),
+      value: contentText(row.value, locale),
+    })),
     attributes: product.attributes,
     sizes: product.sizes,
     defaultCut: strawberry ? Math.max(0, product.cuts.findIndex((cut) => cut.id === "diced")) : 0,

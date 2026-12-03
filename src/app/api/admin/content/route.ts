@@ -74,6 +74,7 @@ export async function PUT(request: Request) {
               packagingOptions: item.packagingOptions ?? {},
               qualityStandards: item.qualityStandards ?? {},
               storageConditions: item.storageConditions ?? {},
+              specRows: item.specRows,
               seoTitle: item.seoTitle,
               seoDescription: item.seoDescription,
             },

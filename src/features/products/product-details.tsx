@@ -10,6 +10,16 @@ import { submitQuote } from "@/services/quotes.service";
 import contactStyles from "@/features/contact/contact.module.css";
 import styles from "./product-details.module.css";
 
+const packingsHeading: Record<Locale, string> = {
+  en: "Available packings",
+  ar: "العبوات المتاحة",
+  fr: "Conditionnements disponibles",
+  de: "Verfügbare Verpackungen",
+  it: "Confezioni disponibili",
+  ru: "Доступная фасовка",
+  es: "Envases disponibles",
+};
+
 const submitLabels: Record<Locale, [submit: string, sending: string, sent: string, another: string]> = {
   en: ["Send quote request", "Sending…", "Quote request received", "Send another request"],
   ar: ["إرسال طلب عرض السعر", "جاري الإرسال…", "تم استلام طلب عرض السعر", "إرسال طلب آخر"],
@@ -29,39 +39,39 @@ export function ProductDetails({
   locale: Locale;
   contactCopy: ContactCopy;
 }) {
-  const { id, title, botanicalName, copy, extraLabels, extraSpecs, cuts, gallery, sizes, defaultCut, defaultSize, enquiry } = product;
+  const { id, title, botanicalName, copy, extraLabels, extraSpecs, cuts, gallery, specRows, defaultCut, enquiry } = product;
   const savedProductKey = "amac:saved-" + id;
   const [cutIndex, setCutIndex] = useState(defaultCut);
   const [selectedGalleryIndex, setSelectedGalleryIndex] = useState<number | null>(null);
   const [hasChangedCut, setHasChangedCut] = useState(false);
-  const [size, setSize] = useState<number | undefined>(defaultSize);
   const [savedSelection, setSavedSelection] = useState<string | null>(null);
   const [submittedRef, setSubmittedRef] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const enquiryDialog = useRef<HTMLDialogElement>(null);
   const cut = cuts[cutIndex];
-  const selection = cut.id + ":" + (size ?? "");
+  const selection = cut.id;
   const saved = savedSelection === selection;
-  const formatSize = (value: number) => value + " " + copy.unit;
-  const format = size === undefined ? cut.label : cut.label + " · " + formatSize(size);
+  const format = cut.label;
+  const packingTags = extraSpecs.packagingOptions
+    .split(/[·•|\n]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
   const [submitLabel, sendingLabel, sentLabel, anotherLabel] = submitLabels[locale];
 
   useEffect(() => {
     try {
       const record = window.localStorage.getItem(savedProductKey);
       if (!record) return;
-      const [savedCut, savedSize] = record.split(":");
+      const [savedCut] = record.split(":");
       const index = cuts.findIndex((option) => option.id === savedCut);
-      const matchedSize = sizes.find((option) => String(option) === savedSize);
-      if (index === -1 || (sizes.length > 0 && matchedSize === undefined)) return;
+      if (index === -1) return;
 
       setCutIndex(index);
-      setSize(matchedSize);
-      setSavedSelection(record);
+      setSavedSelection(savedCut);
     } catch {
       // The selectors and save button also work for this visit with storage disabled.
     }
-  }, [cuts, savedProductKey, sizes]);
+  }, [cuts, savedProductKey]);
 
   function chooseCut(index: number) {
     setSelectedGalleryIndex(null);
@@ -206,18 +216,17 @@ export function ProductDetails({
             </dl>
           )}
 
-          {sizes.length > 0 && (
-            <fieldset className={styles.options}>
-              <legend><span aria-hidden="true">02 — </span>{copy.sizeLabel}</legend>
-              <div className={styles.optionList}>
-                {sizes.map((option) => (
-                  <label className={styles.option} key={option}>
-                    <input type="radio" name="product-size" value={option} checked={size === option} onChange={() => setSize(option)} />
-                    <span>{formatSize(option)}</span>
-                  </label>
+          {packingTags.length > 0 && (
+            <div className={styles.options}>
+              <p className={styles.optionsHeading}><span aria-hidden="true">02 — </span>{packingsHeading[locale]}</p>
+              <ul className={styles.packingList} aria-label={packingsHeading[locale]}>
+                {packingTags.map((packing) => (
+                  <li className={styles.packingTag} key={packing}>
+                    <span>{packing}</span>
+                  </li>
                 ))}
-              </div>
-            </fieldset>
+              </ul>
+            </div>
           )}
 
           <div className={styles.actions}>
@@ -294,43 +303,37 @@ export function ProductDetails({
         <div className={styles.specificationCopy}>
           <p className={styles.eyebrow}>{copy.detailsLabel}</p>
           <h2 id="specifications-heading" data-reveal>{copy.detailsHeading}</h2>
-          <table data-reveal className={styles.specTable} aria-labelledby="specifications-heading">
-            <tbody>
-              {copy.specs.map((label, index) => (
-                <tr key={label}>
-                  <th scope="row">{label}</th>
-                  <td>{values[index]}</td>
-                </tr>
-              ))}
-              <tr>
-                <th scope="row">{extraLabels.packWeight}</th>
-                <td>{extraSpecs.packWeight}</td>
-              </tr>
-              <tr>
-                <th scope="row">{extraLabels.packagingType}</th>
-                <td>{extraSpecs.packagingType}</td>
-              </tr>
-              <tr>
-                <th scope="row">{extraLabels.packagingOptions}</th>
-                <td>{extraSpecs.packagingOptions}</td>
-              </tr>
-              <tr>
-                <th scope="row">{extraLabels.availableForms}</th>
-                <td>{extraSpecs.availableForms}</td>
-              </tr>
-              <tr>
-                <th scope="row">{extraLabels.qualityStandards}</th>
-                <td>{extraSpecs.qualityStandards}</td>
-              </tr>
-              <tr>
-                <th scope="row">{extraLabels.storageConditions}</th>
-                <td>{extraSpecs.storageConditions}</td>
-              </tr>
-              {product.attributes.map(({ id, label, values }) => (
-                <tr key={id}><th scope="row">{label}</th><td>{values.map((value) => value.label).join(" · ")}</td></tr>
-              ))}
-            </tbody>
-          </table>
+          <div className={styles.specTableWrap} data-reveal>
+            <table className={styles.specTable} aria-labelledby="specifications-heading">
+              <tbody>
+                {[
+                  ...(specRows !== undefined
+                    ? specRows.map((row) => ({ key: row.id, label: row.label, value: row.value }))
+                    : [
+                        ...copy.specs.map((label, index) => ({ key: `spec-${index}`, label, value: values[index] })),
+                        { key: "packWeight", label: extraLabels.packWeight, value: extraSpecs.packWeight },
+                        { key: "packagingType", label: extraLabels.packagingType, value: extraSpecs.packagingType },
+                        { key: "packagingOptions", label: extraLabels.packagingOptions, value: extraSpecs.packagingOptions },
+                        { key: "availableForms", label: extraLabels.availableForms, value: extraSpecs.availableForms },
+                        { key: "qualityStandards", label: extraLabels.qualityStandards, value: extraSpecs.qualityStandards },
+                        { key: "storageConditions", label: extraLabels.storageConditions, value: extraSpecs.storageConditions },
+                      ]),
+                  ...product.attributes.map(({ id: attrId, label, values: attrValues }) => ({
+                    key: `attr-${attrId}`,
+                    label,
+                    value: attrValues.map((value) => value.label).filter(Boolean).join(" · "),
+                  })),
+                ]
+                  .filter((row) => row.label?.trim() && row.value?.trim())
+                  .map((row) => (
+                    <tr key={row.key}>
+                      <th scope="row">{row.label}</th>
+                      <td>{row.value}</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
         </div>
         <aside data-reveal className={styles.requirements}>
           <h2>{copy.requirementsHeading.map((line) => <span key={line}>{line}</span>)}</h2>

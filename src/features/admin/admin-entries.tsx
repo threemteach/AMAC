@@ -181,86 +181,163 @@ function productListText(value: string) {
   return value.split(/[,،\n]/).map((item) => item.trim()).filter(Boolean);
 }
 
-function Options({ product, locale, change, onBusy }: {
-  product: CmsProduct; locale: Locale;
+function CutsSection({ product, locale, uiLang, change, onBusy }: {
+  product: CmsProduct; locale: Locale; uiLang: AdminUiLang;
   change: (patch: EntryPatch<CmsProduct>) => void; onBusy: (value: number) => void;
 }) {
-  const [sizes, setSizes] = useState(product.sizes.join(", "));
   const [aliases, setAliases] = useState(product.aliases.join(", "));
-  const sizeInputValid = productListText(sizes).every((item) => /^\d+(?:\.\d+)?$/.test(item) && Number(item) > 0 && Number(item) <= 10000);
   return (
     <fieldset className={styles.group}>
-      <legend>التقطيع والحجم والبحث</legend>
-      <div className={styles.grid}>
-        <Field label="الأحجام بالملليمتر" dir="ltr" value={sizes} hint="مثال 15, 25, 35"
-          onChange={(value) => {
-            setSizes(value);
-            change({ sizes: [...new Set(productListText(value).map(Number))] });
-          }} />
-        <Field label="أسماء بديلة للبحث" value={aliases} hint="افصل بين الكلمات بفواصل. يُمكن استخدام أكثر من لغة."
-          onChange={(value) => { setAliases(value); change({ aliases: [...new Set(productListText(value))] }); }} />
-      </div>
-      {!sizeInputValid && <p className={styles.error}>اكتب أحجامًا رقمية موجبة مفصولة بفواصل.</p>}
+      <legend>{uiLang === "en" ? "3 · Cuts & Forms (01 on Product Page)" : "٣ · الأشكال والتقطيعات المتاحة (قسم 01 أعلى الصفحة)"}</legend>
+      <small>
+        {uiLang === "en"
+          ? "Visitors can switch between these cuts on the product page, and each cut can have its own photo."
+          : "تظهر كأزرار اختيار تحت عنوان 01 في صفحة المنتج، وتتغير الصورة تلقائياً حسب التقطيع المختار."}
+      </small>
       {product.cuts.map((cut, index) => (
         <div className={styles.subCard} key={cut.id}>
-          <LocalizedField label={`اسم التقطيع ${index + 1}`} locale={locale} value={cut.label}
+          <LocalizedField label={uiLang === "en" ? `Cut Name ${index + 1}` : `اسم التقطيع ${index + 1}`} locale={locale} value={cut.label}
             onChange={(label) => change({ cuts: product.cuts.map((item, i) => i === index ? { ...item, label } : item) })} />
-          <ImageField label={`صورة التقطيع ${index + 1}`} value={cut.image} preset="product" optional onBusy={onBusy}
+          <ImageField label={uiLang === "en" ? `Cut Photo ${index + 1}` : `صورة التقطيع ${index + 1}`} value={cut.image} preset="product" optional onBusy={onBusy}
             onChange={(image) => change((current) => ({
               cuts: current.cuts.map((item) => item.id === cut.id ? { ...item, image } : item),
             }))} />
-          <CheckField label="صورة توضيحية" value={cut.illustrative}
+          <CheckField label={uiLang === "en" ? "Illustrative photo badge" : "إظهار شارة (صورة توضيحية)"} value={cut.illustrative}
             onChange={(illustrative) => change({ cuts: product.cuts.map((item, i) => i === index ? { ...item, illustrative } : item) })} />
           <button type="button" className={styles.textButton} disabled={product.cuts.length === 1}
-            onClick={() => change({ cuts: product.cuts.filter((_, i) => i !== index) })}>حذف التقطيع</button>
+            onClick={() => change({ cuts: product.cuts.filter((_, i) => i !== index) })}>
+            {uiLang === "en" ? "Delete Cut" : "حذف التقطيع"}
+          </button>
         </div>
       ))}
       <button className={styles.outline} type="button" onClick={() => change({
         cuts: [...product.cuts, { id: "cut-" + crypto.randomUUID().slice(0, 8), label: {}, image: "", illustrative: false }],
-      })}>إضافة نوع تقطيع</button>
+      })}>
+        {uiLang === "en" ? "+ Add Cut / Form" : "+ إضافة نوع تقطيع"}
+      </button>
+      <Field
+        label={uiLang === "en" ? "Search Keywords / Aliases" : "كلمات بحث بديلة (تساعد الزوار في البحث داخل الكتالوج)"}
+        value={aliases}
+        hint={uiLang === "en" ? "Separate words with commas." : "افصل بين الكلمات بفواصل. يُمكن استخدام أكثر من لغة."}
+        onChange={(value) => { setAliases(value); change({ aliases: [...new Set(productListText(value))] }); }}
+      />
     </fieldset>
   );
 }
 
-function Attributes({ product, locale, change }: {
-  product: CmsProduct; locale: Locale; change: (patch: Partial<CmsProduct>) => void;
+function buildInitialSpecRows(product: CmsProduct): NonNullable<CmsProduct["specRows"]> {
+  if (product.specRows) return product.specRows;
+  return [
+    { id: "origin", label: { en: "Origin", ar: "بلد المنشأ" }, value: product.origin ?? {} },
+    { id: "availability", label: { en: "Availability", ar: "الموسم / التوفر" }, value: product.availability ?? {} },
+    { id: "pack-weight", label: { en: "Pack Weight", ar: "التعبئة بالوزن" }, value: product.packWeight ?? {} },
+    { id: "packaging-type", label: { en: "Packaging Type", ar: "نوع التعبئة" }, value: product.packagingType ?? {} },
+    { id: "packaging", label: { en: "Packaging Summary", ar: "ملخص التعبئة" }, value: product.packaging ?? {} },
+    { id: "quality", label: { en: "Quality Standards", ar: "معايير الجودة" }, value: product.qualityStandards ?? {} },
+    { id: "storage", label: { en: "Storage Conditions", ar: "شروط التخزين" }, value: product.storageConditions ?? {} },
+  ];
+}
+
+function SpecificationRows({ product, locale, uiLang, change }: {
+  product: CmsProduct; locale: Locale; uiLang: AdminUiLang; change: (patch: Partial<CmsProduct>) => void;
 }) {
-  const { attributes } = product;
-  function editAttribute(index: number, patch: Partial<CmsProduct["attributes"][number]>) {
-    change({ attributes: attributes.map((item, i) => i === index ? { ...item, ...patch } : item) });
+  const rows = buildInitialSpecRows(product);
+  const extraRows = product.attributes;
+  function editSpecRow(index: number, patch: Partial<NonNullable<CmsProduct["specRows"]>[number]>) {
+    change({ specRows: rows.map((item, i) => (i === index ? { ...item, ...patch } : item)) });
   }
-  return <fieldset className={styles.group}>
-    <legend>فلاتر إضافية</legend>
-    <small>مثال طريقة التجميد أو نوع العبوة. استخدم نفس المعرّف عبر المنتجات عشان تظهر تحت نفس الفلتر.</small>
-    {attributes.map((attribute, index) => (
-      <div className={styles.subCard} key={index}>
-        <div className={styles.grid}>
-          <Field label="معرّف الفلتر" dir="ltr" value={attribute.id} hint="مثال freezing-method"
-            onChange={(id) => editAttribute(index, { id: id.toLowerCase() })} />
-          <LocalizedField label="اسم الفلتر" locale={locale} value={attribute.label}
-            onChange={(label) => editAttribute(index, { label })} />
-        </div>
-        {attribute.values.map((item, position) => (
-          <div className={styles.grid} key={position}>
-            <Field label={`معرّف الاختيار ${position + 1}`} dir="ltr" value={item.id} hint="مثال iqf"
-              onChange={(id) => editAttribute(index, { values: attribute.values.map((value, i) => i === position ? { ...value, id: id.toLowerCase() } : value) })} />
-            <LocalizedField label={`اسم الاختيار ${position + 1}`} locale={locale} value={item.label}
-              onChange={(label) => editAttribute(index, { values: attribute.values.map((value, i) => i === position ? { ...value, label } : value) })} />
-            {attribute.values.length > 1 && <button type="button" className={styles.textButton}
-              onClick={() => editAttribute(index, { values: attribute.values.filter((_, i) => i !== position) })}>حذف الاختيار</button>}
+  function editExtraRow(index: number, patch: Partial<CmsProduct["attributes"][number]>) {
+    change({ attributes: extraRows.map((item, i) => i === index ? { ...item, ...patch } : item) });
+  }
+  return (
+    <fieldset className={styles.group}>
+      <legend>{uiLang === "en" ? "5 · Specifications Table (Bottom of Product Page)" : "٥ · جدول المواصفات والتفاصيل (أسفل صفحة المنتج)"}</legend>
+      <small>
+        {uiLang === "en"
+          ? "Every row title and value below is fully editable. Empty rows are hidden automatically on the website."
+          : "يمكنك تعديل عنوان كل صف وقيمته أو حذفه أو إضافة صفوف جديدة — والصفوف الفارغة لا تظهر في الموقع."}
+      </small>
+      {rows.map((row, index) => (
+        <div className={styles.subCard} key={row.id || index}>
+          <div className={styles.grid}>
+            <LocalizedField
+              label={uiLang === "en" ? `Row Title ${index + 1}` : `عنوان الصف ${index + 1}`}
+              locale={locale}
+              value={row.label}
+              onChange={(label) => editSpecRow(index, { label })}
+            />
+            <LocalizedField
+              label={uiLang === "en" ? `Row Value ${index + 1}` : `قيمة الصف ${index + 1}`}
+              locale={locale}
+              value={row.value}
+              onChange={(value) => editSpecRow(index, { value })}
+            />
           </div>
-        ))}
-        <div className={styles.fieldActions}>
-          <button type="button" className={styles.outline}
-            onClick={() => editAttribute(index, { values: [...attribute.values, { id: "", label: {} }] })}>إضافة اختيار</button>
-          <button type="button" className={styles.textButton}
-            onClick={() => change({ attributes: attributes.filter((_, i) => i !== index) })}>حذف الفلتر</button>
+          <button
+            type="button"
+            className={styles.textButton}
+            onClick={() => change({ specRows: rows.filter((_, i) => i !== index) })}
+          >
+            {uiLang === "en" ? "Delete Row" : "حذف الصف"}
+          </button>
         </div>
-      </div>
-    ))}
-    <button type="button" className={styles.outline}
-      onClick={() => change({ attributes: [...attributes, { id: "", label: {}, values: [{ id: "", label: {} }] }] })}>إضافة فلتر</button>
-  </fieldset>;
+      ))}
+      {extraRows.map((row, index) => (
+        <div className={styles.subCard} key={row.id || `extra-${index}`}>
+          <LocalizedField
+            label={uiLang === "en" ? `Extra Row Title ${index + 1}` : `عنوان بند إضافي ${index + 1}`}
+            locale={locale}
+            value={row.label}
+            onChange={(label) => editExtraRow(index, { label, id: row.id || "spec-" + crypto.randomUUID().slice(0, 8) })}
+          />
+          {row.values.map((item, position) => (
+            <div className={styles.grid} key={item.id || position}>
+              <LocalizedField
+                label={uiLang === "en" ? (row.values.length > 1 ? `Value ${position + 1}` : "Value") : (row.values.length > 1 ? `القيمة ${position + 1}` : "قيمة البند")}
+                locale={locale}
+                value={item.label}
+                onChange={(label) => editExtraRow(index, {
+                  values: row.values.map((value, i) => i === position
+                    ? { ...value, label, id: value.id || "val-" + crypto.randomUUID().slice(0, 8) }
+                    : value),
+                })}
+              />
+              {row.values.length > 1 && (
+                <button
+                  type="button"
+                  className={styles.textButton}
+                  onClick={() => editExtraRow(index, { values: row.values.filter((_, i) => i !== position) })}
+                >
+                  {uiLang === "en" ? "Remove value" : "حذف القيمة"}
+                </button>
+              )}
+            </div>
+          ))}
+          <div className={styles.fieldActions}>
+            <button
+              type="button"
+              className={styles.textButton}
+              onClick={() => change({ attributes: extraRows.filter((_, i) => i !== index) })}
+            >
+              {uiLang === "en" ? "Delete Row" : "حذف الصف"}
+            </button>
+          </div>
+        </div>
+      ))}
+      <button
+        type="button"
+        className={styles.outline}
+        onClick={() => change({
+          specRows: [
+            ...rows,
+            { id: "spec-" + crypto.randomUUID().slice(0, 8), label: {}, value: {} },
+          ],
+        })}
+      >
+        {uiLang === "en" ? "+ Add Specification Row" : "+ إضافة صف جديد للجدول"}
+      </button>
+    </fieldset>
+  );
 }
 
 export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRemove, onBusy }: EntryProps<CmsProduct>) {
@@ -332,36 +409,69 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
             </button>
           </div>
         </div>
-        <div className={styles.grid}>
-          <LocalizedField locale={locale} label={uiLang === "en" ? "Product Name" : "اسم المنتج"} value={product.title} onChange={(title) => change({ title })} />
-          <SelectField label={uiLang === "en" ? "Category" : "التصنيف"} value={product.category} onChange={(value) => change({ category: value as CmsProduct["category"] })}>
-            <option value="fruits">{t.fruits}</option><option value="vegetables">{t.vegetables}</option>
-          </SelectField>
-          <LocalizedField locale={locale} label={uiLang === "en" ? "Origin" : "بلد المنشأ"} value={product.origin} onChange={(origin) => change({ origin })} />
-          <Field label={uiLang === "en" ? "Botanical Name" : "الاسم العلمي"} dir="ltr" value={product.botanicalName} onChange={(botanicalName) => change({ botanicalName })} />
-          <LocalizedField locale={locale} label={uiLang === "en" ? "Season / Availability" : "الموسم / التوفر"} value={product.availability} onChange={(availability) => change({ availability })} />
-          <LocalizedField locale={locale} label={uiLang === "en" ? "Pack Weight" : "التعبئة بالوزن"} value={product.packWeight} onChange={(packWeight) => change({ packWeight })} />
-          <LocalizedField locale={locale} label={uiLang === "en" ? "Packaging Type" : "نوع التعبئة"} value={product.packagingType} onChange={(packagingType) => change({ packagingType })} />
-          <LocalizedField locale={locale} label={uiLang === "en" ? "Packaging Summary" : "ملخص التعبئة"} value={product.packaging} onChange={(packaging) => change({ packaging })} />
-        </div>
         <fieldset className={styles.group}>
-          <legend>{uiLang === "en" ? "Packaging Options, Quality & Storage" : "خيارات التعبئة، معايير الجودة، وشروط التخزين"}</legend>
-          <LocalizedField locale={locale} label={uiLang === "en" ? "Packaging Options" : "خيارات التعبئة (Packaging Options)"} value={product.packagingOptions} onChange={(packagingOptions) => change({ packagingOptions })} multiline />
-          <LocalizedField locale={locale} label={uiLang === "en" ? "Quality Standards" : "معايير الجودة (Quality Standards)"} value={product.qualityStandards} onChange={(qualityStandards) => change({ qualityStandards })} />
-          <LocalizedField locale={locale} label={uiLang === "en" ? "Storage Conditions" : "شروط التخزين (Storage Conditions)"} value={product.storageConditions} onChange={(storageConditions) => change({ storageConditions })} />
+          <legend>{uiLang === "en" ? "1 · Basic Info & Card Appearance (Top of Page)" : "١ · البيانات الأساسية والبطاقة (أعلى صفحة المنتج والكتالوج)"}</legend>
+          <div className={styles.grid}>
+            <LocalizedField
+              locale={locale}
+              label={uiLang === "en" ? "Product Name" : "اسم المنتج"}
+              value={product.title}
+              hint={uiLang === "en" ? "Shown as the main heading and catalog card title." : "يظهر كعنوان رئيسي في صفحة المنتج وبطاقة الكتالوج."}
+              onChange={(title) => change({ title })}
+            />
+            <SelectField label={uiLang === "en" ? "Category" : "التصنيف"} value={product.category} onChange={(value) => change({ category: value as CmsProduct["category"] })}>
+              <option value="fruits">{t.fruits}</option><option value="vegetables">{t.vegetables}</option>
+            </SelectField>
+            <Field
+              label={uiLang === "en" ? "Botanical Name" : "الاسم العلمي (Botanical Name)"}
+              dir="ltr"
+              value={product.botanicalName}
+              hint={uiLang === "en" ? "Optional italic subtitle under the product name." : "اختياري — يظهر بخط مائل تحت اسم المنتج."}
+              onChange={(botanicalName) => change({ botanicalName })}
+            />
+          </div>
+          <LocalizedField
+            locale={locale}
+            label={uiLang === "en" ? "Product Description" : "وصف المنتج"}
+            value={product.description}
+            hint={uiLang === "en" ? "Short intro shown right below the product title." : "نبذة قصيرة تظهر مباشرة أسفل اسم المنتج."}
+            onChange={(description) => change({ description })}
+            multiline
+          />
+          {product.featured && (
+            <LocalizedField
+              locale={locale}
+              label={uiLang === "en" ? "Homepage Featured Description" : "وصف المنتج في الصفحة الرئيسية"}
+              value={product.featuredDescription}
+              hint={uiLang === "en" ? "Shown in the Homepage Featured Harvest section." : "يظهر في قسم الحصاد المختار بالصفحة الرئيسية."}
+              onChange={(featuredDescription) => change({ featuredDescription })}
+              multiline
+            />
+          )}
+          <div className={styles.swatches}>
+            {paletteLabels.map((label, index) => <label className={styles.swatch} key={label}>
+              <input type="color" value={product.palette[index] || newPalette[index]} onChange={(event) => {
+                const palette = [...product.palette] as CmsProduct["palette"];
+                palette[index] = event.target.value;
+                change({ palette });
+              }} />{label}
+            </label>)}
+          </div>
+          <div className={styles.sample} style={{ background: product.palette[0], borderColor: product.palette[1], color: product.palette[2] }}>
+            <strong dir="auto">{product.title[locale] || product.title.en || "اسم المنتج"}</strong>
+            <span style={{ background: product.palette[3], color: product.palette[4] }}>تصفّح المنتج</span>
+          </div>
         </fieldset>
-        <LocalizedField locale={locale} label="وصف المنتج" value={product.description} onChange={(description) => change({ description })} multiline />
-        {product.featured && <LocalizedField locale={locale} label="وصف المنتج في الرئيسية" value={product.featuredDescription}
-          onChange={(featuredDescription) => change({ featuredDescription })} multiline />}
-        <ImageField
-          label={uiLang === "en" ? "Product Photo (Home & Catalog)" : "صورة المنتج (الرئيسية والكتالوج)"}
-          preset="product"
-          value={product.image}
-          onChange={(image) => change({ image, featuredImage: "" })}
-          onBusy={onBusy}
-        />
+
         <fieldset className={styles.group}>
-          <legend>{uiLang === "en" ? "Product Sub-Photos (Gallery)" : "صور فرعية إضافية للمنتج (المعرض)"}</legend>
+          <legend>{uiLang === "en" ? "2 · Product Photos (Left Gallery)" : "٢ · صور المنتج (المعرض على صفحة المنتج والرئيسية)"}</legend>
+          <ImageField
+            label={uiLang === "en" ? "Main Product Photo (Home & Catalog)" : "صورة المنتج الرئيسية (تظهر في الرئيسية والكتالوج)"}
+            preset="product"
+            value={product.image}
+            onChange={(image) => change({ image, featuredImage: "" })}
+            onBusy={onBusy}
+          />
           {(product.gallery ?? []).map((subImage, index) => (
             <div key={index} className={styles.subCard}>
               <div className={styles.subHead}>
@@ -402,24 +512,22 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
             </button>
           )}
         </fieldset>
+
+        <CutsSection product={product} locale={locale} uiLang={uiLang} change={change} onBusy={onBusy} />
+
         <fieldset className={styles.group}>
-          <legend>ألوان البطاقة</legend>
-          <div className={styles.swatches}>
-            {paletteLabels.map((label, index) => <label className={styles.swatch} key={label}>
-              <input type="color" value={product.palette[index] || newPalette[index]} onChange={(event) => {
-                const palette = [...product.palette] as CmsProduct["palette"];
-                palette[index] = event.target.value;
-                change({ palette });
-              }} />{label}
-            </label>)}
-          </div>
-          <div className={styles.sample} style={{ background: product.palette[0], borderColor: product.palette[1], color: product.palette[2] }}>
-            <strong dir="auto">{product.title[locale] || product.title.en || "اسم المنتج"}</strong>
-            <span style={{ background: product.palette[3], color: product.palette[4] }}>تصفّح المنتج</span>
-          </div>
+          <legend>{uiLang === "en" ? "4 · Available Packings (02 on Product Page)" : "٤ · العبوات المتاحة (قسم 02 أعلى الصفحة والجدول)"}</legend>
+          <LocalizedField
+            locale={locale}
+            label={uiLang === "en" ? "Available Packings" : "العبوات المتاحة (Available Packings)"}
+            value={product.packagingOptions}
+            hint={uiLang === "en" ? "Separate each packing with · or a new line (e.g. 10 kg carton · 4 × 2.5 kg bags · Private label)." : "افصل بين كل عبوة بعلامة · أو سطر جديد (مثال: كرتونة 10 كجم · 4 × 2.5 كجم · Private Label) — ستظهر كبطاقات تحت 02 وفي الجدول."}
+            onChange={(packagingOptions) => change({ packagingOptions })}
+            multiline
+          />
         </fieldset>
-        <Options product={product} locale={locale} change={change} onBusy={onBusy} />
-        <Attributes product={product} locale={locale} change={change} />
+
+        <SpecificationRows product={product} locale={locale} uiLang={uiLang} change={change} />
         <SeoFields entry={product} locale={locale} change={change} />
       </article>
     </div>

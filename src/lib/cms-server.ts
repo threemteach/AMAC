@@ -45,6 +45,7 @@ export async function loadCmsFromDb(): Promise<CmsContent> {
       packagingOptions: t.packagingOptions || {},
       qualityStandards: t.qualityStandards || {},
       storageConditions: t.storageConditions || {},
+      specRows: Array.isArray(t.specRows) ? t.specRows : undefined,
       seoTitle: t.seoTitle || {},
       seoDescription: t.seoDescription || {},
     };
