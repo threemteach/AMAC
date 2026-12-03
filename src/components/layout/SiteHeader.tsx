@@ -33,26 +33,26 @@ export function SiteHeader({ locale, view = "home", slug, category, enquiryKind,
   const links = (
     <nav className={styles.navigation} aria-label={labels.navigation}>
       <ul>
-        <li><Link href={homePaths[locale]} aria-current={view === "home" ? "page" : undefined}>{homeLabel}</Link></li>
+        <li><Link data-text-link href={homePaths[locale]} aria-current={view === "home" ? "page" : undefined}>{homeLabel}</Link></li>
         <li className={styles.navItemWithMenu}>
-          <Link href={productsPath(locale)} aria-current={view === "products" && !category ? "page" : view === "product" || category ? "location" : undefined}>
+          <Link data-text-link href={productsPath(locale)} aria-current={view === "products" && !category ? "page" : view === "product" || category ? "location" : undefined}>
             {productsLabel}
           </Link>
           <ul className={styles.subMenu} aria-label={productsLabel}>
-            <li><Link href={productsPath(locale)} aria-current={view === "products" && !category ? "page" : undefined}>{allProductsLabel}</Link></li>
-            <li><Link href={categoryPath(locale, "fruits")} aria-current={category === "fruits" ? "page" : undefined}>{fruitsCard.title}</Link></li>
-            <li><Link href={categoryPath(locale, "vegetables")} aria-current={category === "vegetables" ? "page" : undefined}>{vegetablesCard.title}</Link></li>
+            <li><Link data-text-link href={productsPath(locale)} aria-current={view === "products" && !category ? "page" : undefined}>{allProductsLabel}</Link></li>
+            <li><Link data-text-link href={categoryPath(locale, "fruits")} aria-current={category === "fruits" ? "page" : undefined}>{fruitsCard.title}</Link></li>
+            <li><Link data-text-link href={categoryPath(locale, "vegetables")} aria-current={category === "vegetables" ? "page" : undefined}>{vegetablesCard.title}</Link></li>
           </ul>
         </li>
-        <li><Link href={aboutPath(locale)} aria-current={view === "about" ? "page" : undefined}>{aboutLabel}</Link></li>
-        <li><Link href={journalPath(locale)} aria-current={view === "journal" ? "page" : view === "article" ? "location" : undefined}>{journalLabel}</Link></li>
-        <li><Link href={contactPath(locale)} aria-current={view === "contact" ? "page" : undefined}>{contactLabel}</Link></li>
+        <li><Link data-text-link href={aboutPath(locale)} aria-current={view === "about" ? "page" : undefined}>{aboutLabel}</Link></li>
+        <li><Link data-text-link href={journalPath(locale)} aria-current={view === "journal" ? "page" : view === "article" ? "location" : undefined}>{journalLabel}</Link></li>
+        <li><Link data-text-link href={contactPath(locale)} aria-current={view === "contact" ? "page" : undefined}>{contactLabel}</Link></li>
       </ul>
     </nav>
   );
 
   const quote = (
-    <Link className={styles.quote} href={contactPath(locale) + "#enquiry"}>
+    <Link data-frost-button className={styles.quote} href={contactPath(locale) + "#enquiry"}>
       {quoteLabel} <ArrowIcon direction="up-right" rtl={locale === "ar"} />
     </Link>
   );

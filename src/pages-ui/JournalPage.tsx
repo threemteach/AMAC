@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { MotionReveal } from "@/components/ui/MotionReveal";
 import { ContactBanner } from "@/features/home/contact-banner";
+import { bricolage } from "@/features/home/home-fonts";
 import styles from "@/features/journal/journal.module.css";
 import { JournalList } from "@/features/journal/journal-list";
 import { journalPath, type JournalArticle, type Locale } from "@/i18n/config";
@@ -23,7 +24,7 @@ export function JournalPage({ locale, id }: { locale: Locale; id?: JournalArticl
       <main>
         {article ? (
           <article className={styles.article}>
-            <Link className={styles.back} href={journalPath(locale)}>
+            <Link data-text-link className={styles.back} href={journalPath(locale)}>
               <ArrowIcon direction="right" rtl={locale !== "ar"} /> {copy.back}
             </Link>
             <p className={styles.eyebrow}>{copy.tag}</p>
@@ -41,7 +42,7 @@ export function JournalPage({ locale, id }: { locale: Locale; id?: JournalArticl
           <>
             <section className={styles.hero}>
               <p className={styles.eyebrow}>AMAC GROUP</p>
-              <h1 data-reveal>{copy.title}</h1>
+              <h1 className={locale === "en" ? bricolage.className : undefined} data-reveal>{copy.title}</h1>
               <p className={styles.intro} data-reveal>{copy.intro}</p>
             </section>
             <JournalList locale={locale} journal={journal} />

@@ -20,7 +20,7 @@ export function AboutPage({ locale }: { locale: Locale }) {
       <main className={styles.page}>
         <section className={styles.hero} aria-labelledby="about-title">
           <p className={styles.eyebrow}>AMAC GROUP</p>
-          <h1 id="about-title" data-reveal>{copy.title}</h1>
+          <h1 id="about-title" className={locale === "en" ? bricolage.className : undefined} data-reveal>{copy.title}</h1>
           <p className={styles.intro} data-reveal>{copy.intro}</p>
         </section>
         <OurStory locale={locale} actionHref="#who-we-are" />

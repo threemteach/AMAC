@@ -92,9 +92,6 @@
   text-decoration: none;
 }
 
-.breadcrumb a:hover {
-  text-decoration: underline;
-}
 
 .overview {
   display: grid;
@@ -360,6 +357,8 @@
 }
 
 .save {
+  --frost-fill: var(--color-forest);
+  --frost-ink: #fff;
   flex: 1 1 150px;
   background: transparent;
   color: var(--color-forest);

@@ -71,6 +71,8 @@
 }
 
 .secondary {
+  --frost-fill: var(--color-forest);
+  --frost-ink: #fff;
   border: 1px solid var(--color-forest);
   color: var(--color-forest);
   background: transparent;

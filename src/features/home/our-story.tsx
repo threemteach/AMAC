@@ -39,7 +39,7 @@ export function OurStory({ locale, actionHref = aboutPath(locale) }: { locale: L
               </li>
             ))}
           </ol>
-          <Link className={styles.action} href={actionHref}>{story.actionLabel}</Link>
+          <Link data-frost-button className={styles.action} href={actionHref}>{story.actionLabel}</Link>
         </div>
       </div>
     </section>

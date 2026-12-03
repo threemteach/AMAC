@@ -126,10 +126,6 @@
   margin-top: 3px;
 }
 
-.channels a {
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
 
 .enquiry {
   padding: clamp(17px, 2.8vw, 40px);
@@ -283,7 +279,9 @@
 }
 
 .close {
-  border: 1px solid #77927c;
+  --frost-fill: #77927c;
+  --frost-ink: #101e14;
+  border: 1px solid var(--frost-fill);
   background: transparent;
   color: var(--color-forest);
 }

@@ -168,6 +168,8 @@
 }
 
 .catalogAction {
+  --frost-fill: #c91825;
+  --frost-ink: #fff;
   min-width: min(100%, 238px);
   min-height: 48px;
   padding: 8px 19px;

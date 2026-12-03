@@ -34,7 +34,7 @@ export function ContactBanner({ locale, message, kind = "general", product }: {
         {message?.description ?? contactBanner.description}
         {message && <><br />{message.detail}</>}
       </p>
-      <Link className={styles.action} href={enquiryPath(locale, kind, product)}>{contactBanner.actionLabel}</Link>
+      <Link data-frost-button className={styles.action} href={enquiryPath(locale, kind, product)}>{contactBanner.actionLabel}</Link>
     </section>
   );
 }

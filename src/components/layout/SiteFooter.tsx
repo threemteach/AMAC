@@ -39,7 +39,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
 
           <div className={styles.column}>
             <h2>{footerContent.exploreHeading}</h2>
-            <ul className={styles.list}>
+            <ul data-text-links className={styles.list}>
               <li><Link href={productsPath(locale)}>{productsLabel}</Link></li>
               <li><Link href={aboutPath(locale)}>{storyLabel}</Link></li>
               <li><Link href={journalPath(locale)}>{journalLabel}</Link></li>
@@ -49,7 +49,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
 
           <div className={styles.column}>
             <h2>{footerContent.contactHeading}</h2>
-            <ul className={styles.contacts}>
+            <ul data-text-links className={styles.contacts}>
               <li><Link href={enquiryPath(locale, "general")}>{generalLabel}</Link>
                 {generalEmail && <a className={styles.address} href={"mailto:" + generalEmail}>{generalEmail}</a>}
               </li>
@@ -71,7 +71,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                 return <li key={name}>{href ? <a href={href} {...attributes}>{badge}</a> : <span {...attributes}>{badge}</span>}</li>;
               })}
             </ul>
-            {contacts && <ul className={styles.list}>
+            {contacts && <ul data-text-links className={styles.list}>
               {Object.entries(contacts.social).flatMap(([name, social]) => social.email && social.url ? [
                 <li key={name}><a className={styles.address} href={"mailto:" + social.email}>{social.email}</a></li>,
               ] : [])}

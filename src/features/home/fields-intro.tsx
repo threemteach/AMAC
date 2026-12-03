@@ -27,7 +27,7 @@ export function FieldsIntro({ locale }: { locale: Locale }) {
         <p className={styles.description}>
           {fieldsIntro.description.map((line) => <span key={line}>{line}{" "}</span>)}
         </p>
-        <a className={styles.action} href="#ingredient-collections">{fieldsIntro.actionLabel}</a>
+        <a data-frost-button className={styles.action} href="#ingredient-collections">{fieldsIntro.actionLabel}</a>
       </div>
     </section>
   );

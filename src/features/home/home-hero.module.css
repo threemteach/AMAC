@@ -91,10 +91,6 @@
   background: var(--color-forest);
 }
 
-.secondary {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
 
 .ribbons {
   position: absolute;

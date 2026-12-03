@@ -70,6 +70,8 @@
 }
 
 .address {
+  width: fit-content;
+  max-width: 100%;
   display: block;
   margin-block-start: 3px;
   overflow-wrap: anywhere;

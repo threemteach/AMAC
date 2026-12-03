@@ -24,10 +24,10 @@ export function HomeHero({ locale }: { locale: Locale }) {
           {hero.description.map((line) => <span key={line}>{line}{" "}</span>)}
         </p>
         <div className={styles.actions}>
-          <Link className={styles.primary} href={productsPath(locale)}>
+          <Link data-frost-button className={styles.primary} href={productsPath(locale)}>
             {hero.primaryAction} <ArrowIcon direction="up-right" rtl={locale === "ar"} />
           </Link>
-          <Link className={styles.secondary} href={aboutPath(locale)}>
+          <Link data-text-link className={styles.secondary} href={aboutPath(locale)}>
             {hero.secondaryAction} <ArrowIcon direction="up-right" rtl={locale === "ar"} />
           </Link>
         </div>

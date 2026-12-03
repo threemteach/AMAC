@@ -6,6 +6,7 @@ import { MotionReveal } from "@/components/ui/MotionReveal";
 import { generalEnquiryPlaceholder, getContactCopy } from "@/data/contact";
 import { enquiryText } from "@/data/product-details";
 import { getFooterContent } from "@/data/site";
+import { bricolage } from "@/features/home/home-fonts";
 import styles from "@/features/contact/contact.module.css";
 import { ContactEnquiry } from "@/features/contact/contact-enquiry";
 import { ContactBanner } from "@/features/home/contact-banner";
@@ -44,7 +45,7 @@ export function ContactPage({ locale, kind, productId }: { locale: Locale; kind:
       <main className={styles.page}>
         <section className={styles.hero} aria-labelledby="contact-title">
           <p className={styles.eyebrow}>AMAC GROUP</p>
-          <h1 id="contact-title" data-reveal>{copy.title}</h1>
+          <h1 id="contact-title" className={locale === "en" ? bricolage.className : undefined} data-reveal>{copy.title}</h1>
           <p className={styles.intro} data-reveal>{copy.intro}</p>
         </section>
 
@@ -52,7 +53,7 @@ export function ContactPage({ locale, kind, productId }: { locale: Locale; kind:
           <section className={styles.details} aria-labelledby="conversation-title" data-reveal>
             <p className={styles.eyebrow}>{copy.eyebrow}</p>
             <h2 id="conversation-title">{copy.heading.map((line) => <span key={line}>{line}{" "}</span>)}</h2>
-            <ul className={styles.channels}>
+            <ul data-text-links className={styles.channels}>
               {channels.map(({ icon, title, lines }) => (
                 <li key={icon}>
                   <span className={styles.icon}>

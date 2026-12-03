@@ -19,10 +19,10 @@ export function NotFoundView() {
             The page you are looking for may have been moved, renamed, or is no longer available.
           </p>
           <div className={styles.actions}>
-            <Link href={homePaths.en} className={styles.primary}>
+            <Link href={homePaths.en} data-frost-button className={styles.primary}>
               Back to Home <ArrowIcon direction="up-right" />
             </Link>
-            <Link href={productsPath("en")} className={styles.secondary}>
+            <Link href={productsPath("en")} data-frost-button="outline" className={styles.secondary}>
               Explore Our Products
             </Link>
           </div>

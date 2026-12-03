@@ -53,7 +53,7 @@ export function FeaturedHarvest({ locale }: { locale: Locale }) {
               <p className={styles.category}>{product.category}</p>
               <h3 className={styles.name}>{product.name}</h3>
               <p className={styles.description}>{product.description}</p>
-              <Link className={styles.productAction} href={productPath(locale, product.id, product.categoryId)}>
+              <Link data-frost-button className={styles.productAction} href={productPath(locale, product.id, product.categoryId)}>
                 {featuredHarvest.productAction} <ArrowIcon direction="up-right" rtl={locale === "ar"} />
               </Link>
             </div>
@@ -61,7 +61,7 @@ export function FeaturedHarvest({ locale }: { locale: Locale }) {
         ))}
       </ol>
       <div className={styles.catalog}>
-        <Link className={styles.catalogAction} href={productsPath(locale)}>{featuredHarvest.catalogAction}</Link>
+        <Link data-frost-button="outline" className={styles.catalogAction} href={productsPath(locale)}>{featuredHarvest.catalogAction}</Link>
       </div>
     </section>
   );

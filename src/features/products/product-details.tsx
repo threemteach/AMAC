@@ -231,8 +231,8 @@ export function ProductDetails({
           )}
 
           <div className={styles.actions}>
-            <button type="button" className={styles.enquire} onClick={openEnquiry}>{copy.enquire}</button>
-            <button type="button" className={styles.save} aria-pressed={saved} onClick={toggleSavedSelection}>
+            <button type="button" data-frost-button className={styles.enquire} onClick={openEnquiry}>{copy.enquire}</button>
+            <button type="button" data-frost-button="outline" className={styles.save} aria-pressed={saved} onClick={toggleSavedSelection}>
               {saved ? copy.saved : copy.save}
             </button>
           </div>
@@ -265,8 +265,8 @@ export function ProductDetails({
             <span className={styles.refBadge} dir="ltr">{submittedRef}</span>
             <p className={styles.dialogProductTag}>{title} · {format}</p>
             <div className={styles.dialogActions}>
-              <button className={contactStyles.primary} type="button" onClick={() => setSubmittedRef("")}>{anotherLabel}</button>
-              <button className={contactStyles.close} type="button" onClick={() => enquiryDialog.current?.close()}>{enquiry.close}</button>
+              <button data-frost-button className={contactStyles.primary} type="button" onClick={() => setSubmittedRef("")}>{anotherLabel}</button>
+              <button data-frost-button="outline" className={contactStyles.close} type="button" onClick={() => enquiryDialog.current?.close()}>{enquiry.close}</button>
             </div>
           </div>
         ) : (
@@ -293,7 +293,7 @@ export function ProductDetails({
               <span>{contactCopy.labels[6]}</span>
               <textarea name="details" rows={3} placeholder={contactCopy.placeholders[6]} maxLength={2000} />
             </label>
-            <button className={contactStyles.primary} type="submit" disabled={submitting}>
+            <button data-frost-button className={contactStyles.primary} type="submit" disabled={submitting}>
               {submitting ? sendingLabel : submitLabel}
             </button>
           </form>

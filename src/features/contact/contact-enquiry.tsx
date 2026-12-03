@@ -158,7 +158,7 @@ export function ContactEnquiry({
             </label>
           );
         })}
-        <button className={styles.primary} type="submit" disabled={submitting}>
+        <button data-frost-button className={styles.primary} type="submit" disabled={submitting}>
           {submitting ? sendingText[locale] : copy.preview}
         </button>
       </form>
@@ -184,9 +184,9 @@ export function ContactEnquiry({
           {reference && <span className={styles.refBadge} dir="ltr">{reference}</span>}
           <pre className={styles.summaryBox}>{message}</pre>
           <div className={styles.previewActions}>
-            {emailLink && <a className={styles.primary} href={emailLink}>{copy.email}</a>}
-            <button type="button" className={styles.close} onClick={copyEnquiry}>{dialogLabels.copy}</button>
-            <button type="button" className={styles.close} onClick={() => dialog.current?.close()}>{dialogLabels.close}</button>
+            {emailLink && <a data-frost-button className={styles.primary} href={emailLink}>{copy.email}</a>}
+            <button type="button" data-frost-button="outline" className={styles.close} onClick={copyEnquiry}>{dialogLabels.copy}</button>
+            <button type="button" data-frost-button="outline" className={styles.close} onClick={() => dialog.current?.close()}>{dialogLabels.close}</button>
           </div>
           {feedback && <p className={styles.copyFeedback} role="status">{feedback}</p>}
         </div>

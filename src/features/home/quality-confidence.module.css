@@ -128,6 +128,8 @@
 }
 
 .action {
+  --frost-fill: #153b21;
+  --frost-ink: #fff;
   display: inline-flex;
   width: min(calc(100% - 32px), 330px);
   min-height: 48px;

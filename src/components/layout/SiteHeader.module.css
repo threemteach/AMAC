@@ -458,7 +458,3 @@
 .navigation a:not([aria-current]) {
   text-decoration: none;
 }
-
-.navigation a:not([aria-current]):hover {
-  text-decoration: underline;
-}

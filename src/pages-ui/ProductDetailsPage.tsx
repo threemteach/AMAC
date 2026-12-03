@@ -30,7 +30,7 @@ export function ProductDetailsPage({ locale, id, category }: { locale: Locale; i
       <main>
         <div className={styles.container}>
           <div className={styles.productNavigation}>
-            <nav className={styles.breadcrumb} aria-label={productsLabel}>
+            <nav data-text-links className={styles.breadcrumb} aria-label={productsLabel}>
               <ol>
                 <li><Link href={homePaths[locale]}>{homeLabel}</Link></li>
                 <li><Link href={productsPath(locale)}>{productsLabel}</Link></li>

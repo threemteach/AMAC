@@ -9,6 +9,7 @@ import { getBaseHomeContent } from "@/data/home-localized";
 import type { getCatalog } from "@/data/catalog";
 import { categoryPath, homePaths, productPath, productsPath, type Category, type Locale } from "@/i18n/config";
 import { searchCatalog } from "./catalog-search";
+import { bricolage } from "@/features/home/home-fonts";
 import styles from "./catalog.module.css";
 
 type Filter = Category | "all";
@@ -135,7 +136,7 @@ export function CatalogBrowser({
             <p className={styles.eyebrow}>AMAC GROUP</p>
           )}
           {activeCategoryCard && <p className={styles.categoryHeroBadge}>{activeCategoryCard.label}</p>}
-          <h1 data-reveal id="catalog-heading" className={styles.heading}>{heroTitle}</h1>
+          <h1 data-reveal id="catalog-heading" className={[styles.heading, locale === "en" && !activeCategoryCard && bricolage.className].filter(Boolean).join(" ")}>{heroTitle}</h1>
           <p className={styles.intro} data-reveal>{heroIntro}</p>
         <form
           role="search"
@@ -261,9 +262,9 @@ export function CatalogBrowser({
               <h2 data-reveal id="collection-heading" className={styles.collectionHeading}>{activeCategoryCard.title}</h2>
             </div>
             <div className={styles.categorySwitch}>
-              <Link href={productsPath(locale)} className={styles.switchLink}>{copy.all}</Link>
+              <Link href={productsPath(locale)} data-frost-button="outline" className={styles.switchLink}>{copy.all}</Link>
               {otherCategoryCard && (
-                <Link href={categoryPath(locale, otherCategoryCard.id)} className={styles.switchPrimary}>
+                <Link href={categoryPath(locale, otherCategoryCard.id)} data-frost-button className={styles.switchPrimary}>
                   {otherCategoryCard.title} <span aria-hidden="true">{arrow}</span>
                 </Link>
               )}
@@ -318,7 +319,7 @@ export function CatalogBrowser({
                             {cat.title} <span className={styles.groupCount}>({groupProducts.length})</span>
                           </h3>
                         </div>
-                        <Link href={categoryPath(locale, cat.id)} className={styles.switchLink}>
+                        <Link href={categoryPath(locale, cat.id)} data-frost-button="outline" className={styles.switchLink}>
                           {cat.actionLabel} <span aria-hidden="true">{arrow}</span>
                         </Link>
                       </div>

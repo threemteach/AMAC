@@ -53,7 +53,7 @@ export function QualityConfidence({ locale }: { locale: Locale }) {
       </div>}
 
       <p className={styles.note}>{qualityConfidence.standardsNote}</p>
-      <Link className={styles.action} href={enquiryPath(locale, "general")}>{qualityConfidence.actionLabel}</Link>
+      <Link data-frost-button="outline" className={styles.action} href={enquiryPath(locale, "general")}>{qualityConfidence.actionLabel}</Link>
     </section>
   );
 }
