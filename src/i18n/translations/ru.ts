@@ -20,7 +20,7 @@ export const ru: InternationalHomeCopy = {
     ],
     description: [
       "Откройте для себя замороженные фрукты и овощи AMAC Group.",
-      "Из Александрии мы поставляем египетскую продукцию на международные рынки."
+      "С ферм Египта — всему миру."
     ],
     primaryAction: "Посмотреть продукцию",
     secondaryAction: "Наша история",
@@ -33,8 +33,8 @@ export const ru: InternationalHomeCopy = {
   fieldsIntro: {
     eyebrow: "Урожай, которым стоит поделиться",
     heading: [
-      "С наших полей",
-      "на ваш рынок"
+      "С ферм Египта",
+      "всему миру"
     ],
     description: [
       "Хорошая еда начинается с качественного сырья.",

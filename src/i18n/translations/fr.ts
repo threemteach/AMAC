@@ -20,7 +20,7 @@ export const fr: InternationalHomeCopy = {
     ],
     description: [
       "Découvrez les fruits et légumes surgelés d’AMAC Group.",
-      "Depuis Alexandrie, nous relions les récoltes égyptiennes aux marchés du monde entier."
+      "Des fermes d’Égypte vers le monde entier."
     ],
     primaryAction: "Découvrir nos produits",
     secondaryAction: "Notre histoire",
@@ -33,8 +33,8 @@ export const fr: InternationalHomeCopy = {
   fieldsIntro: {
     eyebrow: "Une sélection à partager",
     heading: [
-      "De nos champs",
-      "à votre marché"
+      "Des fermes d’Égypte",
+      "vers le monde entier"
     ],
     description: [
       "Tout commence par des produits de qualité.",

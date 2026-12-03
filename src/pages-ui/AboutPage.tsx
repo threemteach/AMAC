@@ -5,6 +5,7 @@ import { MotionReveal } from "@/components/ui/MotionReveal";
 import { getAboutCopy } from "@/data/about";
 import styles from "@/features/about/about.module.css";
 import { CoreValues } from "@/features/about/core-values";
+import { StrategicPillars } from "@/features/about/strategic-pillars";
 import { ContactBanner } from "@/features/home/contact-banner";
 import { bricolage } from "@/features/home/home-fonts";
 import { OurStory } from "@/features/home/our-story";
@@ -32,6 +33,8 @@ export function AboutPage({ locale }: { locale: Locale }) {
             {copy.company.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </div>
         </section>
+
+        <StrategicPillars label={copy.pillarsLabel} pillars={copy.pillars} />
 
         <section className={`${styles.values} ${bricolage.variable}`} aria-labelledby="values-title">
           <h2 id="values-title" data-reveal>{copy.valuesHeading}</h2>

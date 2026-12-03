@@ -25,8 +25,7 @@ export const homeContent = {
     heading: ["Nature’s finest. Preserved.", "For the world."],
     description: [
       "Discover frozen fruits and vegetables from AMAC Group.",
-      "Based in Alexandria, connecting Egyptian produce",
-      "with international possibilities.",
+      "From Egypt’s farms to the world.",
     ],
     primaryAction: "Explore our products",
     secondaryAction: "Our story",
@@ -39,7 +38,7 @@ export const homeContent = {
   fieldsIntro: {
     watermark: brandWatermark,
     eyebrow: "A selection worth sharing",
-    heading: ["From our fields", "to your market"],
+    heading: ["From Egypt’s farms", "to the world"],
     description: [
       "Good food starts with good produce.",
       "Explore our selection of Egyptian fruits and vegetables,",

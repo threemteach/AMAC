@@ -15,7 +15,7 @@ export const es: InternationalHomeCopy = {
     heading: ["Lo mejor de la naturaleza.", "Congelado para el mundo."],
     description: [
       "Descubre las frutas y verduras congeladas de AMAC Group.",
-      "Desde Alejandría, llevamos las cosechas egipcias a los mercados internacionales.",
+      "Desde las granjas de Egipto para el mundo.",
     ],
     primaryAction: "Descubrir los productos",
     secondaryAction: "Nuestra historia",
@@ -23,7 +23,7 @@ export const es: InternationalHomeCopy = {
   },
   fieldsIntro: {
     eyebrow: "Una selección para compartir",
-    heading: ["De nuestros campos", "a tu mercado"],
+    heading: ["Desde las granjas de Egipto", "para el mundo"],
     description: [
       "Los buenos alimentos empiezan con buenas materias primas.",
       "Descubre nuestra selección de frutas y verduras egipcias y todas las posibilidades que ofrece.",

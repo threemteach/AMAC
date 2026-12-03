@@ -20,7 +20,7 @@ export const de: InternationalHomeCopy = {
     ],
     description: [
       "Entdecken Sie tiefgekühltes Obst und Gemüse von AMAC Group.",
-      "Von Alexandria aus bringen wir ägyptische Erzeugnisse auf internationale Märkte."
+      "Von Ägyptens Farmen in die Welt."
     ],
     primaryAction: "Produkte entdecken",
     secondaryAction: "Unsere Geschichte",
@@ -33,8 +33,8 @@ export const de: InternationalHomeCopy = {
   fieldsIntro: {
     eyebrow: "Eine Auswahl zum Teilen",
     heading: [
-      "Von unseren Feldern",
-      "auf Ihren Markt"
+      "Von Ägyptens Farmen",
+      "in die Welt"
     ],
     description: [
       "Gute Lebensmittel beginnen mit guten Rohwaren.",

@@ -20,7 +20,7 @@ export const it: InternationalHomeCopy = {
     ],
     description: [
       "Scopri la frutta e la verdura surgelate di AMAC Group.",
-      "Da Alessandria d’Egitto portiamo i raccolti egiziani sui mercati internazionali."
+      "Dalle fattorie dell’Egitto al mondo."
     ],
     primaryAction: "Scopri i prodotti",
     secondaryAction: "La nostra storia",
@@ -33,8 +33,8 @@ export const it: InternationalHomeCopy = {
   fieldsIntro: {
     eyebrow: "Una selezione da condividere",
     heading: [
-      "Dai nostri campi",
-      "al tuo mercato"
+      "Dalle fattorie dell’Egitto",
+      "al mondo"
     ],
     description: [
       "Il buon cibo nasce da materie prime di qualità.",
