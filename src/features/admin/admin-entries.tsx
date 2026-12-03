@@ -16,6 +16,7 @@ type EntryProps<T> = {
   onAdd: (entry: T) => void;
   onChange: (slug: string, patch: EntryPatch<T>) => void;
   onRemove: (slug: string) => void;
+  onMove?: (slug: string, direction: -1 | 1) => void;
   onBusy: (value: number) => void;
 };
 
@@ -28,6 +29,7 @@ function EntryManager({
   onAdd,
   onSelect,
   onDelete,
+  onMove,
   urlPrefix,
 }: {
   entries: (CmsProduct | CmsArticle)[];
@@ -38,6 +40,7 @@ function EntryManager({
   onAdd: (slug: string) => void;
   onSelect: (slug: string) => void;
   onDelete: (slug: string) => void;
+  onMove?: (slug: string, direction: -1 | 1) => void;
   urlPrefix: string;
 }) {
   const t = adminUiCopy[uiLang].records;
@@ -150,6 +153,30 @@ function EntryManager({
                     </code>
                   </div>
                   <div className={styles.entryCardActions}>
+                    {onMove && (
+                      <>
+                        <button
+                          type="button"
+                          className={styles.outline}
+                          disabled={entries[0]?.slug === entry.slug}
+                          onClick={() => onMove(entry.slug, -1)}
+                          aria-label={uiLang === "en" ? `Move ${title} earlier` : `تقديم ${title}`}
+                          title={uiLang === "en" ? "Move earlier" : "تقديم"}
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.outline}
+                          disabled={entries[entries.length - 1]?.slug === entry.slug}
+                          onClick={() => onMove(entry.slug, 1)}
+                          aria-label={uiLang === "en" ? `Move ${title} later` : `تأخير ${title}`}
+                          title={uiLang === "en" ? "Move later" : "تأخير"}
+                        >
+                          ↓
+                        </button>
+                      </>
+                    )}
                     <button type="button" className={styles.outline} onClick={() => onSelect(entry.slug)}>
                       {uiLang === "en" ? "Edit" : "تعديل"}
                     </button>
@@ -379,7 +406,7 @@ function SpecificationRows({ product, locale, uiLang, change }: {
   );
 }
 
-export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRemove, onBusy }: EntryProps<CmsProduct>) {
+export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRemove, onMove, onBusy }: EntryProps<CmsProduct>) {
   const [selected, select] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [translating, setTranslating] = useState(false);
@@ -529,6 +556,7 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
           onAdd={(slug) => { onAdd(newProduct(slug)); select(slug); }}
           onSelect={(slug) => select(slug)}
           onDelete={(slug) => setPendingDelete(slug)}
+          onMove={onMove}
         />
         {deleteModal}
       </>

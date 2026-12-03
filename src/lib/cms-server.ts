@@ -18,7 +18,13 @@ export async function loadCmsFromDb(): Promise<CmsContent> {
     prisma.certificate.findMany({ orderBy: { sortOrder: "asc" } }),
   ]);
 
-  const products: CmsProduct[] = productRows.map((row) => {
+  const sortedProductRows = [...productRows].sort((a, b) => {
+    const aOrder = (a.translationsJson as { sortOrder?: number } | null)?.sortOrder ?? Number.MAX_SAFE_INTEGER;
+    const bOrder = (b.translationsJson as { sortOrder?: number } | null)?.sortOrder ?? Number.MAX_SAFE_INTEGER;
+    return aOrder - bOrder;
+  });
+
+  const products: CmsProduct[] = sortedProductRows.map((row) => {
     const t = (row.translationsJson || {}) as Record<string, any>;
     return {
       slug: row.slug,

@@ -46,7 +46,8 @@ export async function PUT(request: Request) {
 
     await prisma.$transaction(async (tx) => {
       await tx.product.deleteMany();
-      for (const item of body.products) {
+      for (let i = 0; i < body.products.length; i++) {
+        const item = body.products[i];
         await tx.product.create({
           data: {
             slug: item.slug,
@@ -62,6 +63,7 @@ export async function PUT(request: Request) {
             cutsJson: item.cuts,
             attributesJson: item.attributes,
             translationsJson: {
+              sortOrder: i,
               title: item.title,
               description: item.description,
               featuredDescription: item.featuredDescription,

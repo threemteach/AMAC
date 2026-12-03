@@ -194,6 +194,14 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
                 ? { ...entry, ...(typeof patch === "function" ? patch(entry) : patch) } : entry),
             }))}
             onRemove={(slug) => edit((current) => ({ ...current, products: current.products.filter((entry) => entry.slug !== slug) }))}
+            onMove={(slug, direction) => edit((current) => {
+              const index = current.products.findIndex((entry) => entry.slug === slug);
+              const target = index + direction;
+              if (index < 0 || target < 0 || target >= current.products.length) return current;
+              const next = [...current.products];
+              [next[index], next[target]] = [next[target], next[index]];
+              return { ...current, products: next };
+            })}
           />
         )}
 
