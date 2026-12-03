@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import styles from "./admin.module.css";
 
 export function AdminLogin({ onSignIn }: { onSignIn: () => void }) {
-  const [email, setEmail] = useState("admin@amacgroup-eg.com");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
