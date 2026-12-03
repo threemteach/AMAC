@@ -17,6 +17,7 @@ type EntryProps<T> = {
   onChange: (slug: string, patch: EntryPatch<T>) => void;
   onRemove: (slug: string) => void;
   onMove?: (slug: string, direction: -1 | 1) => void;
+  onLocaleChange?: (locale: Locale) => void;
   onBusy: (value: number) => void;
 };
 
@@ -200,6 +201,13 @@ function EntryManager({
 
 const paletteLabels = ["الخلفية", "الإطار", "النص", "خلفية الزر", "نص الزر"];
 const newPalette: CmsProduct["palette"] = ["#e6edde", "#9dae9b", "#203b31", "#244b3d", "#ffffff"];
+const palettePresets: { id: string; ar: string; en: string; palette: CmsProduct["palette"] }[] = [
+  { id: "sage", ar: "أخضر AMAC (الافتراضي)", en: "AMAC Sage (Default)", palette: ["#e6edde", "#9dae9b", "#203b31", "#244b3d", "#ffffff"] },
+  { id: "berry", ar: "وردي التوت والفراولة", en: "Berry Rose", palette: ["#f9ecee", "#dfbcc2", "#4a1c24", "#7b2635", "#ffffff"] },
+  { id: "mango", ar: "ذهبي المانجو", en: "Golden Mango", palette: ["#fbf4e4", "#e1cca3", "#4a3610", "#8a5a10", "#ffffff"] },
+  { id: "emerald", ar: "أخضر زمردي", en: "Deep Emerald", palette: ["#e3efe7", "#9bbfa9", "#17372a", "#17372a", "#ffffff"] },
+  { id: "ivory", ar: "كريمي كلاسيك", en: "Warm Ivory", palette: ["#f6f4ee", "#d2cfc3", "#2b362f", "#2f4f3f", "#ffffff"] },
+];
 function newProduct(slug: string): CmsProduct {
   return {
     slug, published: false, featured: false, category: "vegetables", title: {}, description: {}, featuredDescription: {}, image: "", featuredImage: "",
@@ -406,7 +414,7 @@ function SpecificationRows({ product, locale, uiLang, change }: {
   );
 }
 
-export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRemove, onMove, onBusy }: EntryProps<CmsProduct>) {
+export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRemove, onMove, onLocaleChange, onBusy }: EntryProps<CmsProduct>) {
   const [selected, select] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [translating, setTranslating] = useState(false);
@@ -588,11 +596,38 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
             <button type="button" className={styles.textButton} disabled={translating} onClick={() => autoTranslateProduct(true)}>
               {uiLang === "en" ? "Re-translate All" : "إعادة ترجمة الكل"}
             </button>
+            <a
+              href={`/products/${product.category}/${product.slug}`}
+              target="_blank"
+              rel="noreferrer"
+              className={styles.outline}
+            >
+              {uiLang === "en" ? "Preview on Site ↗" : "معاينة على الموقع ↗"}
+            </a>
             <button type="button" className={styles.danger} onClick={() => setPendingDelete(product.slug)}>
               {uiLang === "en" ? "Delete Product" : "حذف المنتج"}
             </button>
           </div>
         </div>
+        {onLocaleChange && (
+          <div className={styles.langPills} role="group" aria-label={uiLang === "en" ? "Language completion" : "حالة الترجمة للغات"}>
+            {(Object.keys(languageNames) as Locale[]).map((lang) => {
+              const done = Boolean(product.title[lang]?.trim() && product.description[lang]?.trim());
+              return (
+                <button
+                  key={lang}
+                  type="button"
+                  className={styles.langPill}
+                  aria-pressed={locale === lang}
+                  onClick={() => onLocaleChange(lang)}
+                >
+                  <span className={styles.langDot} data-done={done} aria-hidden="true" />
+                  <span>{languageNames[lang]}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
         {translateMsg && (
           <p role="status" className={translateMsg.isError ? styles.error : undefined}>
             {translateMsg.text}
@@ -637,18 +672,57 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
               multiline
             />
           )}
-          <div className={styles.swatches}>
-            {paletteLabels.map((label, index) => <label className={styles.swatch} key={label}>
-              <input type="color" value={product.palette[index] || newPalette[index]} onChange={(event) => {
-                const palette = [...product.palette] as CmsProduct["palette"];
-                palette[index] = event.target.value;
-                change({ palette });
-              }} />{label}
-            </label>)}
+          <div className={styles.fieldActions}>
+            {palettePresets.map((preset) => {
+              const active = preset.palette.every((color, idx) => product.palette[idx]?.toLowerCase() === color.toLowerCase());
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className={styles.outline}
+                  aria-pressed={active}
+                  onClick={() => change({ palette: [...preset.palette] as CmsProduct["palette"] })}
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      width: 12,
+                      height: 12,
+                      borderRadius: "50%",
+                      background: preset.palette[3],
+                      border: `2px solid ${preset.palette[0]}`,
+                      boxShadow: `0 0 0 1px ${preset.palette[1]}`,
+                      display: "inline-block",
+                    }}
+                  />
+                  <span>{uiLang === "en" ? preset.en : preset.ar}</span>
+                </button>
+              );
+            })}
           </div>
-          <div className={styles.sample} style={{ background: product.palette[0], borderColor: product.palette[1], color: product.palette[2] }}>
-            <strong dir="auto">{product.title[locale] || product.title.en || "اسم المنتج"}</strong>
-            <span style={{ background: product.palette[3], color: product.palette[4] }}>تصفّح المنتج</span>
+          <details className={styles.blocks}>
+            <summary>{uiLang === "en" ? "Customize Colors Manually (Optional)" : "تخصيص الألوان يدوياً (اختياري)"}</summary>
+            <div className={styles.swatches} style={{ marginTop: 12 }}>
+              {paletteLabels.map((label, index) => <label className={styles.swatch} key={label}>
+                <input type="color" value={product.palette[index] || newPalette[index]} onChange={(event) => {
+                  const palette = [...product.palette] as CmsProduct["palette"];
+                  palette[index] = event.target.value;
+                  change({ palette });
+                }} />{label}
+              </label>)}
+            </div>
+          </details>
+          <div className={styles.liveCardPreview} style={{ background: product.palette[0], borderColor: product.palette[1], color: product.palette[2] }}>
+            <div className={styles.liveCardMedia}>
+              {product.image ? <img src={product.image} alt="" /> : <span>{uiLang === "en" ? "No photo" : "بدون صورة"}</span>}
+            </div>
+            <div className={styles.liveCardBody}>
+              <strong dir="auto">{product.title[locale] || product.title.en || product.slug}</strong>
+              <small>{product.category === "fruits" ? t.fruits : t.vegetables}</small>
+            </div>
+            <span className={styles.liveCardBtn} style={{ background: product.palette[3], color: product.palette[4] }}>
+              {uiLang === "en" ? "Explore →" : "تصفّح المنتج ←"}
+            </span>
           </div>
         </fieldset>
 

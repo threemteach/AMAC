@@ -793,3 +793,140 @@
 .dangerSolid:hover {
   background: #991b1b;
 }
+
+.stickySaveBar {
+  position: sticky;
+  bottom: 14px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 12px 18px;
+  border: 1px solid #9db39b;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 30px rgba(32, 59, 49, 0.14);
+}
+
+.stickySaveText {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--forest);
+}
+
+.stickySaveDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #d97706;
+  flex-shrink: 0;
+}
+
+.langPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #f8faf5;
+}
+
+.langPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--forest);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.langPill[aria-pressed="true"] {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #fff;
+}
+
+.langDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d97706;
+}
+
+.langDot[data-done="true"] {
+  background: #16a34a;
+}
+
+.liveCardPreview {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: min(100%, 275px);
+  overflow: hidden;
+  border: 1px solid;
+  border-radius: 18px;
+  text-align: center;
+}
+
+.liveCardMedia {
+  position: relative;
+  aspect-ratio: 1.37;
+  width: 100%;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.45);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+}
+
+.liveCardMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.liveCardBody {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  padding: 16px 12px;
+}
+
+.liveCardBody strong {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.liveCardBody small {
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.liveCardBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}

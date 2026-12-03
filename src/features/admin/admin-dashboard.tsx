@@ -186,6 +186,7 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
             entries={content.products}
             locale={locale}
             uiLang={uiLang}
+            onLocaleChange={setLocale}
             onBusy={onBusy}
             onAdd={(entry) => edit((current) => ({ ...current, products: [...current.products, entry] }))}
             onChange={(slug, patch) => edit((current) => ({
@@ -285,6 +286,37 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
                 ...current, certificates: [...current.certificates, { name: "", image: "", shape: "seal" }],
               }))}>{t.certificates.add}</button>
             </section>
+          </div>
+        )}
+
+        {(dirty || uploads > 0) && (tab === "products" || tab === "articles" || tab === "certificates") && (
+          <div className={styles.stickySaveBar} role="region" aria-label={t.publish}>
+            <div className={styles.stickySaveText}>
+              <span className={styles.stickySaveDot} aria-hidden="true" />
+              <span>{uploads > 0 ? t.uploadingMsg : t.dirtyMsg}</span>
+            </div>
+            <div className={styles.fieldActions}>
+              <button
+                type="button"
+                className={styles.outline}
+                disabled={publishing || uploads > 0}
+                onClick={() => {
+                  setContent(saved);
+                  setStatus("");
+                  setError("");
+                }}
+              >
+                {uiLang === "en" ? "Discard Changes" : "تراجع عن التعديلات"}
+              </button>
+              <button
+                type="button"
+                className={styles.primary}
+                disabled={!dirty || publishing || uploads > 0}
+                onClick={publish}
+              >
+                {publishing ? t.publishing : t.publish}
+              </button>
+            </div>
           </div>
         )}
       </main>
