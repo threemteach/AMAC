@@ -173,7 +173,15 @@ function newProduct(slug: string): CmsProduct {
   return {
     slug, published: false, featured: false, category: "vegetables", title: {}, description: {}, featuredDescription: {}, image: "", featuredImage: "",
     palette: [...newPalette], aliases: [], sizes: [], cuts: [{ id: "standard", label: { en: "Standard" }, image: "", illustrative: false }],
-    botanicalName: "", origin: {}, packaging: {}, availability: {}, attributes: [], seoTitle: {}, seoDescription: {},
+    botanicalName: "", origin: {}, packaging: {}, availability: {},
+    specRows: [
+      { id: "origin", label: { en: "Origin", ar: "بلد المنشأ" }, value: {} },
+      { id: "availability", label: { en: "Availability", ar: "الموسم / التوفر" }, value: {} },
+      { id: "pack-weight", label: { en: "Pack Weight", ar: "التعبئة بالوزن" }, value: {} },
+      { id: "quality", label: { en: "Quality Standards", ar: "معايير الجودة" }, value: {} },
+      { id: "storage", label: { en: "Storage Conditions", ar: "شروط التخزين" }, value: {} },
+    ],
+    attributes: [], seoTitle: {}, seoDescription: {},
   };
 }
 
