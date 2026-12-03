@@ -258,6 +258,13 @@ function SpecificationRows({ product, locale, uiLang, change }: {
   function editSpecRow(index: number, patch: Partial<NonNullable<CmsProduct["specRows"]>[number]>) {
     change({ specRows: rows.map((item, i) => (i === index ? { ...item, ...patch } : item)) });
   }
+  function moveSpecRow(index: number, direction: -1 | 1) {
+    const target = index + direction;
+    if (target < 0 || target >= rows.length) return;
+    const next = [...rows];
+    [next[index], next[target]] = [next[target], next[index]];
+    change({ specRows: next });
+  }
   function editExtraRow(index: number, patch: Partial<CmsProduct["attributes"][number]>) {
     change({ attributes: extraRows.map((item, i) => i === index ? { ...item, ...patch } : item) });
   }
@@ -285,13 +292,33 @@ function SpecificationRows({ product, locale, uiLang, change }: {
               onChange={(value) => editSpecRow(index, { value })}
             />
           </div>
-          <button
-            type="button"
-            className={styles.textButton}
-            onClick={() => change({ specRows: rows.filter((_, i) => i !== index) })}
-          >
-            {uiLang === "en" ? "Delete Row" : "حذف الصف"}
-          </button>
+          <div className={styles.fieldActions}>
+            <button
+              type="button"
+              className={styles.outline}
+              disabled={index === 0}
+              onClick={() => moveSpecRow(index, -1)}
+              aria-label={uiLang === "en" ? `Move row ${index + 1} up` : `نقل الصف ${index + 1} لأعلى`}
+            >
+              {uiLang === "en" ? "↑ Move Up" : "↑ لأعلى"}
+            </button>
+            <button
+              type="button"
+              className={styles.outline}
+              disabled={index === rows.length - 1}
+              onClick={() => moveSpecRow(index, 1)}
+              aria-label={uiLang === "en" ? `Move row ${index + 1} down` : `نقل الصف ${index + 1} لأسفل`}
+            >
+              {uiLang === "en" ? "↓ Move Down" : "↓ لأسفل"}
+            </button>
+            <button
+              type="button"
+              className={styles.textButton}
+              onClick={() => change({ specRows: rows.filter((_, i) => i !== index) })}
+            >
+              {uiLang === "en" ? "Delete Row" : "حذف الصف"}
+            </button>
+          </div>
         </div>
       ))}
       {extraRows.map((row, index) => (
