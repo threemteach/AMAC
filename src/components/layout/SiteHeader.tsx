@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { MobileMenu } from "@/components/layout/MobileMenu";
+import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { LanguagePicker } from "@/components/ui/LanguagePicker";
 import { catalogCopy } from "@/data/catalog-copy";
 import { getHomeContent } from "@/data/home-localized";
@@ -52,7 +53,7 @@ export function SiteHeader({ locale, view = "home", slug, category, enquiryKind,
 
   const quote = (
     <Link className={styles.quote} href={contactPath(locale) + "#enquiry"}>
-      {quoteLabel} <span aria-hidden="true">{locale === "ar" ? "↖" : "↗"}</span>
+      {quoteLabel} <ArrowIcon direction="up-right" rtl={locale === "ar"} />
     </Link>
   );
 

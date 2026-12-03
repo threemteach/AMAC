@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { MotionReveal } from "@/components/ui/MotionReveal";
 import { ContactBanner } from "@/features/home/contact-banner";
 import styles from "@/features/journal/journal.module.css";
@@ -23,7 +24,7 @@ export function JournalPage({ locale, id }: { locale: Locale; id?: JournalArticl
         {article ? (
           <article className={styles.article}>
             <Link className={styles.back} href={journalPath(locale)}>
-              <span aria-hidden="true">{locale === "ar" ? "→" : "←"}</span> {copy.back}
+              <ArrowIcon direction="right" rtl={locale !== "ar"} /> {copy.back}
             </Link>
             <p className={styles.eyebrow}>{copy.tag}</p>
             <h1 data-reveal>{article.title}</h1>

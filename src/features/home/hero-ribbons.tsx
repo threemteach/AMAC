@@ -1,3 +1,4 @@
+import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import styles from "./home-hero.module.css";
 
 type RibbonItem = { label: string; icon?: string };
@@ -18,7 +19,7 @@ export function HeroRibbons({ items }: { items: RibbonItem[] }) {
           <div className={styles.ribbonTrack}>
             {row.map(({ label, icon }, index) => (
               <span className={styles.ribbonItem} key={`${label}-${index}`}>
-                {icon && <span>{icon}</span>}
+                {icon && <ArrowIcon direction="up-right" rtl={icon === "↖"} />}
                 {label}
               </span>
             ))}

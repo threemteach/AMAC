@@ -5,6 +5,7 @@ import { productsPath, productIds, productPath } from "@/i18n/config";
 import { getHomeContent } from "@/data/home-localized";
 import { contentText, getCms } from "@/services/content.service";
 import type { Locale } from "@/i18n/config";
+import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { bricolage, myriadPro } from "@/features/home/home-fonts";
 import styles from "./featured-harvest.module.css";
 
@@ -53,7 +54,7 @@ export function FeaturedHarvest({ locale }: { locale: Locale }) {
               <h3 className={styles.name}>{product.name}</h3>
               <p className={styles.description}>{product.description}</p>
               <Link className={styles.productAction} href={productPath(locale, product.id, product.categoryId)}>
-                {featuredHarvest.productAction} <span aria-hidden="true">{locale === "ar" ? "↖" : "↗"}</span>
+                {featuredHarvest.productAction} <ArrowIcon direction="up-right" rtl={locale === "ar"} />
               </Link>
             </div>
           </li>

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { aboutPath, productsPath, type Locale } from "@/i18n/config";
 import { getHomeContent } from "@/data/home-localized";
+import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { HomeLoader } from "./home-loader";
 import { HeroRibbons } from "./hero-ribbons";
 import { bricolage } from "@/features/home/home-fonts";
@@ -24,10 +25,10 @@ export function HomeHero({ locale }: { locale: Locale }) {
         </p>
         <div className={styles.actions}>
           <Link className={styles.primary} href={productsPath(locale)}>
-            {hero.primaryAction} <span aria-hidden="true">{locale === "ar" ? "↖" : "↗"}</span>
+            {hero.primaryAction} <ArrowIcon direction="up-right" rtl={locale === "ar"} />
           </Link>
           <Link className={styles.secondary} href={aboutPath(locale)}>
-            {hero.secondaryAction} <span aria-hidden="true">{locale === "ar" ? "↖" : "↗"}</span>
+            {hero.secondaryAction} <ArrowIcon direction="up-right" rtl={locale === "ar"} />
           </Link>
         </div>
       </div>

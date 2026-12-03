@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { bricolage } from "@/features/home/home-fonts";
@@ -19,7 +20,7 @@ export function NotFoundView() {
           </p>
           <div className={styles.actions}>
             <Link href={homePaths.en} className={styles.primary}>
-              Back to Home <span aria-hidden="true">↗</span>
+              Back to Home <ArrowIcon direction="up-right" />
             </Link>
             <Link href={productsPath("en")} className={styles.secondary}>
               Explore Our Products

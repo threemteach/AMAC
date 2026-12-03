@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type CSSProperties } from "react";
+import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { getBaseHomeContent } from "@/data/home-localized";
 import type { getCatalog } from "@/data/catalog";
 import { categoryPath, homePaths, productPath, productsPath, type Category, type Locale } from "@/i18n/config";
@@ -66,7 +67,7 @@ export function CatalogBrowser({
   const suggestionsId = useId();
   const collection = useRef<HTMLElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
-  const arrow = locale === "ar" ? "↖" : "↗";
+  const arrow = <ArrowIcon direction="up-right" rtl={locale === "ar"} />;
   const attributes = new Map<string, { label: string; values: Map<string, string> }>();
   for (const { attributes: options } of products) {
     for (const option of options) {
