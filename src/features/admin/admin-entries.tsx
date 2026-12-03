@@ -143,7 +143,11 @@ function EntryManager({
                   <div className={styles.entryCardBody}>
                     <span className={styles.entryCategory}>{catLabel}</span>
                     <h3 dir="auto" onClick={() => onSelect(entry.slug)}>{title}</h3>
-                    <code dir="ltr">{urlPrefix}/{entry.slug}</code>
+                    <code dir="ltr">
+                      {"category" in entry && urlPrefix === "/products"
+                        ? `${urlPrefix}/${entry.category}/${entry.slug}`
+                        : `${urlPrefix}/${entry.slug}`}
+                    </code>
                   </div>
                   <div className={styles.entryCardActions}>
                     <button type="button" className={styles.outline} onClick={() => onSelect(entry.slug)}>
@@ -514,7 +518,7 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
               {uiLang === "en" ? "← All Products" : "→ كل المنتجات"}
             </button>
             <div>
-              <h3 dir="auto">{product.title[locale] || product.title.en || t.newSlug}</h3>
+              <h3 dir="auto">{product.title[locale] || product.title.en || product.slug}</h3>
               <code dir="ltr">/products/{product.category}/{product.slug}</code>
             </div>
           </div>
@@ -620,13 +624,14 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
                 value={subImage}
                 optional
                 onChange={(nextUrl) => {
-                  const current = [...(product.gallery ?? [])];
-                  if (!nextUrl) {
-                    change({ gallery: current.filter((_, i) => i !== index) });
-                  } else {
-                    current[index] = nextUrl;
-                    change({ gallery: current });
-                  }
+                  change((current) => {
+                    const list = [...(current.gallery ?? [])];
+                    if (!nextUrl) {
+                      return { gallery: list.filter((_, i) => i !== index) };
+                    }
+                    list[index] = nextUrl;
+                    return { gallery: list };
+                  });
                 }}
                 onBusy={onBusy}
               />

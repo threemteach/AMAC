@@ -48,6 +48,7 @@
   min-height: 44px;
   padding-inline: 15px 36px;
   overflow: hidden;
+  -webkit-appearance: none;
   appearance: none;
   border: 1px solid #bac9b9;
   border-radius: 999px;
