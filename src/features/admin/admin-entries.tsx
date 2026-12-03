@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import type { CmsArticle, CmsProduct } from "@/types/cms";
-import type { Locale } from "@/i18n/config";
+import type { CmsArticle, CmsProduct, LocalizedText } from "@/types/cms";
+import { languageNames, type Locale } from "@/i18n/config";
 import { adminUiCopy, type AdminUiLang } from "./admin-i18n";
 import { CheckField, Field, ImageField, LocalizedField, SelectField } from "./admin-fields";
 import { ConfirmModal } from "./ConfirmModal";
@@ -351,9 +351,118 @@ function SpecificationRows({ product, locale, uiLang, change }: {
 export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRemove, onBusy }: EntryProps<CmsProduct>) {
   const [selected, select] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
+  const [translating, setTranslating] = useState(false);
+  const [translateMsg, setTranslateMsg] = useState<{ text: string; isError?: boolean } | null>(null);
   const product = selected ? entries.find((entry) => entry.slug === selected) : undefined;
   const change = (patch: EntryPatch<CmsProduct>) => product && onChange(product.slug, patch);
   const t = adminUiCopy[uiLang].records;
+
+  async function autoTranslateProduct() {
+    if (!product || translating) return;
+    setTranslateMsg(null);
+    const allLocales = Object.keys(languageNames) as Locale[];
+    const targetLocales = allLocales.filter((loc) => loc !== locale);
+    const specRows = buildInitialSpecRows(product);
+
+    const fields: LocalizedText[] = [
+      product.title,
+      product.description,
+      ...(product.featured ? [product.featuredDescription] : []),
+      product.packagingOptions ?? {},
+      product.seoTitle,
+      product.seoDescription,
+      ...product.cuts.map((c) => c.label),
+      ...specRows.flatMap((r) => [r.label, r.value]),
+      ...product.attributes.flatMap((a) => [a.label, ...a.values.map((v) => v.label)]),
+    ];
+
+    const missingTexts = new Set<string>();
+    for (const field of fields) {
+      const src = field?.[locale]?.trim();
+      if (!src) continue;
+      if (targetLocales.some((tl) => !field?.[tl]?.trim())) {
+        missingTexts.add(src);
+      }
+    }
+
+    if (missingTexts.size === 0) {
+      setTranslateMsg({
+        text: uiLang === "en"
+          ? "All filled fields already have translations in every language."
+          : "كل الحقول المكتوبة مترجمة بالفعل في جميع اللغات.",
+      });
+      return;
+    }
+
+    setTranslating(true);
+    try {
+      const res = await fetch("/api/admin/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sourceLocale: locale,
+          targetLocales,
+          texts: [...missingTexts],
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Translation failed.");
+      }
+      const { translations } = (await res.json()) as { translations: Record<string, Record<string, string>> };
+
+      let filledCount = 0;
+      const fill = (field: LocalizedText | undefined): LocalizedText => {
+        const current = { ...(field ?? {}) };
+        const src = current[locale]?.trim();
+        if (!src) return current;
+        for (const tl of targetLocales) {
+          if (!current[tl]?.trim()) {
+            const translated = translations[tl]?.[src];
+            if (translated) {
+              current[tl] = translated;
+              filledCount += 1;
+            }
+          }
+        }
+        return current;
+      };
+
+      change({
+        title: fill(product.title),
+        description: fill(product.description),
+        featuredDescription: product.featured ? fill(product.featuredDescription) : product.featuredDescription,
+        packagingOptions: fill(product.packagingOptions),
+        seoTitle: fill(product.seoTitle),
+        seoDescription: fill(product.seoDescription),
+        cuts: product.cuts.map((c) => ({ ...c, label: fill(c.label) })),
+        specRows: specRows.map((r) => ({ ...r, label: fill(r.label), value: fill(r.value) })),
+        attributes: product.attributes.map((a) => ({
+          ...a,
+          label: fill(a.label),
+          values: a.values.map((v) => ({ ...v, label: fill(v.label) })),
+        })),
+      });
+
+      setTranslateMsg({
+        text: filledCount > 0
+          ? (uiLang === "en"
+              ? `Translated ${filledCount} empty fields into missing languages. Review and click Save.`
+              : `تمت ترجمة ${filledCount} خانة فارغة لباقي اللغات — يمكنك المراجعة والتعديل ثم الضغط على حفظ.`)
+          : (uiLang === "en"
+              ? "Translation service did not return new results. Please try again."
+              : "تعذّر جلب ترجمات جديدة الآن. حاول مرة أخرى."),
+        isError: filledCount === 0,
+      });
+    } catch (err) {
+      setTranslateMsg({
+        text: err instanceof Error ? err.message : (uiLang === "en" ? "Translation failed." : "فشلت الترجمة التلقائية."),
+        isError: true,
+      });
+    } finally {
+      setTranslating(false);
+    }
+  }
 
   function confirmDeleteProduct() {
     if (!pendingDelete) return;
@@ -412,11 +521,21 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
           <div className={styles.fieldActions}>
             <CheckField label={t.published} value={product.published} onChange={(published) => change({ published })} />
             <CheckField label={uiLang === "en" ? "Featured on Home" : "يظهر في الرئيسية"} value={product.featured} onChange={(featured) => change({ featured })} />
+            <button type="button" className={styles.outline} disabled={translating} onClick={autoTranslateProduct}>
+              {translating
+                ? (uiLang === "en" ? "Translating…" : "جاري الترجمة…")
+                : (uiLang === "en" ? "Auto-Translate Missing Languages" : "ترجمة تلقائية لباقي اللغات")}
+            </button>
             <button type="button" className={styles.danger} onClick={() => setPendingDelete(product.slug)}>
               {uiLang === "en" ? "Delete Product" : "حذف المنتج"}
             </button>
           </div>
         </div>
+        {translateMsg && (
+          <p role="status" className={translateMsg.isError ? styles.error : undefined}>
+            {translateMsg.text}
+          </p>
+        )}
         <fieldset className={styles.group}>
           <legend>{uiLang === "en" ? "1 · Basic Info & Card Appearance (Top of Page)" : "١ · البيانات الأساسية والبطاقة (أعلى صفحة المنتج والكتالوج)"}</legend>
           <div className={styles.grid}>
