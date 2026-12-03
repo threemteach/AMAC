@@ -36,6 +36,15 @@ const product = z.object({
   qualityStandards: localized.optional(),
   storageConditions: localized.optional(),
   specRows: z.array(z.object({ id: slug, label: localized, value: localized })).max(30).optional(),
+  exportImportance: localized.optional(),
+  nutritionBasis: localized.optional(),
+  nutritionNote: localized.optional(),
+  nutritionRows: z.array(z.object({
+    id: slug,
+    label: localized,
+    amount: localized,
+    dailyValue: localized.optional(),
+  })).max(30).optional(),
   attributes: z.array(z.object({
     id: slug, label: translatedName,
     values: z.array(z.object({ id: slug, label: translatedName })).min(1).max(20),

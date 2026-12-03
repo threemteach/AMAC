@@ -183,6 +183,17 @@ export function getProductDetails(locale: Locale, id: ProductId) {
       label: contentText(row.label, locale),
       value: contentText(row.value, locale),
     })),
+    exportImportance: contentText(entry?.exportImportance, locale),
+    nutritionBasis: contentText(entry?.nutritionBasis, locale),
+    nutritionNote: contentText(entry?.nutritionNote, locale),
+    nutritionRows: (entry?.nutritionRows ?? [])
+      .map((row) => ({
+        id: row.id,
+        label: contentText(row.label, locale),
+        amount: contentText(row.amount, locale),
+        dailyValue: contentText(row.dailyValue, locale),
+      }))
+      .filter((row) => row.label.trim() && row.amount.trim()),
     attributes: product.attributes,
     sizes: product.sizes,
     defaultCut: strawberry ? Math.max(0, product.cuts.findIndex((cut) => cut.id === "diced")) : 0,

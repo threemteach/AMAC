@@ -436,10 +436,14 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
       product.description,
       ...(product.featured ? [product.featuredDescription] : []),
       product.packagingOptions ?? {},
+      product.exportImportance ?? {},
+      product.nutritionBasis ?? {},
+      product.nutritionNote ?? {},
       product.seoTitle,
       product.seoDescription,
       ...product.cuts.map((c) => c.label),
       ...specRows.flatMap((r) => [r.label, r.value]),
+      ...(product.nutritionRows ?? []).flatMap((r) => [r.label, r.amount, r.dailyValue ?? {}]),
       ...product.attributes.flatMap((a) => [a.label, ...a.values.map((v) => v.label)]),
     ];
 
@@ -504,6 +508,15 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
         seoDescription: fill(product.seoDescription),
         cuts: product.cuts.map((c) => ({ ...c, label: fill(c.label) })),
         specRows: specRows.map((r) => ({ ...r, label: fill(r.label), value: fill(r.value) })),
+        exportImportance: fill(product.exportImportance),
+        nutritionBasis: fill(product.nutritionBasis),
+        nutritionNote: fill(product.nutritionNote),
+        nutritionRows: (product.nutritionRows ?? []).map((r) => ({
+          ...r,
+          label: fill(r.label),
+          amount: fill(r.amount),
+          dailyValue: fill(r.dailyValue),
+        })),
         attributes: product.attributes.map((a) => ({
           ...a,
           label: fill(a.label),
@@ -790,6 +803,7 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
         </fieldset>
 
         <SpecificationRows product={product} locale={locale} uiLang={uiLang} change={change} />
+        <ExportNutritionSection product={product} locale={locale} uiLang={uiLang} change={change} />
         <SeoFields entry={product} locale={locale} change={change} />
       </article>
     </div>
@@ -798,6 +812,128 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
 
 function newArticle(slug: string): CmsArticle {
   return { slug, title: {}, summary: {}, category: "company", published: false, image: "", imageAlt: {}, body: {}, seoTitle: {}, seoDescription: {} };
+}
+
+const STANDARD_NUTRIENTS: Array<{ id: string; label: LocalizedText }> = [
+  { id: "energy", label: { en: "Energy", ar: "الطاقة" } },
+  { id: "fat", label: { en: "Fat", ar: "الدهون" } },
+  { id: "carbohydrates", label: { en: "Carbohydrates", ar: "الكربوهيدرات" } },
+  { id: "sugars", label: { en: "Of which sugars", ar: "منها السكريات" } },
+  { id: "fiber", label: { en: "Dietary fiber", ar: "الألياف الغذائية" } },
+  { id: "protein", label: { en: "Protein", ar: "البروتين" } },
+  { id: "vitamin-c", label: { en: "Vitamin C", ar: "فيتامين ج" } },
+  { id: "potassium", label: { en: "Potassium", ar: "البوتاسيوم" } },
+  { id: "iron", label: { en: "Iron", ar: "الحديد" } },
+  { id: "sodium", label: { en: "Sodium", ar: "الصوديوم" } },
+];
+
+function ExportNutritionSection({ product, locale, uiLang, change }: {
+  product: CmsProduct; locale: Locale; uiLang: AdminUiLang; change: (patch: Partial<CmsProduct>) => void;
+}) {
+  const rows = product.nutritionRows ?? [];
+  function editRow(index: number, patch: Partial<NonNullable<CmsProduct["nutritionRows"]>[number]>) {
+    change({ nutritionRows: rows.map((item, i) => (i === index ? { ...item, ...patch } : item)) });
+  }
+  function moveRow(index: number, direction: -1 | 1) {
+    const target = index + direction;
+    if (target < 0 || target >= rows.length) return;
+    const next = [...rows];
+    [next[index], next[target]] = [next[target], next[index]];
+    change({ nutritionRows: next });
+  }
+  return (
+    <fieldset className={styles.group}>
+      <legend>{uiLang === "en" ? "6 · Export Importance & Nutritional Values (Expandable)" : "٦ · الأهمية التصديرية والقيمة الغذائية (تظهر عند الضغط عليها)"}</legend>
+      <small>
+        {uiLang === "en"
+          ? "Hidden behind clean toggle buttons on the product page so it never clutters the layout."
+          : "تظهر للزائر داخل أزرار تفاعلية أنيقة أسفل الجدول حتى لا تزدحم صفحة المنتج (وإذا تُركت فارغة لا تظهر أزرارها)."}
+      </small>
+      <LocalizedField
+        locale={locale}
+        label={uiLang === "en" ? "Export Importance & Culinary Uses" : "الأهمية التصديرية واستخدامات المحصول"}
+        value={product.exportImportance}
+        hint={uiLang === "en" ? "Explain export demand, industrial/culinary applications, and product benefits." : "اكتب نبذة عن أهمية المحصول التصديرية واستخداماته في المصانع والحلويات والعصائر والمطاعم."}
+        onChange={(exportImportance) => change({ exportImportance })}
+        multiline
+      />
+      <div className={styles.grid}>
+        <LocalizedField
+          locale={locale}
+          label={uiLang === "en" ? "Nutrition Basis (Subtitle)" : "مرجع الجدول الغذائي (اختياري)"}
+          value={product.nutritionBasis}
+          hint={uiLang === "en" ? "Default: Average values per 100 g of product" : "الافتراضي: متوسط لكل 100 جم من المنتج"}
+          onChange={(nutritionBasis) => change({ nutritionBasis })}
+        />
+        <LocalizedField
+          locale={locale}
+          label={uiLang === "en" ? "Nutrition Footnote (Optional)" : "ملاحظة أسفل الجدول الغذائي (اختياري)"}
+          value={product.nutritionNote}
+          hint={uiLang === "en" ? "Example: * Reference intake of an average adult (8400 kJ / 2000 kcal)." : "مثال: * تشير النسبة المئوية إلى الاحتياج اليومي لشخص بالغ (2000 سعر حراري)."}
+          onChange={(nutritionNote) => change({ nutritionNote })}
+        />
+      </div>
+      {rows.map((row, index) => (
+        <div className={styles.subCard} key={row.id || index}>
+          <div className={styles.grid}>
+            <LocalizedField
+              locale={locale}
+              label={uiLang === "en" ? `Nutrient ${index + 1}` : `العنصر الغذائي ${index + 1}`}
+              value={row.label}
+              onChange={(label) => editRow(index, { label })}
+            />
+            <LocalizedField
+              locale={locale}
+              label={uiLang === "en" ? "Amount per 100 g" : "الكمية لكل 100 جم"}
+              value={row.amount}
+              hint={uiLang === "en" ? "Example: 32 kcal / 0.3 g" : "مثال: 32 سعرة / 0.3 جم"}
+              onChange={(amount) => editRow(index, { amount })}
+            />
+            <LocalizedField
+              locale={locale}
+              label={uiLang === "en" ? "% Daily Value (Optional)" : "النسبة % (اختياري)"}
+              value={row.dailyValue}
+              hint={uiLang === "en" ? "Example: 18%" : "مثال: 18%"}
+              onChange={(dailyValue) => editRow(index, { dailyValue })}
+            />
+          </div>
+          <div className={styles.fieldActions}>
+            <button type="button" className={styles.outline} disabled={index === 0} onClick={() => moveRow(index, -1)}>
+              {uiLang === "en" ? "↑ Move Up" : "↑ لأعلى"}
+            </button>
+            <button type="button" className={styles.outline} disabled={index === rows.length - 1} onClick={() => moveRow(index, 1)}>
+              {uiLang === "en" ? "↓ Move Down" : "↓ لأسفل"}
+            </button>
+            <button type="button" className={styles.textButton} onClick={() => change({ nutritionRows: rows.filter((_, i) => i !== index) })}>
+              {uiLang === "en" ? "Delete Row" : "حذف الصف"}
+            </button>
+          </div>
+        </div>
+      ))}
+      <div className={styles.fieldActions}>
+        <button
+          type="button"
+          className={styles.outline}
+          onClick={() => change({
+            nutritionRows: [...rows, { id: "nut-" + crypto.randomUUID().slice(0, 8), label: {}, amount: {}, dailyValue: {} }],
+          })}
+        >
+          {uiLang === "en" ? "+ Add Nutrient Row" : "+ إضافة صف قيمة غذائية"}
+        </button>
+        {rows.length === 0 && (
+          <button
+            type="button"
+            className={styles.outline}
+            onClick={() => change({
+              nutritionRows: STANDARD_NUTRIENTS.map((n) => ({ id: n.id, label: { ...n.label }, amount: {}, dailyValue: {} })),
+            })}
+          >
+            {uiLang === "en" ? "+ Load Standard Nutrients" : "+ تعبئة العناصر الغذائية القياسية"}
+          </button>
+        )}
+      </div>
+    </fieldset>
+  );
 }
 
 function SeoFields({ entry, locale, change }: {

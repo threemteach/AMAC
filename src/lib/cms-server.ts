@@ -52,6 +52,10 @@ export async function loadCmsFromDb(): Promise<CmsContent> {
       qualityStandards: t.qualityStandards || {},
       storageConditions: t.storageConditions || {},
       specRows: Array.isArray(t.specRows) ? t.specRows : undefined,
+      exportImportance: t.exportImportance || {},
+      nutritionBasis: t.nutritionBasis || {},
+      nutritionNote: t.nutritionNote || {},
+      nutritionRows: Array.isArray(t.nutritionRows) ? t.nutritionRows : [],
       seoTitle: t.seoTitle || {},
       seoDescription: t.seoDescription || {},
     };
