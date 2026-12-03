@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
+import { CheckIcon } from "@/components/ui/ArrowIcon";
 import { CountryPicker } from "@/components/ui/CountryPicker";
 import { ProductPicker, type ProductOption } from "@/components/ui/ProductPicker";
 import type { ContactCopy } from "@/data/contact";
@@ -178,7 +179,7 @@ export function ContactEnquiry({
           >
             <span aria-hidden="true">×</span>
           </button>
-          <div className={styles.successBadge} aria-hidden="true">✓</div>
+          <div className={styles.successBadge} aria-hidden="true"><CheckIcon /></div>
           <h2 id="preview-title">{savedText[locale]}</h2>
           {reference && <span className={styles.refBadge} dir="ltr">{reference}</span>}
           <pre className={styles.summaryBox}>{message}</pre>

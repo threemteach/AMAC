@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { languageNames, type Locale } from "@/i18n/config";
 import { loadPreviewCms, publishPreviewCms } from "@/services/admin.service";
 import { deleteQuote, getQuotes, updateQuoteNotes, updateQuoteStatus } from "@/services/quotes.service";
@@ -125,7 +126,7 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
             <button type="button" aria-pressed={uiLang === "ar"} onClick={() => setUiLang("ar")}>العربية</button>
             <button type="button" aria-pressed={uiLang === "en"} onClick={() => setUiLang("en")}>English</button>
           </div>
-          <a href="/" target="_blank" rel="noreferrer">{t.viewSite}</a>
+          <a href="/" target="_blank" rel="noreferrer">{t.viewSite} <ArrowIcon direction="up-right" rtl={uiLang === "ar"} /></a>
           <button type="button" onClick={signOut}>{t.signOut}</button>
         </div>
       </aside>

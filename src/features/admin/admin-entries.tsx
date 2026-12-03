@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import type { CmsArticle, CmsProduct, LocalizedText } from "@/types/cms";
 import { languageNames, type Locale } from "@/i18n/config";
 import { adminUiCopy, type AdminUiLang } from "./admin-i18n";
@@ -578,7 +579,7 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
         <div className={styles.recordHeader}>
           <div className={styles.fieldActions}>
             <button type="button" className={styles.outline} onClick={() => select(null)}>
-              {uiLang === "en" ? "← All Products" : "→ كل المنتجات"}
+              <ArrowIcon direction="right" rtl={uiLang === "en"} /> {uiLang === "en" ? "All Products" : "كل المنتجات"}
             </button>
             <div>
               <h3 dir="auto">{product.title[locale] || product.title.en || product.slug}</h3>
@@ -599,7 +600,7 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
               rel="noreferrer"
               className={styles.outline}
             >
-              {uiLang === "en" ? "Preview on Site ↗" : "معاينة على الموقع ↗"}
+              {uiLang === "en" ? "Preview on Site" : "معاينة على الموقع"} <ArrowIcon direction="up-right" rtl={uiLang === "ar"} />
             </a>
             <button type="button" className={styles.danger} onClick={() => setPendingDelete(product.slug)}>
               {uiLang === "en" ? "Delete Product" : "حذف المنتج"}
@@ -718,7 +719,7 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
               <small>{product.category === "fruits" ? t.fruits : t.vegetables}</small>
             </div>
             <span className={styles.liveCardBtn} style={{ background: product.palette[3], color: product.palette[4] }}>
-              {uiLang === "en" ? "Explore →" : "تصفّح المنتج ←"}
+              {uiLang === "en" ? "Explore" : "تصفّح المنتج"} <ArrowIcon direction="right" rtl={uiLang === "ar"} />
             </span>
           </div>
         </fieldset>
@@ -869,7 +870,7 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
         <div className={styles.recordHeader}>
           <div className={styles.fieldActions}>
             <button type="button" className={styles.outline} onClick={() => select(null)}>
-              {uiLang === "en" ? "← All Journals" : "→ كل المقالات"}
+              <ArrowIcon direction="right" rtl={uiLang === "en"} /> {uiLang === "en" ? "All Journals" : "كل المقالات"}
             </button>
             <div>
               <h3 dir="auto">{article.title[locale] || article.title.en || t.newSlug}</h3>

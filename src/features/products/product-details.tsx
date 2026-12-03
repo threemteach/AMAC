@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { CheckIcon } from "@/components/ui/ArrowIcon";
 import { CountryPicker } from "@/components/ui/CountryPicker";
 import type { ContactCopy } from "@/data/contact";
 import type { getProductDetails } from "@/data/product-details";
@@ -259,7 +260,7 @@ export function ProductDetails({
         </div>
         {submittedRef ? (
           <div className={styles.dialogSuccess}>
-            <div className={styles.successBadge} aria-hidden="true">✓</div>
+            <div className={styles.successBadge} aria-hidden="true"><CheckIcon /></div>
             <p className={styles.dialogSuccessTitle}>{sentLabel}</p>
             <span className={styles.refBadge} dir="ltr">{submittedRef}</span>
             <p className={styles.dialogProductTag}>{title} · {format}</p>

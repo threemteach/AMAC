@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ChangeEvent, type ReactNode } from "react";
+import { CheckIcon, GlobeIcon } from "@/components/ui/ArrowIcon";
 import { maxUploadBytes, mediaPresets, type MediaPreset } from "@/data/cms-options";
 import { languageNames, type Locale } from "@/i18n/config";
 import type { LocalizedText } from "@/types/cms";
@@ -76,7 +77,7 @@ export function LocalizedField({ locale, value, onChange, ...props }: Omit<Param
             translateThisField();
           }}
         >
-          {busy ? "…" : done ? "✓" : "🌐"}
+          {busy ? "…" : done ? <CheckIcon /> : <GlobeIcon />}
         </button>
       ) : null}
     />
