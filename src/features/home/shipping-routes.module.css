@@ -187,6 +187,7 @@
 }
 
 .action {
+  text-decoration: none;
   display: inline-flex;
   width: min(100%, 418px);
   min-height: 48px;
@@ -285,6 +286,7 @@
   }
 
   .action {
+  text-decoration: none;
     width: min(100%, 290px);
     min-height: 42px;
   }

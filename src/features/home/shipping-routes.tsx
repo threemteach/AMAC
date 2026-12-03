@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { getHomeContent } from "@/data/home-localized";
-import type { Locale } from "@/i18n/config";
+import Link from "next/link";
+import { enquiryPath, type Locale } from "@/i18n/config";
 import { bricolage, myriadPro } from "@/features/home/home-fonts";
 import styles from "./shipping-routes.module.css";
 
@@ -36,7 +37,7 @@ export function ShippingRoutes({ locale }: { locale: Locale }) {
       </ol>
 
       <p className={styles.note}>{shippingRoutes.note}</p>
-      <span className={styles.action} aria-disabled="true">{shippingRoutes.actionLabel}</span>
+      <Link data-frost-button className={styles.action} href={enquiryPath(locale, "export")}>{shippingRoutes.actionLabel}</Link>
     </section>
   );
 }
