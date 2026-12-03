@@ -72,10 +72,6 @@
   animation: scroll-standards 23s linear infinite;
 }
 
-.marquee:hover .track {
-  animation-play-state: paused;
-}
-
 .logos {
   display: flex;
   flex: none;
@@ -166,23 +162,6 @@
   .action {
     width: min(calc(100% - 32px), 235px);
     min-height: 41px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .track {
-    width: 100%;
-    justify-content: center;
-    transform: none;
-    animation: none;
-  }
-
-  .logos {
-    padding-inline-end: 0;
-  }
-
-  .logos[aria-hidden="true"] {
-    display: none;
   }
 }
 
