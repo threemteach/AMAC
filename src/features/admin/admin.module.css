@@ -930,3 +930,35 @@
   font-weight: 600;
   text-transform: uppercase;
 }
+
+.fieldLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fieldTranslateBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #f4f6ed;
+  color: var(--forest);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fieldTranslateBtn:hover:not(:disabled) {
+  background: #e0ebd6;
+}
+
+.fieldTranslateBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

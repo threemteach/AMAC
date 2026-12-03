@@ -2,19 +2,23 @@
 
 import { useId, useState, type ChangeEvent, type ReactNode } from "react";
 import { maxUploadBytes, mediaPresets, type MediaPreset } from "@/data/cms-options";
+import { languageNames, type Locale } from "@/i18n/config";
 import type { LocalizedText } from "@/types/cms";
-import type { Locale } from "@/i18n/config";
 import { uploadPreviewImage } from "@/services/admin.service";
 import styles from "./admin.module.css";
 
-export function Field({ label, value, onChange, multiline, dir, type = "text", hint }: {
-  label: string; value: string; onChange: (value: string) => void; multiline?: boolean;
+export function Field({ label, labelAction, value, onChange, multiline, dir, type = "text", hint }: {
+  label: string; labelAction?: ReactNode; value: string; onChange: (value: string) => void; multiline?: boolean;
   dir?: "ltr" | "rtl" | "auto"; type?: "text" | "email" | "url"; hint?: string;
 }) {
   const id = useId();
   const labels = { "aria-labelledby": id, "aria-describedby": hint ? id + "-hint" : undefined };
   return (
-    <label className={styles.field}><span id={id}>{label}</span>
+    <label className={styles.field}>
+      <span className={styles.fieldLabelRow}>
+        <span id={id}>{label}</span>
+        {labelAction}
+      </span>
       {multiline ? <textarea {...labels} rows={3} dir={dir ?? "auto"} value={value} onChange={(event) => onChange(event.target.value)} />
         : <input {...labels} type={type} dir={dir ?? "auto"} value={value} onChange={(event) => onChange(event.target.value)} />}
       {hint && <small id={id + "-hint"}>{hint}</small>}
@@ -22,11 +26,61 @@ export function Field({ label, value, onChange, multiline, dir, type = "text", h
   );
 }
 
-export function LocalizedField({ locale, value, onChange, ...props }: Omit<Parameters<typeof Field>[0], "value" | "onChange"> & {
+export function LocalizedField({ locale, value, onChange, ...props }: Omit<Parameters<typeof Field>[0], "value" | "onChange" | "labelAction"> & {
   locale: Locale; value?: LocalizedText; onChange: (next: LocalizedText) => void;
 }) {
-  return <Field {...props} dir={locale === "ar" ? "rtl" : "ltr"} value={value?.[locale] ?? ""}
-    onChange={(next) => onChange({ ...value, [locale]: next })} />;
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const src = value?.[locale]?.trim() || "";
+
+  async function translateThisField() {
+    if (!src || busy) return;
+    setBusy(true);
+    setDone(false);
+    try {
+      const targetLocales = (Object.keys(languageNames) as Locale[]).filter((l) => l !== locale);
+      const res = await fetch("/api/admin/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sourceLocale: locale, targetLocales, texts: [src] }),
+      });
+      if (!res.ok) return;
+      const { translations } = (await res.json()) as { translations: Record<string, Record<string, string>> };
+      const next: LocalizedText = { ...(value ?? {}) };
+      for (const tl of targetLocales) {
+        const translated = translations[tl]?.[src];
+        if (translated) next[tl] = translated;
+      }
+      onChange(next);
+      setDone(true);
+      setTimeout(() => setDone(false), 1800);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Field
+      {...props}
+      dir={locale === "ar" ? "rtl" : "ltr"}
+      value={value?.[locale] ?? ""}
+      onChange={(next) => onChange({ ...value, [locale]: next })}
+      labelAction={src ? (
+        <button
+          type="button"
+          className={styles.fieldTranslateBtn}
+          disabled={busy}
+          title={locale === "ar" ? "ترجمة هذا الحقل لباقي اللغات" : "Translate this field to all languages"}
+          onClick={(e) => {
+            e.preventDefault();
+            translateThisField();
+          }}
+        >
+          {busy ? "…" : done ? "✓" : "🌐"}
+        </button>
+      ) : null}
+    />
+  );
 }
 
 export function SelectField({ label, value, onChange, children }: {

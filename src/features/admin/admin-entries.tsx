@@ -593,9 +593,6 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
                 ? (uiLang === "en" ? "Translating…" : "جاري الترجمة…")
                 : (uiLang === "en" ? "Auto-Translate Missing" : "ترجمة الفارغة فقط")}
             </button>
-            <button type="button" className={styles.textButton} disabled={translating} onClick={() => autoTranslateProduct(true)}>
-              {uiLang === "en" ? "Re-translate All" : "إعادة ترجمة الكل"}
-            </button>
             <a
               href={`/products/${product.category}/${product.slug}`}
               target="_blank"
