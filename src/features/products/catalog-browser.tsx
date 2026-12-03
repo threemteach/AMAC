@@ -281,9 +281,8 @@ export function CatalogBrowser({
             </>
           )}
         </div>
-        <ul className={styles.products} data-filtered={hasFiltered} data-category-view={activeCategoryCard ? "true" : undefined}>
-          {visibleProducts.map((product) => {
-            const categoryName = categories.find((card) => card.id === product.category)?.title;
+        {(() => {
+          const renderProductCard = (product: (typeof visibleProducts)[number], categoryName?: string) => {
             const colors = Object.fromEntries(product.palette?.flatMap((color, index) => color ? [[paletteProperties[index], color]] : []) ?? []);
             return (
               <li key={product.id} className={styles.product} data-product={product.id} data-reveal={hasFiltered ? undefined : ""} style={colors as CSSProperties}>
@@ -301,8 +300,45 @@ export function CatalogBrowser({
                 </Link>
               </li>
             );
-          })}
-        </ul>
+          };
+
+          if (!activeCategoryCard) {
+            return (
+              <div className={styles.categoryGroups}>
+                {categories.map((cat) => {
+                  const groupProducts = visibleProducts.filter((product) => product.category === cat.id);
+                  if (groupProducts.length === 0) return null;
+                  return (
+                    <div className={styles.categoryGroup} key={cat.id}>
+                      <div className={styles.groupHeader}>
+                        <div>
+                          <p className={styles.eyebrow}>{cat.label}</p>
+                          <h3>
+                            {cat.title} <span className={styles.groupCount}>({groupProducts.length})</span>
+                          </h3>
+                        </div>
+                        <Link href={categoryPath(locale, cat.id)} className={styles.switchLink}>
+                          {cat.actionLabel} <span aria-hidden="true">{arrow}</span>
+                        </Link>
+                      </div>
+                      <ul className={styles.products} data-filtered={hasFiltered}>
+                        {groupProducts.map((product) => renderProductCard(product, cat.title))}
+                      </ul>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          }
+
+          return (
+            <ul className={styles.products} data-filtered={hasFiltered} data-category-view="true">
+              {visibleProducts.map((product) =>
+                renderProductCard(product, categories.find((card) => card.id === product.category)?.title),
+              )}
+            </ul>
+          );
+        })()}
       </section>
     </>
   );

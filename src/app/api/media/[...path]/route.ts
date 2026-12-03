@@ -34,6 +34,18 @@ export async function GET(
     });
   } catch (error: unknown) {
     if ((error as NodeJS.ErrnoException)?.code === "ENOENT") {
+      if (process.env.NODE_ENV !== "production") {
+        const remote = await fetch(`https://amacgroup-eg.com/api/media/${segments.join("/")}`).catch(() => null);
+        if (remote?.ok) {
+          return new Response(remote.body, {
+            status: 200,
+            headers: {
+              "Content-Type": remote.headers.get("Content-Type") || "image/webp",
+              "Cache-Control": "public, max-age=3600",
+            },
+          });
+        }
+      }
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
     console.error("[media GET] Error:", error);
