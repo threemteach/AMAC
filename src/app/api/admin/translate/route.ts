@@ -6,7 +6,12 @@ const VALID_LOCALES = new Set<string>(Object.keys(languageNames));
 
 async function translateViaGoogle(text: string, sl: string, tl: string): Promise<string | null> {
   const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)}`;
-  const res = await fetch(url, { cache: "no-store" });
+  const res = await fetch(url, {
+    cache: "no-store",
+    headers: {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    },
+  });
   if (!res.ok) return null;
   const data = (await res.json()) as unknown;
   if (!Array.isArray(data) || !Array.isArray(data[0])) return null;
@@ -22,8 +27,13 @@ async function translateViaMyMemory(text: string, sl: string, tl: string): Promi
   const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) return null;
   const data = (await res.json()) as { responseData?: { translatedText?: string } };
-  const translated = data.responseData?.translatedText?.trim();
-  return translated || null;
+  let translated = data.responseData?.translatedText?.trim() || "";
+  if (!translated) return null;
+  // MyMemory sometimes returns comma-separated synonyms for a single word without commas.
+  if (!/[,،]/.test(text) && /[,،]/.test(translated)) {
+    translated = translated.split(/[,،]/)[0]?.trim() || translated;
+  }
+  return translated;
 }
 
 async function translateSingle(text: string, sl: string, tl: string): Promise<string | null> {

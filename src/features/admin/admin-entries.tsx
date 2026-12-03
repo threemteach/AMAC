@@ -175,11 +175,11 @@ function newProduct(slug: string): CmsProduct {
     palette: [...newPalette], aliases: [], sizes: [], cuts: [{ id: "standard", label: { en: "Standard" }, image: "", illustrative: false }],
     botanicalName: "", origin: {}, packaging: {}, availability: {},
     specRows: [
-      { id: "origin", label: { en: "Origin", ar: "بلد المنشأ" }, value: {} },
-      { id: "availability", label: { en: "Availability", ar: "الموسم / التوفر" }, value: {} },
-      { id: "pack-weight", label: { en: "Pack Weight", ar: "التعبئة بالوزن" }, value: {} },
-      { id: "quality", label: { en: "Quality Standards", ar: "معايير الجودة" }, value: {} },
-      { id: "storage", label: { en: "Storage Conditions", ar: "شروط التخزين" }, value: {} },
+      { id: "origin", label: { en: "Origin" }, value: {} },
+      { id: "availability", label: { en: "Availability" }, value: {} },
+      { id: "pack-weight", label: { en: "Pack Weight" }, value: {} },
+      { id: "quality", label: { en: "Quality Standards" }, value: {} },
+      { id: "storage", label: { en: "Storage Conditions" }, value: {} },
     ],
     attributes: [], seoTitle: {}, seoDescription: {},
   };
@@ -357,7 +357,7 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
   const change = (patch: EntryPatch<CmsProduct>) => product && onChange(product.slug, patch);
   const t = adminUiCopy[uiLang].records;
 
-  async function autoTranslateProduct() {
+  async function autoTranslateProduct(overwrite = false) {
     if (!product || translating) return;
     setTranslateMsg(null);
     const allLocales = Object.keys(languageNames) as Locale[];
@@ -380,7 +380,7 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
     for (const field of fields) {
       const src = field?.[locale]?.trim();
       if (!src) continue;
-      if (targetLocales.some((tl) => !field?.[tl]?.trim())) {
+      if (overwrite || targetLocales.some((tl) => !field?.[tl]?.trim())) {
         missingTexts.add(src);
       }
     }
@@ -417,7 +417,7 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
         const src = current[locale]?.trim();
         if (!src) return current;
         for (const tl of targetLocales) {
-          if (!current[tl]?.trim()) {
+          if (overwrite || !current[tl]?.trim()) {
             const translated = translations[tl]?.[src];
             if (translated) {
               current[tl] = translated;
@@ -521,10 +521,13 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
           <div className={styles.fieldActions}>
             <CheckField label={t.published} value={product.published} onChange={(published) => change({ published })} />
             <CheckField label={uiLang === "en" ? "Featured on Home" : "يظهر في الرئيسية"} value={product.featured} onChange={(featured) => change({ featured })} />
-            <button type="button" className={styles.outline} disabled={translating} onClick={autoTranslateProduct}>
+            <button type="button" className={styles.outline} disabled={translating} onClick={() => autoTranslateProduct(false)}>
               {translating
                 ? (uiLang === "en" ? "Translating…" : "جاري الترجمة…")
-                : (uiLang === "en" ? "Auto-Translate Missing Languages" : "ترجمة تلقائية لباقي اللغات")}
+                : (uiLang === "en" ? "Auto-Translate Missing" : "ترجمة الفارغة فقط")}
+            </button>
+            <button type="button" className={styles.textButton} disabled={translating} onClick={() => autoTranslateProduct(true)}>
+              {uiLang === "en" ? "Re-translate All" : "إعادة ترجمة الكل"}
             </button>
             <button type="button" className={styles.danger} onClick={() => setPendingDelete(product.slug)}>
               {uiLang === "en" ? "Delete Product" : "حذف المنتج"}
