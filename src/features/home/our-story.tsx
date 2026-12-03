@@ -31,7 +31,7 @@ export function OurStory({ locale, actionHref = aboutPath(locale) }: { locale: L
               {story.heading.map((line) => <span key={line}>{line}{" "}</span>)}
             </h2>
           </div>
-          <ol className={styles.points}>
+          <ol className={styles.points} data-reveal data-story-steps>
             {story.points.map((point, index) => (
               <li key={point} className={styles.point}>
                 <span className={styles.number} aria-hidden="true">{index + 1}</span>

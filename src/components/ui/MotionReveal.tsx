@@ -15,9 +15,23 @@ export function MotionReveal() {
         observer.unobserve(entry.target);
         if (preference.matches || !entry.target.hasAttribute("data-reveal") || entry.target.matches(":focus-within")) continue;
 
+        if (entry.target.hasAttribute("data-story-steps")) {
+          Array.from(entry.target.children).forEach((step, index) => {
+            const reveal = step.animate(
+              [{ opacity: 0, translate: "0 14px" }, { opacity: 1, translate: "0 0" }],
+              { duration: 340, delay: index * 250, easing: "ease-out", fill: "backwards" },
+            );
+            active.add(reveal);
+            const clear = () => active.delete(reveal);
+            reveal.onfinish = clear;
+            reveal.oncancel = clear;
+          });
+          continue;
+        }
+
         const animation = entry.target.animate(
           [
-            { opacity: 0.72, translate: "0 16px" },
+            { opacity: 0, translate: "0 22px" },
             { opacity: 1, translate: "0 0" },
           ],
           {
@@ -32,7 +46,7 @@ export function MotionReveal() {
         animation.addEventListener("finish", clear, { once: true });
         animation.addEventListener("cancel", clear, { once: true });
       }
-    }, { threshold: 0.06 });
+    }, { threshold: 0 });
 
     // Only marked elements animate. They remain visible without JavaScript.
     const observe = () => {

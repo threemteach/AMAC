@@ -91,6 +91,10 @@ export async function loadCmsFromDb(): Promise<CmsContent> {
 }
 
 export async function ensureCmsLoaded(): Promise<CmsContent> {
+  if (process.env.NODE_ENV === "development" && !process.env.DATABASE_URL?.trim()) {
+    return getCmsDefaults();
+  }
+
   if (globalForCms.__amacCmsCache) {
     return globalForCms.__amacCmsCache;
   }
