@@ -124,7 +124,7 @@ export async function sendQuoteNotificationEmail(quote: ClientQuote, locale?: Lo
   const reply = clientReplyCopy[lang];
   const dir = lang === "ar" ? "rtl" : "ltr";
 
-  await Promise.all([
+  const results = await Promise.allSettled([
     transporter.sendMail({
       from: `"AMAC Group Website" <${user}>`,
       to,
@@ -167,5 +167,11 @@ export async function sendQuoteNotificationEmail(quote: ClientQuote, locale?: Lo
     }),
   ]);
 
-  return { sent: true };
+  for (const res of results) {
+    if (res.status === "rejected") {
+      console.error("SMTP send error:", res.reason);
+    }
+  }
+
+  return { sent: results.some((res) => res.status === "fulfilled") };
 }
