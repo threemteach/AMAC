@@ -51,11 +51,20 @@ const errorText: Record<Locale, string> = {
   es: "No se pudo enviar tu solicitud. Revisa tus datos e inténtalo de nuevo.",
 };
 
+const confirmationNote: Record<Locale, string> = {
+  en: "Our export team has received your request and will reply by email shortly.",
+  ar: "استلم فريق التصدير طلبك بنجاح وسيتواصل معك عبر البريد الإلكتروني قريباً.",
+  fr: "Notre équipe export a bien reçu votre demande et vous répondra par e-mail sous peu.",
+  de: "Unser Exportteam hat Ihre Anfrage erhalten und wird sich in Kürze per E-Mail bei Ihnen melden.",
+  it: "Il nostro team export ha ricevuto la tua richiesta e ti risponderà via e-mail a breve.",
+  ru: "Наша экспортная команда получила ваш запрос и скоро ответит по электронной почте.",
+  es: "Nuestro equipo de exportación ha recibido tu solicitud y responderá por correo en breve.",
+};
+
 export function ContactEnquiry({
   locale,
   kind,
   kindLabels,
-  recipient,
   generalPlaceholder,
   copy,
   products,
@@ -75,14 +84,10 @@ export function ContactEnquiry({
   const dialog = useRef<HTMLDialogElement>(null);
   const [message, setMessage] = useState("");
   const [reference, setReference] = useState("");
-  const [feedback, setFeedback] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [resetKey, setResetKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const title = kindLabels[kind];
-  const emailLink = recipient
-    ? "mailto:" + encodeURIComponent(recipient).replace("%40", "@") + "?subject=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(message)
-    : undefined;
 
   async function preview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -111,7 +116,6 @@ export function ContactEnquiry({
         return content ? [copy.labels[index] + ": " + content] : [];
       });
       setMessage(lines.join("\n"));
-      setFeedback("");
       formEl.reset();
       setResetKey((value) => value + 1);
       dialog.current?.showModal();
@@ -119,15 +123,6 @@ export function ContactEnquiry({
       setSubmitError(err instanceof Error && err.message ? err.message : errorText[locale]);
     } finally {
       setSubmitting(false);
-    }
-  }
-
-  async function copyEnquiry() {
-    try {
-      await navigator.clipboard.writeText(message);
-      setFeedback(dialogLabels.copied);
-    } catch {
-      setFeedback(dialogLabels.manual);
     }
   }
 
@@ -204,13 +199,11 @@ export function ContactEnquiry({
           <div className={styles.successBadge} aria-hidden="true"><CheckIcon /></div>
           <h2 id="preview-title">{savedText[locale]}</h2>
           {reference && <span className={styles.refBadge} dir="ltr">{reference}</span>}
+          <p className={styles.copyFeedback}>{confirmationNote[locale]}</p>
           <pre className={styles.summaryBox}>{message}</pre>
           <div className={styles.previewActions}>
-            {emailLink && <a data-frost-button className={styles.primary} href={emailLink}>{copy.email}</a>}
-            <button type="button" data-frost-button="outline" className={styles.close} onClick={copyEnquiry}>{dialogLabels.copy}</button>
-            <button type="button" data-frost-button="outline" className={styles.close} onClick={() => dialog.current?.close()}>{dialogLabels.close}</button>
+            <button type="button" data-frost-button className={styles.primary} onClick={() => dialog.current?.close()}>{dialogLabels.close}</button>
           </div>
-          {feedback && <p className={styles.copyFeedback} role="status">{feedback}</p>}
         </div>
       </dialog>
     </section>
