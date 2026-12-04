@@ -86,7 +86,8 @@ export function getJournalMetadata(locale: Locale, id?: JournalArticle): Metadat
   const article = articles.find((entry) => entry.id === id);
   if (id && !article) notFound();
   const title = article?.seoTitle || (article?.title ?? copy.title) + " | AMAC Group";
-  const description = article?.seoDescription || (article ? article.summary || article.sections[0]?.[1] : copy.intro);
+  const firstText = article?.blocks.find((block) => block.type === "text" || block.type === "split")?.body;
+  const description = article?.seoDescription || (article ? article.summary || firstText : copy.intro);
   const path = journalPath(locale, id);
   const languages = Object.fromEntries((article?.locales ?? Object.keys(homePaths) as Locale[]).map((lang) => [lang, journalPath(lang, id)]));
   return {

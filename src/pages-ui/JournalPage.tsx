@@ -33,9 +33,52 @@ export function JournalPage({ locale, id }: { locale: Locale; id?: JournalArticl
               <Image src={article.image} alt={article.imageAlt} fill sizes="(max-width: 850px) 92vw, 790px" preload />
             </div>
             <div className={styles.articleBody}>
-              {article.sections.map(([heading, paragraph]) => (
-                <section key={heading} data-reveal><h2>{heading}</h2><p>{paragraph}</p></section>
-              ))}
+              {article.blocks.map((block, index) => {
+                if (block.type === "image") {
+                  return (
+                    <figure key={`img-${index}`} className={styles.inlineFigure} data-reveal>
+                      <div className={styles.inlinePhoto}>
+                        <Image
+                          src={block.image}
+                          alt={block.alt || block.caption || article.title}
+                          fill
+                          sizes="(max-width: 850px) 92vw, 790px"
+                        />
+                      </div>
+                      {block.caption && <figcaption>{block.caption}</figcaption>}
+                    </figure>
+                  );
+                }
+                if (block.type === "split") {
+                  return (
+                    <section
+                      key={`split-${index}`}
+                      className={styles.splitBlock}
+                      data-side={block.mediaSide ?? "right"}
+                      data-reveal
+                    >
+                      <div className={styles.splitText}>
+                        {block.heading && <h2>{block.heading}</h2>}
+                        <p>{block.body}</p>
+                      </div>
+                      <div className={styles.splitPhoto}>
+                        <Image
+                          src={block.image}
+                          alt={block.alt || block.heading || article.title}
+                          fill
+                          sizes="(max-width: 850px) 92vw, 380px"
+                        />
+                      </div>
+                    </section>
+                  );
+                }
+                return (
+                  <section key={`text-${index}`} data-reveal>
+                    {block.heading && <h2>{block.heading}</h2>}
+                    <p>{block.body}</p>
+                  </section>
+                );
+              })}
             </div>
           </article>
         ) : (

@@ -1,6 +1,6 @@
-import { journalIds } from "@/i18n/config";
-import { languageNames, type Locale } from "@/i18n/config";
+import { journalIds, languageNames, type Locale } from "@/i18n/config";
 import { contentText, getCms } from "@/services/content.service";
+import { isArticleBlockComplete, normalizeArticleBlock, type ArticleBlock } from "@/types/cms";
 
 type ArticleCopy = { title: string; sections: [string, string][] };
 
@@ -427,20 +427,23 @@ export function getJournal(locale: Locale) {
   const cms = getCms();
   if (!cms) return {
     ...base, articles: base.articles.map((article) => ({
-      ...article, summary: "", imageAlt: "", seoTitle: "", seoDescription: "",
+      ...article,
+      blocks: article.sections.map((section): ArticleBlock => normalizeArticleBlock(section)),
+      summary: "", imageAlt: "", seoTitle: "", seoDescription: "",
       locales: Object.keys(languageNames) as Locale[],
     })),
   };
   const articles = cms.articles.filter((article) => article.published).flatMap((article) => {
     const locales = (Object.keys(languageNames) as Locale[]).filter((lang) => {
       const sections = article.body[lang];
-      return article.title[lang] && sections?.length && sections.every(([title, paragraph]) => title && paragraph);
+      return article.title[lang] && sections?.length && sections.every(isArticleBlockComplete);
     });
     const title = article.title[locale];
     const sections = article.body[locale];
     if (!title || !sections || !locales.includes(locale)) return [];
+    const blocks = sections.map(normalizeArticleBlock);
     return [{
-      id: article.slug, category: article.category, image: article.image, title, sections,
+      id: article.slug, category: article.category, image: article.image, title, sections, blocks,
       summary: article.summary[locale] ?? "", imageAlt: article.imageAlt[locale] ?? "",
       seoTitle: article.seoTitle[locale] ?? "", seoDescription: article.seoDescription[locale] ?? "",
       locales,

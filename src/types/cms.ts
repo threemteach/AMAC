@@ -21,7 +21,37 @@ const url = z.union([z.literal(""), z.url({ protocol: /^https?$/ }).max(1024)]);
 const hex = z.union([z.literal(""), z.string().regex(/^#[a-f0-9]{6}$/i)]);
 const tags = z.array(required).max(35);
 const sections = z.array(z.tuple([required, text.min(1)])).max(25);
-const articleSections = z.array(z.tuple([short, text])).max(25);
+const articleTextSection = z.tuple([short, text]);
+const articleBlock = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("text"), heading: short, body: text }),
+  z.object({ type: z.literal("image"), image, caption: short.optional(), alt: short.optional() }),
+  z.object({
+    type: z.literal("split"),
+    heading: short,
+    body: text,
+    image,
+    alt: short.optional(),
+    mediaSide: z.enum(["left", "right"]).optional(),
+  }),
+]);
+export type ArticleBlock = z.infer<typeof articleBlock>;
+export type ArticleSectionEntry = [string, string] | ArticleBlock;
+
+export function normalizeArticleBlock(entry: ArticleSectionEntry): ArticleBlock {
+  if (Array.isArray(entry)) {
+    return { type: "text", heading: entry[0] ?? "", body: entry[1] ?? "" };
+  }
+  return entry;
+}
+
+export function isArticleBlockComplete(entry: ArticleSectionEntry): boolean {
+  const block = normalizeArticleBlock(entry);
+  if (block.type === "text") return Boolean(block.body.trim());
+  if (block.type === "image") return Boolean(block.image);
+  return Boolean(block.image && block.body.trim());
+}
+
+const articleSections = z.array(z.union([articleTextSection, articleBlock])).max(40);
 
 const product = z.object({
   slug, category: z.enum(categoryIds), published: z.boolean(), featured: z.boolean(), title: translatedName,
@@ -63,7 +93,7 @@ const article = z.object({
   title: localized, summary: localized, image, imageAlt: localized,
   body: z.partialRecord(z.enum(Object.keys(languageNames) as (keyof typeof languageNames)[]), articleSections),
   seoTitle: localized, seoDescription: localized,
-}).refine((value) => !value.published || (!!value.image && !!value.title.en && value.body.en?.length && value.body.en.every(([title, paragraph]) => title && paragraph)), {
+}).refine((value) => !value.published || (!!value.image && !!value.title.en && value.body.en?.length && value.body.en.every(isArticleBlockComplete)), {
   path: ["body"], message: "Published articles need a cover, title and complete sections in English.",
 });
 

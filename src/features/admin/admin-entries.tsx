@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
-import type { CmsArticle, CmsProduct, LocalizedText } from "@/types/cms";
+import { normalizeArticleBlock, type ArticleBlock, type CmsArticle, type CmsProduct, type LocalizedText } from "@/types/cms";
 import { languageNames, type Locale } from "@/i18n/config";
 import { adminUiCopy, type AdminUiLang } from "./admin-i18n";
 import { CheckField, Field, ImageField, LocalizedField, SelectField } from "./admin-fields";
@@ -954,8 +954,18 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const article = selected ? entries.find((entry) => entry.slug === selected) : undefined;
   const change = (patch: Partial<CmsArticle>) => article && onChange(article.slug, patch);
-  const body = article?.body[locale] ?? [];
-  const editBody = (next: [string, string][]) => article && change({ body: { ...article.body, [locale]: next } });
+  const rawBody = article?.body[locale] ?? [];
+  const body = rawBody.map(normalizeArticleBlock);
+  const editBody = (next: ArticleBlock[]) => article && change({ body: { ...article.body, [locale]: next } });
+  const moveBlock = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= body.length) return;
+    const next = [...body];
+    [next[index], next[target]] = [next[target], next[index]];
+    editBody(next);
+  };
+  const updateBlock = (index: number, nextBlock: ArticleBlock) =>
+    editBody(body.map((item, i) => (i === index ? nextBlock : item)));
   const t = adminUiCopy[uiLang].records;
 
   function confirmDeleteArticle() {
@@ -1030,18 +1040,123 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
         <ImageField label="صورة غلاف المقال" value={article.image} onChange={(image) => change({ image })} onBusy={onBusy} preset="article" />
         <LocalizedField label="وصف الصورة" locale={locale} value={article.imageAlt} onChange={(imageAlt) => change({ imageAlt })} />
         <fieldset className={styles.group}>
-          <legend>محتوى المقال</legend>
-          <small>أضف عنوان ونص لكل قسم. كل ترجمة جاهزة لها رابطها الخاص.</small>
-          {body.map(([heading, paragraph], index) => (
-            <div className={styles.subCard} key={index}>
-              <Field label={`عنوان الفقرة ${index + 1}`} value={heading}
-                onChange={(value) => editBody(body.map((item, i) => i === index ? [value, paragraph] : item))} />
-              <Field label={`نص الفقرة ${index + 1}`} value={paragraph} multiline
-                onChange={(value) => editBody(body.map((item, i) => i === index ? [heading, value] : item))} />
-              <button type="button" className={styles.textButton} onClick={() => editBody(body.filter((_, i) => i !== index))}>حذف الفقرة</button>
-            </div>
-          ))}
-          <button className={styles.outline} type="button" onClick={() => editBody([...body, ["", ""]])}>إضافة فقرة</button>
+          <legend>{uiLang === "en" ? "Article Content Blocks" : "محتوى المقال (فقرات وصور)"}</legend>
+          <small>
+            {uiLang === "en"
+              ? "Add text paragraphs, standalone images, or split text + image sections in any order."
+              : "أضف فقرات نصية، صور مستقلة، أو أقسام (نص + صورة) بأي ترتيب وغيّر مكانها بالأسهم."}
+          </small>
+          {body.map((block, index) => {
+            const typeLabel =
+              block.type === "image"
+                ? (uiLang === "en" ? "Image Block" : "صورة")
+                : block.type === "split"
+                  ? (uiLang === "en" ? "Text + Image" : "نص + صورة")
+                  : (uiLang === "en" ? "Text Section" : "فقرة نصية");
+            return (
+              <div className={styles.subCard} key={`${block.type}-${index}`}>
+                <div className={styles.recordHeader}>
+                  <strong>{index + 1}. {typeLabel}</strong>
+                  <div className={styles.fieldActions}>
+                    <button type="button" className={styles.outline} disabled={index === 0} onClick={() => moveBlock(index, -1)} aria-label="Move up">↑</button>
+                    <button type="button" className={styles.outline} disabled={index === body.length - 1} onClick={() => moveBlock(index, 1)} aria-label="Move down">↓</button>
+                    <button type="button" className={styles.textButton} onClick={() => editBody(body.filter((_, i) => i !== index))}>
+                      {uiLang === "en" ? "Remove" : "حذف"}
+                    </button>
+                  </div>
+                </div>
+
+                {block.type === "text" && (
+                  <>
+                    <Field
+                      label={uiLang === "en" ? "Section heading (optional)" : "عنوان الفقرة (اختياري)"}
+                      value={block.heading}
+                      onChange={(heading) => updateBlock(index, { ...block, heading })}
+                    />
+                    <Field
+                      label={uiLang === "en" ? "Paragraph text" : "نص الفقرة"}
+                      value={block.body}
+                      multiline
+                      onChange={(value) => updateBlock(index, { ...block, body: value })}
+                    />
+                  </>
+                )}
+
+                {block.type === "image" && (
+                  <>
+                    <ImageField
+                      label={uiLang === "en" ? "Article image" : "صورة داخل المقال"}
+                      value={block.image}
+                      onChange={(image) => updateBlock(index, { ...block, image })}
+                      onBusy={onBusy}
+                      preset="article"
+                    />
+                    <div className={styles.grid}>
+                      <Field
+                        label={uiLang === "en" ? "Image caption (optional)" : "تعليق أسفل الصورة (اختياري)"}
+                        value={block.caption ?? ""}
+                        onChange={(caption) => updateBlock(index, { ...block, caption })}
+                      />
+                      <Field
+                        label={uiLang === "en" ? "Image alt text" : "وصف الصورة (Alt)"}
+                        value={block.alt ?? ""}
+                        onChange={(alt) => updateBlock(index, { ...block, alt })}
+                      />
+                    </div>
+                  </>
+                )}
+
+                {block.type === "split" && (
+                  <>
+                    <div className={styles.grid}>
+                      <Field
+                        label={uiLang === "en" ? "Section heading (optional)" : "عنوان القسم (اختياري)"}
+                        value={block.heading}
+                        onChange={(heading) => updateBlock(index, { ...block, heading })}
+                      />
+                      <SelectField
+                        label={uiLang === "en" ? "Image side" : "مكان الصورة"}
+                        value={block.mediaSide ?? "right"}
+                        onChange={(value) => updateBlock(index, { ...block, mediaSide: value as "left" | "right" })}
+                      >
+                        <option value="right">{uiLang === "en" ? "Right / End" : "يمين / نهاية السطر"}</option>
+                        <option value="left">{uiLang === "en" ? "Left / Start" : "يسار / بداية السطر"}</option>
+                      </SelectField>
+                    </div>
+                    <Field
+                      label={uiLang === "en" ? "Text content" : "النص بجانب الصورة"}
+                      value={block.body}
+                      multiline
+                      onChange={(value) => updateBlock(index, { ...block, body: value })}
+                    />
+                    <ImageField
+                      label={uiLang === "en" ? "Side image" : "الصورة الجانبية"}
+                      value={block.image}
+                      onChange={(image) => updateBlock(index, { ...block, image })}
+                      onBusy={onBusy}
+                      preset="article"
+                    />
+                    <Field
+                      label={uiLang === "en" ? "Image alt text" : "وصف الصورة (Alt)"}
+                      value={block.alt ?? ""}
+                      onChange={(alt) => updateBlock(index, { ...block, alt })}
+                    />
+                  </>
+                )}
+              </div>
+            );
+          })}
+          <div className={styles.fieldActions}>
+            <button className={styles.outline} type="button" onClick={() => editBody([...body, { type: "text", heading: "", body: "" }])}>
+              {uiLang === "en" ? "+ Add Text Section" : "+ إضافة فقرة نصية"}
+            </button>
+            <button className={styles.outline} type="button" onClick={() => editBody([...body, { type: "image", image: "", caption: "", alt: "" }])}>
+              {uiLang === "en" ? "+ Add Image" : "+ إضافة صورة"}
+            </button>
+            <button className={styles.outline} type="button" onClick={() => editBody([...body, { type: "split", heading: "", body: "", image: "", alt: "", mediaSide: "right" }])}>
+              {uiLang === "en" ? "+ Add Text + Image" : "+ إضافة نص + صورة"}
+            </button>
+          </div>
         </fieldset>
         <SeoFields entry={article} locale={locale} change={change} />
       </article>
