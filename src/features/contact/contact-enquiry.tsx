@@ -41,6 +41,16 @@ const sendingText: Record<Locale, string> = {
   es: "Enviando…",
 };
 
+const errorText: Record<Locale, string> = {
+  en: "Could not send your request. Please check your details and try again.",
+  ar: "تعذّر إرسال الطلب. يرجى التحقق من البيانات والمحاولة مرة أخرى.",
+  fr: "Impossible d'envoyer votre demande. Veuillez vérifier vos informations.",
+  de: "Ihre Anfrage konnte nicht gesendet werden. Bitte prüfen Sie Ihre Angaben.",
+  it: "Impossibile inviare la richiesta. Controlla i dati e riprova.",
+  ru: "Не удалось отправить запрос. Проверьте данные и повторите попытку.",
+  es: "No se pudo enviar tu solicitud. Revisa tus datos e inténtalo de nuevo.",
+};
+
 export function ContactEnquiry({
   locale,
   kind,
@@ -63,10 +73,11 @@ export function ContactEnquiry({
   dialogLabels: (typeof enquiryText)["en"];
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const previewText = useRef<HTMLTextAreaElement>(null);
   const [message, setMessage] = useState("");
   const [reference, setReference] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const [resetKey, setResetKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const title = kindLabels[kind];
   const emailLink = recipient
@@ -76,9 +87,11 @@ export function ContactEnquiry({
   async function preview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting) return;
+    const formEl = event.currentTarget;
     setSubmitting(true);
+    setSubmitError("");
     try {
-      const form = new FormData(event.currentTarget);
+      const form = new FormData(formEl);
       const val = (key: string) => String(form.get(key) ?? "").trim();
 
       const quote = await submitQuote({
@@ -89,6 +102,7 @@ export function ContactEnquiry({
         product: val("product") || title,
         volume: val("volume"),
         details: val("details"),
+        enquiryType: kind,
       });
       setReference(quote.reference);
 
@@ -98,7 +112,11 @@ export function ContactEnquiry({
       });
       setMessage(lines.join("\n"));
       setFeedback("");
+      formEl.reset();
+      setResetKey((value) => value + 1);
       dialog.current?.showModal();
+    } catch (err) {
+      setSubmitError(err instanceof Error && err.message ? err.message : errorText[locale]);
     } finally {
       setSubmitting(false);
     }
@@ -109,8 +127,6 @@ export function ContactEnquiry({
       await navigator.clipboard.writeText(message);
       setFeedback(dialogLabels.copied);
     } catch {
-      previewText.current?.focus();
-      previewText.current?.select();
       setFeedback(dialogLabels.manual);
     }
   }
@@ -133,23 +149,24 @@ export function ContactEnquiry({
           const label = copy.labels[index];
           const placeholder = copy.placeholders[index];
           if (key === "country") {
-            return <CountryPicker key={key} locale={locale} label={label} placeholder={placeholder} />;
+            return <CountryPicker key={`${key}-${resetKey}`} locale={locale} label={label} placeholder={placeholder} />;
           }
           if (key === "product") {
             return (
               <ProductPicker
-                key={key}
+                key={`${key}-${kind}-${initialProduct ?? ""}-${resetKey}`}
                 locale={locale}
                 label={label}
                 placeholder={placeholder}
                 products={products}
                 initialProduct={initialProduct}
+                required={kind === "product"}
               />
             );
           }
           return (
             <label key={key} className={key === "details" ? styles.wideField : undefined}>
-              <span>{label}</span>
+              <span>{label}{required ? " *" : ""}</span>
               {key === "details" ? (
                 <textarea name={key} placeholder={kind === "general" ? generalPlaceholder : placeholder} rows={3} maxLength={2000} />
               ) : (
@@ -158,6 +175,11 @@ export function ContactEnquiry({
             </label>
           );
         })}
+        {submitError && (
+          <p className={styles.formError} role="alert">
+            {submitError}
+          </p>
+        )}
         <button data-frost-button className={styles.primary} type="submit" disabled={submitting}>
           {submitting ? sendingText[locale] : copy.preview}
         </button>

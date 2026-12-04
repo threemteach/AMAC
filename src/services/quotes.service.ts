@@ -1,4 +1,4 @@
-import type { ClientQuote, QuoteStatus } from "@/types/quote";
+import type { ClientQuote, CreateQuoteInput, QuoteStatus } from "@/types/quote";
 
 const QUOTES_KEY = "amac_client_quotes_preview";
 
@@ -85,19 +85,15 @@ export function deleteQuote(id: string): ClientQuote[] {
   return next;
 }
 
-export async function submitQuote(input: Omit<ClientQuote, "id" | "reference" | "status" | "createdAt">): Promise<ClientQuote> {
-  try {
-    const response = await fetch("/api/quotes", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    });
-    if (response.ok) {
-      const data = await response.json();
-      if (data.quote) return data.quote as ClientQuote;
-    }
-  } catch {
-    // Fall back to local preview store when DB is not yet connected
+export async function submitQuote(input: CreateQuoteInput): Promise<ClientQuote> {
+  const response = await fetch("/api/quotes", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const data = await response.json().catch(() => null) as { quote?: ClientQuote; error?: string } | null;
+  if (!response.ok || !data?.quote) {
+    throw new Error(data?.error || "Failed to submit request.");
   }
-  return createQuote(input);
+  return data.quote;
 }

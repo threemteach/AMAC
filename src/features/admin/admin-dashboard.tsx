@@ -1,11 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { languageNames, type Locale } from "@/i18n/config";
 import { loadPreviewCms, publishPreviewCms } from "@/services/admin.service";
-import { deleteQuote, getQuotes, updateQuoteNotes, updateQuoteStatus } from "@/services/quotes.service";
 import type { CmsContent } from "@/types/cms";
 import type { ClientQuote } from "@/types/quote";
 import { ArticlesEditor, ProductsEditor } from "./admin-entries";
@@ -22,7 +21,8 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
   const [locale, setLocale] = useState<Locale>("en");
   const [content, setContent] = useState(() => loadPreviewCms(initial));
   const [saved, setSaved] = useState(() => loadPreviewCms(initial));
-  const [quotes, setQuotes] = useState<ClientQuote[]>(() => getQuotes());
+  const [quotes, setQuotes] = useState<ClientQuote[]>([]);
+  const [quotesLoading, setQuotesLoading] = useState(true);
   const [uploads, setUploads] = useState(0);
   const [publishing, setPublishing] = useState(false);
   const [status, setStatus] = useState("");
@@ -38,14 +38,24 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
     setError("");
   };
 
+  const refreshQuotes = useCallback(async () => {
+    setQuotesLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/quotes", { cache: "no-store" });
+      if (!res.ok) throw new Error(t.saveErr);
+      const data = await res.json();
+      if (Array.isArray(data?.quotes)) setQuotes(data.quotes);
+    } catch {
+      setError(t.saveErr);
+    } finally {
+      setQuotesLoading(false);
+    }
+  }, [t.saveErr]);
+
   useEffect(() => {
-    fetch("/api/admin/quotes")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.quotes) setQuotes(data.quotes);
-      })
-      .catch(() => {});
-  }, []);
+    void refreshQuotes();
+  }, [refreshQuotes]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -210,30 +220,52 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
         {tab === "quotes" && (
           <QuotesManager
             quotes={quotes}
+            loading={quotesLoading}
             uiLang={uiLang}
+            onRefresh={refreshQuotes}
             onStatusChange={async (id, nextStatus) => {
+              setError("");
+              const previous = quotes;
               setQuotes((prev) => prev.map((q) => (q.id === id ? { ...q, status: nextStatus } : q)));
-              updateQuoteStatus(id, nextStatus);
-              await fetch("/api/admin/quotes", {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ id, status: nextStatus }),
-              }).catch(() => {});
+              try {
+                const res = await fetch("/api/admin/quotes", {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ id, status: nextStatus }),
+                });
+                if (!res.ok) throw new Error();
+              } catch {
+                setQuotes(previous);
+                setError(t.saveErr);
+              }
             }}
             onNotesSave={async (id, notes) => {
-              setQuotes((prev) => prev.map((q) => (q.id === id ? { ...q, notes } : q)));
-              updateQuoteNotes(id, notes);
-              await fetch("/api/admin/quotes", {
+              setError("");
+              const res = await fetch("/api/admin/quotes", {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ id, notes }),
-              }).catch(() => {});
+              });
+              if (!res.ok) {
+                setError(t.saveErr);
+                throw new Error(t.saveErr);
+              }
+              const data = await res.json().catch(() => null);
+              const savedNotes = data?.quote?.notes ?? notes;
+              setQuotes((prev) => prev.map((q) => (q.id === id ? { ...q, notes: savedNotes } : q)));
               setStatus(t.savedMsg);
             }}
             onDelete={async (id) => {
+              setError("");
+              const previous = quotes;
               setQuotes((prev) => prev.filter((q) => q.id !== id));
-              deleteQuote(id);
-              await fetch(`/api/admin/quotes?id=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {});
+              try {
+                const res = await fetch(`/api/admin/quotes?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+                if (!res.ok) throw new Error();
+              } catch {
+                setQuotes(previous);
+                setError(t.saveErr);
+              }
             }}
           />
         )}

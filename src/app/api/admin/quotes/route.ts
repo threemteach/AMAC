@@ -22,15 +22,28 @@ export async function PATCH(request: Request) {
   if (!body.id) return NextResponse.json({ error: "Quote ID required" }, { status: 400 });
 
   const data: { status?: string; notes?: string } = {};
-  if (body.status && ["new", "contacted", "closed"].includes(body.status)) {
+  if (body.status !== undefined) {
+    if (!["new", "contacted", "closed"].includes(body.status)) {
+      return NextResponse.json({ error: "Invalid status value" }, { status: 400 });
+    }
     data.status = body.status;
   }
   if (typeof body.notes === "string") {
-    data.notes = body.notes;
+    data.notes = body.notes.slice(0, 4000);
+  }
+  if (Object.keys(data).length === 0) {
+    return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
   }
 
-  const updated = await prisma.clientQuote.update({ where: { id: body.id }, data });
-  return NextResponse.json({ quote: { ...updated, createdAt: updated.createdAt.toISOString() } });
+  try {
+    const updated = await prisma.clientQuote.update({ where: { id: body.id }, data });
+    return NextResponse.json({ quote: { ...updated, createdAt: updated.createdAt.toISOString() } });
+  } catch (error: unknown) {
+    const notFound =
+      typeof error === "object" && error !== null && "code" in error && (error as { code?: string }).code === "P2025";
+    if (notFound) return NextResponse.json({ error: "Quote not found" }, { status: 404 });
+    return NextResponse.json({ error: "Failed to update quote" }, { status: 500 });
+  }
 }
 
 export async function DELETE(request: Request) {
@@ -41,6 +54,13 @@ export async function DELETE(request: Request) {
   const id = searchParams.get("id");
   if (!id) return NextResponse.json({ error: "Quote ID required" }, { status: 400 });
 
-  await prisma.clientQuote.delete({ where: { id } });
-  return NextResponse.json({ success: true });
+  try {
+    await prisma.clientQuote.delete({ where: { id } });
+    return NextResponse.json({ success: true });
+  } catch (error: unknown) {
+    const notFound =
+      typeof error === "object" && error !== null && "code" in error && (error as { code?: string }).code === "P2025";
+    if (notFound) return NextResponse.json({ error: "Quote not found" }, { status: 404 });
+    return NextResponse.json({ error: "Failed to delete quote" }, { status: 500 });
+  }
 }

@@ -29,12 +29,14 @@ export function ProductPicker({
   placeholder,
   products,
   initialProduct,
+  required,
 }: {
   locale: Locale;
   label: string;
   placeholder: string;
   products: ProductOption[];
   initialProduct?: string;
+  required?: boolean;
 }) {
   const initial = initialProduct ? products.find((p) => p.title === initialProduct || p.id === initialProduct) : undefined;
   const [query, setQuery] = useState(initial?.title ?? "");
@@ -67,7 +69,7 @@ export function ProductPicker({
 
   return (
     <div className={styles.countryPicker}>
-      <label htmlFor={inputId}><span>{label}</span></label>
+      <label htmlFor={inputId}><span>{label}{required ? " *" : ""}</span></label>
       <div className={styles.countryControl}>
         <input
           id={inputId}
@@ -75,6 +77,7 @@ export function ProductPicker({
           type="search"
           role="combobox"
           autoComplete="off"
+          required={required}
           maxLength={120}
           placeholder={placeholder}
           value={query}

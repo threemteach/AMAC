@@ -221,8 +221,20 @@
 }
 
 .wideField,
-.form > button {
+.form > button,
+.formError {
   grid-column: 1 / -1;
+}
+
+.formError {
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid #e4b4b4;
+  border-radius: 12px;
+  background: #fdf2f2;
+  color: #8f2424;
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 .primary,

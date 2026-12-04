@@ -428,6 +428,13 @@
   margin-bottom: 18px;
 }
 
+.quotesToolbarEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .searchBox {
   min-width: min(100%, 260px);
   padding: 9px 12px;
@@ -507,17 +514,44 @@
 .quoteNotes {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
   gap: 8px;
 }
 
-.quoteNotes input {
+.quoteNotes textarea {
   flex: 1;
-  min-width: 200px;
+  min-width: 220px;
   padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: 9px;
   font: inherit;
   font-size: 13px;
+  resize: vertical;
+}
+
+.quoteNotesActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.noteSavedTag {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--forest);
+}
+
+.quoteQuickActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.quoteQuickActions a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
 }
 
 .statCard {
@@ -688,6 +722,14 @@
 .quoteRowGrid:hover,
 .quoteRowActive .quoteRowGrid {
   background: #f7f9f4;
+}
+
+.quoteRowNew .quoteRowGrid {
+  box-shadow: inset 3px 0 0 var(--forest);
+}
+
+[dir="rtl"] .quoteRowNew .quoteRowGrid {
+  box-shadow: inset -3px 0 0 var(--forest);
 }
 
 .quoteSub {
