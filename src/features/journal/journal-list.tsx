@@ -41,22 +41,24 @@ export function JournalList({ locale, journal }: { locale: Locale; journal: Retu
       <ul className={styles.cards}>
         {filtered.slice(0, limit).map((article) => (
           <li className={styles.card} key={article.id} data-reveal>
-            <div className={styles.cover}>
-              <Image src={article.image} alt={article.imageAlt} fill sizes="(max-width: 600px) 92vw, (max-width: 920px) 44vw, 410px" />
-            </div>
-            <div className={styles.cardBody}>
-              <p className={styles.tag}>{copy.tag}</p>
-              <h3>{article.title}</h3>
-              <p className={styles.summary}>{article.summary || copy.summary}</p>
-              <Link href={journalPath(locale, article.id)} className={styles.read} aria-label={copy.read + ": " + article.title}>
-                {copy.read}
-              </Link>
-            </div>
+            <Link href={journalPath(locale, article.id)} className={styles.cardLink} aria-label={article.title}>
+              <div className={styles.cover}>
+                <Image src={article.image} alt={article.imageAlt} fill sizes="(max-width: 600px) 92vw, (max-width: 920px) 44vw, 410px" />
+              </div>
+              <div className={styles.cardBody}>
+                <p className={styles.tag}>{copy.tag}</p>
+                <h3>{article.title}</h3>
+                <p className={styles.summary}>{article.summary || copy.summary}</p>
+                <span data-frost-button className={styles.read}>
+                  {copy.read}
+                </span>
+              </div>
+            </Link>
           </li>
         ))}
       </ul>
       {filter === "all" && (
-        <button type="button" className={styles.more} disabled={limit >= filtered.length} onClick={() => setLimit((current) => current + 3)}>
+        <button type="button" data-frost-button className={styles.more} disabled={limit >= filtered.length} onClick={() => setLimit((current) => current + 3)}>
           {copy.more} <span aria-hidden="true">↘</span>
         </button>
       )}

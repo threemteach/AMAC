@@ -100,7 +100,8 @@ html:where([lang="fr"], [lang="de"], [lang="it"], [lang="ru"], [lang="es"]) main
   }
 
   [data-frost-button]:enabled:hover::before,
-  a[data-frost-button]:hover::before {
+  a[data-frost-button]:hover::before,
+  a:hover [data-frost-button]::before {
     opacity: 1;
     animation: frost-drift 4s linear infinite;
   }
@@ -114,7 +115,8 @@ html:where([lang="fr"], [lang="de"], [lang="it"], [lang="ru"], [lang="es"]) main
 
 @media (prefers-reduced-motion: reduce) {
   [data-frost-button]:enabled:hover::before,
-  a[data-frost-button]:hover::before {
+  a[data-frost-button]:hover::before,
+  a:hover [data-frost-button]::before {
     animation: none;
     transition: none;
   }
