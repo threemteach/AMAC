@@ -10,7 +10,8 @@ type SeoCopy = {
   contact: Page;
   journal: Page;
   keywords: string[];
-  product: (name: string) => [title: string, description: string, keyword: string];
+  product: (name: string) => [title: string, intro: string, keyword: string];
+  productLabels: { formats: string; weight: string; packing: string; quote: string };
 };
 
 export const seoCopy: Record<Locale, SeoCopy> = {
@@ -23,7 +24,8 @@ export const seoCopy: Record<Locale, SeoCopy> = {
     contact: ["Contact & Export Quotes | AMAC Group Egypt", "Contact AMAC Group in Alexandria for wholesale enquiries, IQF product specifications, packaging options and export quotes."],
     journal: ["Journal | IQF, Sourcing & Frozen Produce Export", "Read AMAC Group’s articles on Egyptian crop sourcing, individual quick freezing, and working with a frozen produce export partner."],
     keywords: ["Egyptian frozen fruits and vegetables", "IQF Egypt", "frozen food exporter Egypt", "wholesale frozen produce"],
-    product: (name) => [`${name} from Egypt | AMAC Group`, `Explore ${name.toLowerCase()} from Egypt, check the available specifications and request a commercial export quote from AMAC Group.`, `${name} supplier Egypt`],
+    productLabels: { formats: "Available forms", weight: "Pack weights", packing: "Packaging", quote: "Request a quote from AMAC Group." },
+    product: (name) => [`${name} from Egypt for Wholesale | AMAC Group`, `${name} from Egypt for wholesale and export.`, `${name} supplier Egypt`],
   },
   ar: {
     home: ["تصدير فواكه وخضروات مصرية مجمّدة IQF | مجموعة أماك", "تجهّز مجموعة أماك وتصدّر الفواكه والخضروات المصرية المجمّدة من الإسكندرية. تعرّف على الفراولة والمانجو والبروكلي والفاصوليا الخضراء."],
@@ -34,7 +36,8 @@ export const seoCopy: Record<Locale, SeoCopy> = {
     contact: ["تواصل واطلب عرض سعر للتصدير | مجموعة أماك", "تواصل مع مجموعة أماك بالإسكندرية للاستفسار عن التوريد بالجملة، ومواصفات المنتجات المجمّدة، والتعبئة وعروض أسعار التصدير."],
     journal: ["مجلة أماك | التجميد السريع وتصدير المحاصيل", "اقرأ عن اختيار المحاصيل المصرية والتجميد السريع الفردي والتعاون مع شركاء تصدير الفواكه والخضروات المجمّدة."],
     keywords: ["تصدير فواكه وخضروات مجمّدة", "تجميد سريع فردي IQF", "محاصيل مصرية مجمّدة", "توريد أغذية مجمّدة بالجملة"],
-    product: (name) => [`${name} من مصر للتصدير | مجموعة أماك`, `تعرّف على منتج ${name} من مصر وراجع المواصفات المتاحة واطلب عرض سعر للتوريد التجاري من مجموعة أماك.`, `توريد ${name} من مصر`],
+    productLabels: { formats: "الأشكال المتاحة", weight: "أوزان العبوات", packing: "التعبئة", quote: "اطلب عرض سعر من مجموعة أماك." },
+    product: (name) => [`توريد ${name} من مصر للتصدير | مجموعة أماك`, `توريد ${name} من مصر بالجملة للتصدير.`, `توريد ${name} من مصر`],
   },
   fr: {
     home: ["Fruits et légumes IQF d’Égypte | AMAC Group", "AMAC Group transforme et exporte des fruits et légumes surgelés IQF depuis Alexandrie : fraises, mangues, brocolis et haricots verts."],
@@ -45,7 +48,8 @@ export const seoCopy: Record<Locale, SeoCopy> = {
     contact: ["Contact et devis export | AMAC Group Égypte", "Contactez AMAC Group à Alexandrie pour vos demandes de prix, d’approvisionnement en gros, de spécifications et de conditionnement."],
     journal: ["Journal | Surgélation IQF et export alimentaire", "Les articles d’AMAC Group sur les récoltes égyptiennes, la surgélation individuelle et le choix d’un partenaire export."],
     keywords: ["fruits et légumes surgelés d’Égypte", "surgélation IQF", "exportateur égyptien de surgelés", "surgelés en gros"],
-    product: (name) => [`${name} d’Égypte | AMAC Group`, `Découvrez le produit « ${name} » d’origine égyptienne. Consultez ses caractéristiques et demandez un devis export à AMAC Group.`, `fournisseur de ${name.toLowerCase()} en Égypte`],
+    productLabels: { formats: "Formats", weight: "Poids des colis", packing: "Conditionnement", quote: "Demandez un devis à AMAC Group." },
+    product: (name) => [`${name} d’Égypte pour l’export | AMAC Group`, `${name} d’Égypte pour le commerce de gros.`, `fournisseur de ${name.toLowerCase()} en Égypte`],
   },
   de: {
     home: ["IQF-Tiefkühlobst und -gemüse aus Ägypten | AMAC Group", "AMAC Group verarbeitet und exportiert IQF-Tiefkühlobst und -gemüse aus Alexandria: Erdbeeren, Mangos, Brokkoli und grüne Bohnen."],
@@ -56,7 +60,8 @@ export const seoCopy: Record<Locale, SeoCopy> = {
     contact: ["Kontakt und Exportanfragen | AMAC Group Ägypten", "Kontaktieren Sie AMAC Group in Alexandria für Großhandelsanfragen, Produktspezifikationen, Verpackungsoptionen und Exportangebote."],
     journal: ["Journal | IQF, Beschaffung und Tiefkühlexport", "Lesen Sie über ägyptische Ernten, das einzelne Schnellgefrieren und die Zusammenarbeit mit einem Exportpartner für Tiefkühlprodukte."],
     keywords: ["Tiefkühlobst und Tiefkühlgemüse aus Ägypten", "IQF-Tiefkühlprodukte", "Tiefkühlexport Ägypten", "Tiefkühlware Großhandel"],
-    product: (name) => [`${name} aus Ägypten | AMAC Group`, `Entdecken Sie das Produkt „${name}“ aus Ägypten. Prüfen Sie die verfügbaren Spezifikationen und fragen Sie ein Exportangebot an.`, `${name} Lieferant Ägypten`],
+    productLabels: { formats: "Schnittformen", weight: "Packungsgewichte", packing: "Verpackung", quote: "Fragen Sie ein Angebot bei AMAC Group an." },
+    product: (name) => [`${name} aus Ägypten für den Großhandel | AMAC Group`, `${name} aus Ägypten für Großhandel und Export.`, `${name} Lieferant Ägypten`],
   },
   it: {
     home: ["Frutta e verdura surgelate IQF dall’Egitto | AMAC Group", "AMAC Group lavora ed esporta frutta e verdura surgelate IQF da Alessandria d’Egitto: fragole, mango, broccoli e fagiolini."],
@@ -67,7 +72,8 @@ export const seoCopy: Record<Locale, SeoCopy> = {
     contact: ["Contatti e preventivi export | AMAC Group Egitto", "Contatta AMAC Group ad Alessandria d’Egitto per forniture all’ingrosso, specifiche tecniche, imballaggi e preventivi export."],
     journal: ["Journal | Surgelazione IQF e filiera dei surgelati", "Gli articoli di AMAC Group sui raccolti egiziani, la surgelazione individuale IQF e la scelta di un partner per l’export."],
     keywords: ["frutta e verdura surgelate egiziane", "surgelazione IQF", "export surgelati Egitto", "surgelati all’ingrosso"],
-    product: (name) => [`${name} dall’Egitto | AMAC Group`, `Scopri il prodotto «${name}» di origine egiziana. Consulta le specifiche disponibili e richiedi un preventivo per l’export.`, `fornitore di ${name.toLowerCase()} dall’Egitto`],
+    productLabels: { formats: "Formati", weight: "Pesi delle confezioni", packing: "Confezioni", quote: "Richiedi un preventivo ad AMAC Group." },
+    product: (name) => [`${name} dall’Egitto per l’export | AMAC Group`, `${name} dall’Egitto per la fornitura all’ingrosso.`, `fornitore di ${name.toLowerCase()} dall’Egitto`],
   },
   ru: {
     home: ["Замороженные фрукты и овощи IQF из Египта | AMAC Group", "AMAC Group перерабатывает и экспортирует продукцию IQF из Александрии: замороженную клубнику, манго, брокколи и стручковую фасоль."],
@@ -78,7 +84,8 @@ export const seoCopy: Record<Locale, SeoCopy> = {
     contact: ["Контакты и запрос цены на экспорт | AMAC Group", "Свяжитесь с AMAC Group в Александрии по вопросам оптовых поставок, характеристик продукции, упаковки и экспортных цен."],
     journal: ["Журнал | IQF и экспорт замороженной продукции", "Статьи AMAC Group о египетском урожае, индивидуальной быстрой заморозке и выборе партнёра для экспортных поставок."],
     keywords: ["замороженные фрукты и овощи из Египта", "индивидуальная быстрая заморозка IQF", "экспорт замороженных продуктов", "замороженные продукты оптом"],
-    product: (name) => [`${name} из Египта | AMAC Group`, `Продукт «${name}» из Египта. Ознакомьтесь с доступными характеристиками и запросите условия экспортной поставки у AMAC Group.`, `${name} оптом из Египта`],
+    productLabels: { formats: "Форматы", weight: "Вес упаковки", packing: "Упаковка", quote: "Запросите предложение у AMAC Group." },
+    product: (name) => [`${name} оптом из Египта | AMAC Group`, `${name} из Египта оптом на экспорт.`, `${name} оптом из Египта`],
   },
   es: {
     home: ["Frutas y verduras congeladas IQF de Egipto | AMAC Group", "AMAC Group procesa y exporta frutas y verduras congeladas IQF desde Alejandría: fresas, mangos, brócoli y judías verdes."],
@@ -89,6 +96,7 @@ export const seoCopy: Record<Locale, SeoCopy> = {
     contact: ["Contacto y cotizaciones de exportación | AMAC Group", "Contacta con AMAC Group en Alejandría para consultar suministros mayoristas, fichas de producto, envasado y cotizaciones de exportación."],
     journal: ["Revista | Congelación IQF y exportación de alimentos", "Lee los artículos de AMAC Group sobre cosechas egipcias, congelación rápida individual y colaboración con socios exportadores."],
     keywords: ["frutas y verduras congeladas de Egipto", "congelación rápida individual IQF", "exportador egipcio de congelados", "congelados al por mayor"],
-    product: (name) => [`${name} de Egipto | AMAC Group`, `Descubre el producto «${name}» de origen egipcio. Consulta sus especificaciones y solicita una cotización de exportación a AMAC Group.`, `proveedor de ${name.toLowerCase()} de Egipto`],
+    productLabels: { formats: "Formatos", weight: "Pesos de envase", packing: "Envasado", quote: "Solicita una cotización a AMAC Group." },
+    product: (name) => [`${name} de Egipto al por mayor | AMAC Group`, `${name} de Egipto para suministro mayorista y exportación.`, `proveedor de ${name.toLowerCase()} de Egipto`],
   },
 };
