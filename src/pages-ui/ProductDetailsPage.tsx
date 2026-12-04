@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { MotionReveal } from "@/components/ui/MotionReveal";
 import { StructuredData } from "@/components/ui/StructuredData";
 import { absoluteSiteUrl } from "@/config/site";
+import { getProductSearchFacts } from "@/data/product-seo";
 import { getContactCopy } from "@/data/contact";
 import { getBaseHomeContent } from "@/data/home-localized";
 import { ContactBanner } from "@/features/home/contact-banner";
@@ -12,6 +13,7 @@ import { ProductDetails } from "@/features/products/product-details";
 import styles from "@/features/products/product-details.module.css";
 import { ProductSwitcher } from "@/features/products/product-switcher";
 import { categoryPath, homePaths, productPath, productsPath, type Category, type Locale, type ProductId } from "@/i18n/config";
+import { getCms } from "@/services/content.service";
 import { fetchCatalog, fetchProductDetails } from "@/services/products.service";
 
 export function ProductDetailsPage({ locale, id, category }: { locale: Locale; id: ProductId; category?: Category }) {
@@ -22,6 +24,8 @@ export function ProductDetailsPage({ locale, id, category }: { locale: Locale; i
   const activeCategory = catalogItem?.category ?? category;
   if (category && activeCategory && category !== activeCategory) notFound();
 
+  const entry = getCms()?.products.find((item) => item.slug === id);
+  const facts = getProductSearchFacts(locale, entry);
   const categoryCard = catalog.categories.find((entry) => entry.id === activeCategory);
   const [homeLabel, productsLabel] = getBaseHomeContent(locale).header.navigation;
   const choices = catalog.products.map(({ id, title, category }) => ({ id, title, category }));
@@ -35,6 +39,7 @@ export function ProductDetailsPage({ locale, id, category }: { locale: Locale; i
         url: absoluteSiteUrl(productPath(locale, id, activeCategory)),
         image: absoluteSiteUrl(typeof catalogItem.image === "string" ? catalogItem.image : catalogItem.image.src),
         category: categoryCard?.title,
+        additionalProperty: facts.length ? facts.map(({ name, value }) => ({ "@type": "PropertyValue", name, value })) : undefined,
       }} />}
       <SiteHeader locale={locale} view="product" slug={id} category={activeCategory} />
       <main>

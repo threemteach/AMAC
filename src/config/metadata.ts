@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { absoluteSiteUrl, getSiteOrigin, siteName, siteShareImage } from "@/config/site";
 import { getCatalog } from "@/data/catalog";
 import { getJournal } from "@/data/journal";
+import { getProductSearchCopy } from "@/data/product-seo";
 import { seoCopy } from "@/data/seo";
 import { aboutPath, categoryPath, contactPath, homePaths, journalPath, productPath, productsPath, type Category, type JournalArticle, type Locale, type ProductId } from "@/i18n/config";
 import { ensureCmsLoaded } from "@/lib/cms-server";
@@ -85,11 +86,11 @@ export async function getProductMetadata(locale: Locale, id: ProductId): Promise
   if (!item) notFound();
   const entry = cms.products.find((product) => product.slug === id);
   const copy = seoCopy[locale];
-  const [title, description, keyword] = copy.product(item.title);
+  const { title, description, keyword } = getProductSearchCopy(locale, item.title, entry);
   return pageMetadata({
     locale, page: (lang) => productPath(lang, id, item.category),
-    title: entry?.seoTitle[locale]?.trim() || title,
-    description: entry?.seoDescription[locale]?.trim() || description,
+    title,
+    description,
     keywords: [item.title, keyword, ...copy.keywords.slice(0, 2)],
     image: typeof item.image === "string" ? item.image : item.image.src, imageAlt: item.title,
   });
