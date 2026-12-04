@@ -1,112 +1,128 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getAboutCopy } from "@/data/about";
+import { absoluteSiteUrl, getSiteOrigin, siteName, siteShareImage } from "@/config/site";
 import { getCatalog } from "@/data/catalog";
-import { getContactCopy } from "@/data/contact";
 import { getJournal } from "@/data/journal";
-import { getProductDetails } from "@/data/product-details";
-import {
-  aboutPath,
-  categoryPath,
-  contactPath,
-  homePaths,
-  journalPath,
-  productPath,
-  productsPath,
-  type Category,
-  type JournalArticle,
-  type Locale,
-  type ProductId,
-} from "@/i18n/config";
-import { contentText, getCms } from "@/services/content.service";
+import { seoCopy } from "@/data/seo";
+import { aboutPath, categoryPath, contactPath, homePaths, journalPath, productPath, productsPath, type Category, type JournalArticle, type Locale, type ProductId } from "@/i18n/config";
+import { ensureCmsLoaded } from "@/lib/cms-server";
 
-export const homeDescriptions: Record<Locale, [string, string]> = {
-  en: ["AMAC Group | Frozen Fruits & Vegetables", "Egyptian frozen fruits and vegetables from AMAC Group, based in Alexandria."],
-  ar: ["مجموعة أماك | فواكه وخضروات مجمّدة", "فواكه وخضروات مصرية مجمّدة للتصدير من مجموعة أماك في الإسكندرية."],
-  fr: ["AMAC Group | Fruits et légumes surgelés", "Fruits et légumes surgelés d’Égypte pour l’exportation, par AMAC Group à Alexandrie."],
-  de: ["AMAC Group | Tiefgekühltes Obst und Gemüse", "Tiefgekühltes Obst und Gemüse aus Ägypten für den Export, von AMAC Group in Alexandria."],
-  it: ["AMAC Group | Frutta e verdura surgelate", "Frutta e verdura surgelate egiziane per l’esportazione, da AMAC Group ad Alessandria d’Egitto."],
-  es: ["AMAC Group | Frutas y verduras congeladas", "Frutas y verduras congeladas de Egipto para exportación, de AMAC Group en Alejandría."],
-  ru: ["AMAC Group | Замороженные фрукты и овощи", "Замороженные фрукты и овощи из Египта на экспорт от компании AMAC Group из Александрии."],
+type PagePath = (locale: Locale) => string;
+const locales = Object.keys(homePaths) as Locale[];
+const socialLocales: Record<Locale, string> = {
+  en: "en_US", ar: "ar_EG", fr: "fr_FR", de: "de_DE", it: "it_IT", ru: "ru_RU", es: "es_ES",
 };
 
-export function getHomeMetadata(locale: Locale): Metadata {
-  const [title, description] = homeDescriptions[locale];
-  const seo = getCms()?.seo;
-  const siteUrl = process.env.AMAC_SITE_URL;
+function articleSnippet(text: string) {
+  const normalized = text.trim().replace(/\s+/g, " ");
+  if (normalized.length <= 160) return normalized;
+  return normalized.slice(0, 160).replace(/\s+\S*$/, "") + "…";
+}
+
+function pageMetadata({
+  locale, page, title, description, keywords, image = siteShareImage, imageAlt = siteName,
+  available = locales, isArticle = false,
+}: {
+  locale: Locale;
+  page: PagePath;
+  title: string;
+  description: string;
+  keywords: string[];
+  image?: string;
+  imageAlt?: string;
+  available?: Locale[];
+  isArticle?: boolean;
+}): Metadata {
+  const canonical = absoluteSiteUrl(page(locale));
+  const languages = Object.fromEntries(available.map((lang) => [lang, absoluteSiteUrl(page(lang))]));
+  if (available.includes("en")) languages["x-default"] = absoluteSiteUrl(page("en"));
+
   return {
-    metadataBase: siteUrl ? new URL(siteUrl) : undefined,
-    title: contentText(seo?.title, locale, title),
-    description: contentText(seo?.description, locale, description),
-    keywords: contentText(seo?.keywords, locale).split(/[,،\n]/).map((keyword) => keyword.trim()).filter(Boolean),
-    alternates: { canonical: homePaths[locale], languages: { ...homePaths, "x-default": homePaths.en } },
+    metadataBase: new URL(getSiteOrigin()),
+    title,
+    description,
+    keywords: [...new Set(keywords.filter(Boolean))],
+    alternates: { canonical, languages },
+    openGraph: {
+      type: isArticle ? "article" : "website", url: canonical, siteName, title, description,
+      locale: socialLocales[locale], alternateLocale: available.filter((lang) => lang !== locale).map((lang) => socialLocales[lang]),
+      images: [{ url: absoluteSiteUrl(image), alt: imageAlt }],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [{ url: absoluteSiteUrl(image), alt: imageAlt }] },
   };
+}
+
+export async function getHomeMetadata(locale: Locale): Promise<Metadata> {
+  const { seo, media } = await ensureCmsLoaded();
+  const copy = seoCopy[locale];
+  return pageMetadata({
+    locale, page: (lang) => homePaths[lang],
+    title: seo.title[locale]?.trim() || copy.home[0],
+    description: seo.description[locale]?.trim() || copy.home[1],
+    keywords: [...(seo.keywords[locale] ?? "").split(/[,،\n]/).map((term) => term.trim()), ...copy.keywords],
+    image: media.hero,
+  });
 }
 
 export function getAboutMetadata(locale: Locale): Metadata {
-  const { title, intro } = getAboutCopy(locale);
-  const languages = Object.fromEntries((Object.keys(homePaths) as Locale[]).map((lang) => [lang, aboutPath(lang)]));
-  return {
-    title: title + " | AMAC Group",
-    description: intro,
-    alternates: { canonical: aboutPath(locale), languages: { ...languages, "x-default": aboutPath("en") } },
-  };
+  const copy = seoCopy[locale];
+  const [title, description] = copy.about;
+  return pageMetadata({ locale, page: aboutPath, title, description, keywords: [siteName, ...copy.keywords] });
 }
 
 export function getCatalogMetadata(locale: Locale, category?: Category): Metadata {
-  const { copy, categories } = getCatalog(locale);
-  const activeCategory = category ? categories.find((entry) => entry.id === category) : undefined;
-  const title = activeCategory ? activeCategory.title : copy.title;
-  const canonical = category ? categoryPath(locale, category) : productsPath(locale);
-  const languages = Object.fromEntries(
-    (Object.keys(homePaths) as Locale[]).map((lang) => [lang, category ? categoryPath(lang, category) : productsPath(lang)]),
-  );
-  return {
-    title: title + " | AMAC Group",
-    description: copy.intro,
-    alternates: { canonical, languages: { ...languages, "x-default": category ? categoryPath("en", category) : productsPath("en") } },
-  };
+  const copy = seoCopy[locale];
+  const [title, description] = copy[category ?? "catalog"];
+  return pageMetadata({
+    locale, page: category ? (lang) => categoryPath(lang, category) : productsPath,
+    title, description, keywords: [title.split(" | ")[0], ...copy.keywords],
+  });
 }
 
-export function getProductMetadata(locale: Locale, id: ProductId): Metadata {
-  const product = getProductDetails(locale, id);
-  if (!product) notFound();
-  const catalogEntry = getCatalog(locale).products.find((entry) => entry.id === id);
-  const category = catalogEntry?.category;
-  const languages = Object.fromEntries((Object.keys(homePaths) as Locale[]).map((lang) => [lang, productPath(lang, id, category)]));
-  return {
-    title: product.seoTitle || product.title + " | AMAC Group",
-    description: product.seoDescription || product.copy.description,
-    alternates: { canonical: productPath(locale, id, category), languages: { ...languages, "x-default": productPath("en", id, category) } },
-  };
+export async function getProductMetadata(locale: Locale, id: ProductId): Promise<Metadata> {
+  const cms = await ensureCmsLoaded();
+  const item = getCatalog(locale).products.find((entry) => entry.id === id);
+  if (!item) notFound();
+  const entry = cms.products.find((product) => product.slug === id);
+  const copy = seoCopy[locale];
+  const [title, description, keyword] = copy.product(item.title);
+  return pageMetadata({
+    locale, page: (lang) => productPath(lang, id, item.category),
+    title: entry?.seoTitle[locale]?.trim() || title,
+    description: entry?.seoDescription[locale]?.trim() || description,
+    keywords: [item.title, keyword, ...copy.keywords.slice(0, 2)],
+    image: typeof item.image === "string" ? item.image : item.image.src, imageAlt: item.title,
+  });
 }
 
-export function getJournalMetadata(locale: Locale, id?: JournalArticle): Metadata {
-  const { copy, articles } = getJournal(locale);
-  const article = articles.find((entry) => entry.id === id);
-  if (id && !article) notFound();
-  const title = article?.seoTitle || (article?.title ?? copy.title) + " | AMAC Group";
-  const firstText = article?.blocks.find((block) => block.type === "text" || block.type === "split")?.body;
-  const description = article?.seoDescription || (article ? article.summary || firstText : copy.intro);
-  const path = journalPath(locale, id);
-  const languages = Object.fromEntries((article?.locales ?? Object.keys(homePaths) as Locale[]).map((lang) => [lang, journalPath(lang, id)]));
-  return {
-    title,
-    description,
-    alternates: { canonical: path, languages: { ...languages, "x-default": journalPath("en", id) } },
-    openGraph: article ? {
-      type: "article", title, description, url: path,
-      images: process.env.AMAC_SITE_URL ? [{ url: article.image, alt: article.imageAlt }] : undefined,
-    } : undefined,
-  };
+export async function getJournalMetadata(locale: Locale, id?: JournalArticle): Promise<Metadata> {
+  const copy = seoCopy[locale];
+  const [title, description] = copy.journal;
+  if (!id) {
+    return pageMetadata({
+      locale, page: journalPath, title, description,
+      keywords: [title.split(" | ")[0], ...copy.keywords.slice(0, 3)],
+    });
+  }
+
+  await ensureCmsLoaded();
+  const article = getJournal(locale).articles.find((entry) => entry.id === id);
+  if (!article) notFound();
+  const firstText = article.blocks.find((block) => block.type === "text" || block.type === "split")?.body;
+  return pageMetadata({
+    locale, page: (lang) => journalPath(lang, id),
+    title: article.seoTitle.trim() || article.title + " | " + siteName,
+    description: article.seoDescription.trim() || article.summary.trim() || articleSnippet(firstText || article.title),
+    keywords: [article.title, ...copy.keywords.slice(0, 3)],
+    image: article.image, imageAlt: article.imageAlt || article.title, available: article.locales, isArticle: true,
+  });
 }
 
 export function getContactMetadata(locale: Locale): Metadata {
-  const copy = getContactCopy(locale);
-  const languages = Object.fromEntries((Object.keys(homePaths) as Locale[]).map((lang) => [lang, contactPath(lang)]));
-  return {
-    title: copy.title + " | AMAC Group",
-    description: copy.intro,
-    alternates: { canonical: contactPath(locale), languages: { ...languages, "x-default": contactPath("en") } },
-  };
+  const copy = seoCopy[locale];
+  const [title, description] = copy.contact;
+  return pageMetadata({
+    locale, page: contactPath, title, description,
+    keywords: [title.split(" | ")[0], siteName, ...copy.keywords.slice(0, 3)],
+  });
 }

@@ -3,13 +3,15 @@ import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { MotionReveal } from "@/components/ui/MotionReveal";
+import { StructuredData } from "@/components/ui/StructuredData";
+import { absoluteSiteUrl } from "@/config/site";
 import { getContactCopy } from "@/data/contact";
 import { getBaseHomeContent } from "@/data/home-localized";
 import { ContactBanner } from "@/features/home/contact-banner";
 import { ProductDetails } from "@/features/products/product-details";
 import styles from "@/features/products/product-details.module.css";
 import { ProductSwitcher } from "@/features/products/product-switcher";
-import { categoryPath, homePaths, productsPath, type Category, type Locale, type ProductId } from "@/i18n/config";
+import { categoryPath, homePaths, productPath, productsPath, type Category, type Locale, type ProductId } from "@/i18n/config";
 import { fetchCatalog, fetchProductDetails } from "@/services/products.service";
 
 export function ProductDetailsPage({ locale, id, category }: { locale: Locale; id: ProductId; category?: Category }) {
@@ -26,6 +28,14 @@ export function ProductDetailsPage({ locale, id, category }: { locale: Locale; i
 
   return (
     <>
+      {catalogItem && <StructuredData data={{
+        "@type": "Product",
+        name: product.title,
+        description: product.copy.description,
+        url: absoluteSiteUrl(productPath(locale, id, activeCategory)),
+        image: absoluteSiteUrl(typeof catalogItem.image === "string" ? catalogItem.image : catalogItem.image.src),
+        category: categoryCard?.title,
+      }} />}
       <SiteHeader locale={locale} view="product" slug={id} category={activeCategory} />
       <main>
         <div className={styles.container}>

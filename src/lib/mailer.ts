@@ -1,5 +1,6 @@
 import path from "node:path";
 import nodemailer from "nodemailer";
+import { siteEmail } from "@/config/site";
 import type { Locale } from "@/i18n/config";
 import type { ClientQuote } from "@/types/quote";
 
@@ -99,7 +100,7 @@ export async function sendQuoteNotificationEmail(quote: ClientQuote, locale?: Lo
   const port = Number(process.env.SMTP_PORT || 465);
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
-  const to = process.env.QUOTE_RECEIVER_EMAIL || user;
+  const to = process.env.QUOTE_RECEIVER_EMAIL?.trim() || siteEmail;
 
   if (!host || !user || !pass || pass.includes("REPLACE_WITH")) {
     return { sent: false, reason: "SMTP credentials not configured" };
