@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ContactCopy } from "@/data/contact";
 import type { getProductDetails } from "@/data/product-details";
 import { enquiryPath, type Locale } from "@/i18n/config";
@@ -44,35 +44,16 @@ export function ProductDetails({
   contactCopy?: ContactCopy;
 }) {
   const { id, title, botanicalName, copy, extraLabels, extraSpecs, cuts, gallery, specRows, exportImportance, nutritionBasis, nutritionNote, nutritionRows, defaultCut } = product;
-  const savedProductKey = "amac:saved-" + id;
   const [cutIndex, setCutIndex] = useState(defaultCut);
   const [selectedGalleryIndex, setSelectedGalleryIndex] = useState<number | null>(null);
   const [hasChangedCut, setHasChangedCut] = useState(false);
-  const [savedSelection, setSavedSelection] = useState<string | null>(null);
   const [openInsight, setOpenInsight] = useState<"export" | "nutrition" | null>(null);
   const cut = cuts[cutIndex];
-  const selection = cut.id;
-  const saved = savedSelection === selection;
   const format = cut.label;
   const packingTags = extraSpecs.packagingOptions
     .split(/[·•|\n]/)
     .map((item) => item.trim())
     .filter(Boolean);
-
-  useEffect(() => {
-    try {
-      const record = window.localStorage.getItem(savedProductKey);
-      if (!record) return;
-      const [savedCut] = record.split(":");
-      const index = cuts.findIndex((option) => option.id === savedCut);
-      if (index === -1) return;
-
-      setCutIndex(index);
-      setSavedSelection(savedCut);
-    } catch {
-      // The selectors and save button also work for this visit with storage disabled.
-    }
-  }, [cuts, savedProductKey]);
 
   function chooseCut(index: number) {
     setSelectedGalleryIndex(null);
@@ -103,17 +84,6 @@ export function ProductDetails({
   const activePhoto = selectedGalleryIndex !== null && galleryItems[selectedGalleryIndex]
     ? galleryItems[selectedGalleryIndex]
     : { key: `cut-${cut.id}`, image: cut.image, label: cut.label, position: cut.position, illustrative: cut.illustrative };
-
-  function toggleSavedSelection() {
-    const next = saved ? null : selection;
-    setSavedSelection(next);
-    try {
-      if (next) window.localStorage.setItem(savedProductKey, next);
-      else window.localStorage.removeItem(savedProductKey);
-    } catch {
-      // The current visit still retains the user's selection.
-    }
-  }
 
   const values = [copy.range, copy.origin, format, copy.packaging, copy.availability];
 
@@ -205,9 +175,6 @@ export function ProductDetails({
 
           <div className={styles.actions}>
             <Link href={enquiryPath(locale, "product", id)} data-frost-button className={styles.enquire}>{copy.enquire}</Link>
-            <button type="button" data-frost-button="outline" className={styles.save} aria-pressed={saved} onClick={toggleSavedSelection}>
-              {saved ? copy.saved : copy.save}
-            </button>
           </div>
         </div>
       </section>
