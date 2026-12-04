@@ -10,7 +10,7 @@ export function Document({ children, locale }: { children: ReactNode; locale: Lo
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
       <head>
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="161x161" />
       </head>
       <body suppressHydrationWarning>{children}</body>
     </html>

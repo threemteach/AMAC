@@ -5,6 +5,8 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { MotionReveal } from "@/components/ui/MotionReveal";
+import { StructuredData } from "@/components/ui/StructuredData";
+import { absoluteSiteUrl } from "@/config/site";
 import { ContactBanner } from "@/features/home/contact-banner";
 import { bricolage } from "@/features/home/home-fonts";
 import styles from "@/features/journal/journal.module.css";
@@ -20,6 +22,12 @@ export function JournalPage({ locale, id }: { locale: Locale; id?: JournalArticl
 
   return (
     <>
+      {article && <StructuredData data={{
+        "@type": "Article", headline: article.title, inLanguage: locale,
+        image: absoluteSiteUrl(article.image),
+        mainEntityOfPage: absoluteSiteUrl(journalPath(locale, article.id)),
+        publisher: { "@id": absoluteSiteUrl("/") + "#organization" },
+      }} />}
       <SiteHeader locale={locale} view={article ? "article" : "journal"} slug={id} availableLocales={article?.locales} />
       <main>
         {article ? (

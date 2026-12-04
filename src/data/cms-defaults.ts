@@ -5,7 +5,8 @@ import type { CmsContent } from "@/types/cms";
 import type { CopyField } from "@/data/cms-options";
 import { contactCopy } from "@/data/contact";
 import { getBaseHomeContent } from "@/data/home-localized";
-import { homeDescriptions } from "@/config/metadata";
+import { siteEmail } from "@/config/site";
+import { seoCopy } from "@/data/seo";
 import { getBaseJournal } from "@/data/journal";
 import { languageNames, type Locale } from "@/i18n/config";
 import { getFooterContent } from "@/data/site";
@@ -65,7 +66,7 @@ export function getCmsDefaults(): CmsContent {
       name, image, shape: shape === "seal" ? "seal" : "wordmark",
     })),
     contacts: {
-      general: process.env.AMAC_GENERAL_EMAIL?.trim() ?? "", export: process.env.AMAC_EXPORT_EMAIL?.trim() ?? "", business: "",
+      general: process.env.AMAC_GENERAL_EMAIL?.trim() || siteEmail, export: process.env.AMAC_EXPORT_EMAIL?.trim() || siteEmail, business: siteEmail,
       social: { Facebook: { url: "", email: "" }, Instagram: { url: "", email: "" }, LinkedIn: { url: "", email: "" } },
     },
     copy,
@@ -75,7 +76,7 @@ export function getCmsDefaults(): CmsContent {
       journeySteps: audience((locale) => getBaseHomeContent(locale).journey.steps.map(({ title, description }) => [title, description])),
       shippingMethods: audience((locale) => getBaseHomeContent(locale).shippingRoutes.methods.map(({ title, description }) => [title, description])),
     },
-    seo: { title: audience((locale) => homeDescriptions[locale][0]), description: audience((locale) => homeDescriptions[locale][1]), keywords: {} },
+    seo: { title: audience((locale) => seoCopy[locale].home[0]), description: audience((locale) => seoCopy[locale].home[1]), keywords: {} },
     products: baseProducts.en.map((product, index) => ({
       slug: product.id, category: product.category, published: true, featured: true,
       title: audience((locale) => baseProducts[locale][index].title),

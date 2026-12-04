@@ -1,3 +1,4 @@
+import { siteEmail } from "@/config/site";
 import type { CmsContent, LocalizedText } from "@/types/cms";
 import type { Locale } from "@/types/locale";
 
@@ -19,8 +20,7 @@ export function lines(value: string) {
 
 export function enquiryRecipient(kind: "general" | "export" | "product") {
   const contacts = getCms()?.contacts;
-  if (contacts) return (kind === "general" ? contacts.general : contacts.export) || undefined;
-  return kind === "general"
-    ? process.env.AMAC_GENERAL_EMAIL?.trim()
-    : process.env.AMAC_EXPORT_EMAIL?.trim();
+  const configured = kind === "general" ? contacts?.general : contacts?.export;
+  const fallback = kind === "general" ? process.env.AMAC_GENERAL_EMAIL : process.env.AMAC_EXPORT_EMAIL;
+  return configured?.trim() || fallback?.trim() || siteEmail;
 }
