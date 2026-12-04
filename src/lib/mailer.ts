@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import type { Locale } from "@/i18n/config";
 import type { ClientQuote } from "@/types/quote";
 
 function escapeHtml(value: string): string {
@@ -10,7 +11,89 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-export async function sendQuoteNotificationEmail(quote: ClientQuote) {
+const clientReplyCopy: Record<Locale, {
+  subject: (ref: string) => string;
+  greeting: (name: string) => string;
+  body: string;
+  refLabel: string;
+  productLabel: string;
+  volumeLabel: string;
+  closing: string;
+  team: string;
+}> = {
+  en: {
+    subject: (ref) => `We received your request (${ref}) — AMAC Group`,
+    greeting: (name) => `Dear ${name},`,
+    body: "Thank you for contacting AMAC Group. We have received your enquiry and our export team will review your requirements and get back to you as soon as possible.",
+    refLabel: "Reference Number",
+    productLabel: "Product",
+    volumeLabel: "Estimated Volume",
+    closing: "Best regards,",
+    team: "AMAC Group Export Team",
+  },
+  ar: {
+    subject: (ref) => `تم استلام طلبك (${ref}) — AMAC Group`,
+    greeting: (name) => `أهلاً ${name}،`,
+    body: "شكراً لتواصلك مع AMAC Group. لقد استلمنا طلبك بنجاح، وسيقوم فريق التصدير بمراجعة متطلباتك والرد عليك في أقرب وقت ممكن.",
+    refLabel: "رقم المرجع",
+    productLabel: "المنتج",
+    volumeLabel: "الكمية التقديرية",
+    closing: "مع أطيب التحيات،",
+    team: "فريق التصدير — AMAC Group",
+  },
+  fr: {
+    subject: (ref) => `Nous avons bien reçu votre demande (${ref}) — AMAC Group`,
+    greeting: (name) => `Bonjour ${name},`,
+    body: "Merci d'avoir contacté AMAC Group. Nous avons bien reçu votre demande et notre équipe export vous répondra dans les plus brefs délais.",
+    refLabel: "Numéro de référence",
+    productLabel: "Produit",
+    volumeLabel: "Volume estimé",
+    closing: "Cordialement,",
+    team: "L'équipe Export AMAC Group",
+  },
+  de: {
+    subject: (ref) => `Wir haben Ihre Anfrage erhalten (${ref}) — AMAC Group`,
+    greeting: (name) => `Guten Tag ${name},`,
+    body: "vielen Dank für Ihre Kontaktaufnahme mit AMAC Group. Wir haben Ihre Anfrage erhalten und unser Exportteam wird sich schnellstmöglich bei Ihnen melden.",
+    refLabel: "Referenznummer",
+    productLabel: "Produkt",
+    volumeLabel: "Geschätztes Volumen",
+    closing: "Mit freundlichen Grüßen,",
+    team: "AMAC Group Export-Team",
+  },
+  it: {
+    subject: (ref) => `Abbiamo ricevuto la tua richiesta (${ref}) — AMAC Group`,
+    greeting: (name) => `Gentile ${name},`,
+    body: "grazie per aver contattato AMAC Group. Abbiamo ricevuto la tua richiesta e il nostro team export ti risponderà al più presto.",
+    refLabel: "Numero di riferimento",
+    productLabel: "Prodotto",
+    volumeLabel: "Quantità stimata",
+    closing: "Cordiali saluti,",
+    team: "Team Export AMAC Group",
+  },
+  ru: {
+    subject: (ref) => `Мы получили ваш запрос (${ref}) — AMAC Group`,
+    greeting: (name) => `Здравствуйте, ${name}!`,
+    body: "Благодарим за обращение в AMAC Group. Мы получили ваш запрос, и наша экспортная команда свяжется с вами в ближайшее время.",
+    refLabel: "Номер заявки",
+    productLabel: "Продукт",
+    volumeLabel: "Ориентировочный объём",
+    closing: "С уважением,",
+    team: "Команда экспорта AMAC Group",
+  },
+  es: {
+    subject: (ref) => `Hemos recibido tu solicitud (${ref}) — AMAC Group`,
+    greeting: (name) => `Hola ${name},`,
+    body: "Gracias por contactar con AMAC Group. Hemos recibido tu solicitud y nuestro equipo de exportación te responderá lo antes posible.",
+    refLabel: "Número de referencia",
+    productLabel: "Producto",
+    volumeLabel: "Volumen estimado",
+    closing: "Saludos cordiales,",
+    team: "Equipo de Exportación de AMAC Group",
+  },
+};
+
+export async function sendQuoteNotificationEmail(quote: ClientQuote, locale?: Locale) {
   const host = process.env.SMTP_HOST;
   const port = Number(process.env.SMTP_PORT || 465);
   const user = process.env.SMTP_USER;
@@ -37,27 +120,52 @@ export async function sendQuoteNotificationEmail(quote: ClientQuote) {
   const safeVolume = escapeHtml(quote.volume || "—");
   const safeDetails = quote.details ? escapeHtml(quote.details).replace(/\n/g, "<br/>") : "";
 
-  await transporter.sendMail({
-    from: `"AMAC Group Website" <${user}>`,
-    to,
-    replyTo: quote.email,
-    subject: `New Quote Request ${quote.reference} — ${quote.product || "General Enquiry"}`,
-    html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; color: #203b31;">
-        <h2 style="margin-bottom: 8px;">New Client Quote Request (${safeRef})</h2>
-        <p style="color: #55685b; margin-top: 0;">Submitted via AMAC Group website</p>
-        <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
-          <tr><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;"><strong>Name:</strong></td><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;">${safeName}</td></tr>
-          <tr><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;"><strong>Company:</strong></td><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;">${safeCompany}</td></tr>
-          <tr><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;"><strong>Email:</strong></td><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;">${safeEmail}</td></tr>
-          <tr><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;"><strong>Country:</strong></td><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;">${safeCountry}</td></tr>
-          <tr><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;"><strong>Product:</strong></td><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;">${safeProduct}</td></tr>
-          <tr><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;"><strong>Volume:</strong></td><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;">${safeVolume}</td></tr>
-        </table>
-        ${safeDetails ? `<p><strong>Details:</strong><br/>${safeDetails}</p>` : ""}
-      </div>
-    `,
-  });
+  const lang: Locale = locale && locale in clientReplyCopy ? locale : "en";
+  const reply = clientReplyCopy[lang];
+  const dir = lang === "ar" ? "rtl" : "ltr";
+
+  await Promise.all([
+    transporter.sendMail({
+      from: `"AMAC Group Website" <${user}>`,
+      to,
+      replyTo: quote.email,
+      subject: `New Quote Request ${quote.reference} — ${quote.product || "General Enquiry"}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; color: #203b31;">
+          <h2 style="margin-bottom: 8px;">New Client Quote Request (${safeRef})</h2>
+          <p style="color: #55685b; margin-top: 0;">Submitted via AMAC Group website</p>
+          <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
+            <tr><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;"><strong>Name:</strong></td><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;">${safeName}</td></tr>
+            <tr><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;"><strong>Company:</strong></td><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;">${safeCompany}</td></tr>
+            <tr><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;"><strong>Email:</strong></td><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;">${safeEmail}</td></tr>
+            <tr><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;"><strong>Country:</strong></td><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;">${safeCountry}</td></tr>
+            <tr><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;"><strong>Product:</strong></td><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;">${safeProduct}</td></tr>
+            <tr><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;"><strong>Volume:</strong></td><td style="padding: 8px; border-bottom: 1px solid #d0d9cc;">${safeVolume}</td></tr>
+          </table>
+          ${safeDetails ? `<p><strong>Details:</strong><br/>${safeDetails}</p>` : ""}
+        </div>
+      `,
+    }),
+    transporter.sendMail({
+      from: `"AMAC Group" <${user}>`,
+      to: quote.email,
+      replyTo: to,
+      subject: reply.subject(quote.reference),
+      html: `
+        <div dir="${dir}" style="font-family: Arial, sans-serif; max-width: 600px; color: #203b31; line-height: 1.6;">
+          <h2 style="margin-bottom: 12px; color: #244b3d;">AMAC Group</h2>
+          <p>${escapeHtml(reply.greeting(quote.name))}</p>
+          <p>${escapeHtml(reply.body)}</p>
+          <div style="margin: 18px 0; padding: 14px 16px; border: 1px solid #d0d9cc; border-radius: 10px; background: #f8faf6;">
+            <p style="margin: 4px 0;"><strong>${escapeHtml(reply.refLabel)}:</strong> <span dir="ltr">${safeRef}</span></p>
+            <p style="margin: 4px 0;"><strong>${escapeHtml(reply.productLabel)}:</strong> ${safeProduct}</p>
+            ${quote.volume ? `<p style="margin: 4px 0;"><strong>${escapeHtml(reply.volumeLabel)}:</strong> ${safeVolume}</p>` : ""}
+          </div>
+          <p style="margin-top: 20px;">${escapeHtml(reply.closing)}<br/><strong>${escapeHtml(reply.team)}</strong></p>
+        </div>
+      `,
+    }),
+  ]);
 
   return { sent: true };
 }

@@ -1,4 +1,4 @@
-import type { EnquiryKind } from "@/i18n/config";
+import type { EnquiryKind, Locale } from "@/i18n/config";
 
 export type QuoteStatus = "new" | "contacted" | "closed";
 
@@ -26,4 +26,5 @@ export interface CreateQuoteInput {
   volume: string;
   details: string;
   enquiryType?: EnquiryKind;
+  locale?: Locale;
 }

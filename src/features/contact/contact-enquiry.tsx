@@ -108,6 +108,7 @@ export function ContactEnquiry({
         volume: val("volume"),
         details: val("details"),
         enquiryType: kind,
+        locale,
       });
       setReference(quote.reference);
 

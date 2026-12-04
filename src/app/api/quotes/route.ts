@@ -86,7 +86,7 @@ export async function POST(request: Request) {
       createdAt: created.createdAt.toISOString(),
     };
 
-    void sendQuoteNotificationEmail(quote).catch((mailError) => {
+    void sendQuoteNotificationEmail(quote, body.locale).catch((mailError) => {
       console.error("SMTP notification error:", mailError);
     });
 
