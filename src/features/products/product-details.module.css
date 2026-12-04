@@ -353,6 +353,10 @@
 
 .enquire {
   flex: 1 1 190px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   opacity: 1;
 }
 

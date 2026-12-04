@@ -1,14 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { CheckIcon } from "@/components/ui/ArrowIcon";
-import { CountryPicker } from "@/components/ui/CountryPicker";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import type { ContactCopy } from "@/data/contact";
 import type { getProductDetails } from "@/data/product-details";
-import type { Locale } from "@/i18n/config";
-import { submitQuote } from "@/services/quotes.service";
-import contactStyles from "@/features/contact/contact.module.css";
+import { enquiryPath, type Locale } from "@/i18n/config";
 import styles from "./product-details.module.css";
 
 const insightCopy: Record<Locale, {
@@ -38,35 +35,21 @@ const packingsHeading: Record<Locale, string> = {
   es: "Envases disponibles",
 };
 
-const submitLabels: Record<Locale, [submit: string, sending: string, sent: string, another: string]> = {
-  en: ["Send quote request", "Sending…", "Quote request received", "Send another request"],
-  ar: ["إرسال طلب عرض السعر", "جاري الإرسال…", "تم استلام طلب عرض السعر", "إرسال طلب آخر"],
-  fr: ["Envoyer la demande", "Envoi…", "Demande reçue", "Envoyer une autre demande"],
-  de: ["Anfrage senden", "Wird gesendet…", "Anfrage erhalten", "Weitere Anfrage senden"],
-  it: ["Invia richiesta", "Invio…", "Richiesta ricevuta", "Invia un'altra richiesta"],
-  ru: ["Отправить запрос", "Отправка…", "Запрос получен", "Отправить ещё"],
-  es: ["Enviar solicitud", "Enviando…", "Solicitud recibida", "Enviar otra solicitud"],
-};
-
 export function ProductDetails({
   product,
   locale,
-  contactCopy,
 }: {
   product: NonNullable<ReturnType<typeof getProductDetails>>;
   locale: Locale;
-  contactCopy: ContactCopy;
+  contactCopy?: ContactCopy;
 }) {
-  const { id, title, botanicalName, copy, extraLabels, extraSpecs, cuts, gallery, specRows, exportImportance, nutritionBasis, nutritionNote, nutritionRows, defaultCut, enquiry } = product;
+  const { id, title, botanicalName, copy, extraLabels, extraSpecs, cuts, gallery, specRows, exportImportance, nutritionBasis, nutritionNote, nutritionRows, defaultCut } = product;
   const savedProductKey = "amac:saved-" + id;
   const [cutIndex, setCutIndex] = useState(defaultCut);
   const [selectedGalleryIndex, setSelectedGalleryIndex] = useState<number | null>(null);
   const [hasChangedCut, setHasChangedCut] = useState(false);
   const [savedSelection, setSavedSelection] = useState<string | null>(null);
   const [openInsight, setOpenInsight] = useState<"export" | "nutrition" | null>(null);
-  const [submittedRef, setSubmittedRef] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const enquiryDialog = useRef<HTMLDialogElement>(null);
   const cut = cuts[cutIndex];
   const selection = cut.id;
   const saved = savedSelection === selection;
@@ -75,7 +58,6 @@ export function ProductDetails({
     .split(/[·•|\n]/)
     .map((item) => item.trim())
     .filter(Boolean);
-  const [submitLabel, sendingLabel, sentLabel, anotherLabel] = submitLabels[locale];
 
   useEffect(() => {
     try {
@@ -130,33 +112,6 @@ export function ProductDetails({
       else window.localStorage.removeItem(savedProductKey);
     } catch {
       // The current visit still retains the user's selection.
-    }
-  }
-
-  function openEnquiry() {
-    setSubmittedRef("");
-    enquiryDialog.current?.showModal();
-  }
-
-  async function submitEnquiry(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (submitting) return;
-    setSubmitting(true);
-    try {
-      const form = new FormData(event.currentTarget);
-      const val = (key: string) => String(form.get(key) ?? "").trim();
-      const quote = await submitQuote({
-        name: val("name"),
-        company: val("company"),
-        email: val("email"),
-        country: val("country"),
-        product: `${title} (${format})`,
-        volume: val("volume"),
-        details: val("details"),
-      });
-      setSubmittedRef(quote.reference);
-    } finally {
-      setSubmitting(false);
     }
   }
 
@@ -249,74 +204,13 @@ export function ProductDetails({
           )}
 
           <div className={styles.actions}>
-            <button type="button" data-frost-button className={styles.enquire} onClick={openEnquiry}>{copy.enquire}</button>
+            <Link href={enquiryPath(locale, "product", id)} data-frost-button className={styles.enquire}>{copy.enquire}</Link>
             <button type="button" data-frost-button="outline" className={styles.save} aria-pressed={saved} onClick={toggleSavedSelection}>
               {saved ? copy.saved : copy.save}
             </button>
           </div>
         </div>
       </section>
-
-      <dialog
-        className={styles.enquiryDialog}
-        ref={enquiryDialog}
-        aria-labelledby="enquiry-heading"
-        onClick={(event) => {
-          if (event.target === event.currentTarget) event.currentTarget.close();
-        }}
-      >
-        <div className={styles.dialogHeader}>
-          <h2 id="enquiry-heading">{copy.enquire} — {title}</h2>
-          <button
-            type="button"
-            className={styles.dialogClose}
-            aria-label={enquiry.close}
-            onClick={() => enquiryDialog.current?.close()}
-          >
-            <span aria-hidden="true">×</span>
-          </button>
-        </div>
-        {submittedRef ? (
-          <div className={styles.dialogSuccess}>
-            <div className={styles.successBadge} aria-hidden="true"><CheckIcon /></div>
-            <p className={styles.dialogSuccessTitle}>{sentLabel}</p>
-            <span className={styles.refBadge} dir="ltr">{submittedRef}</span>
-            <p className={styles.dialogProductTag}>{title} · {format}</p>
-            <div className={styles.dialogActions}>
-              <button data-frost-button className={contactStyles.primary} type="button" onClick={() => setSubmittedRef("")}>{anotherLabel}</button>
-              <button data-frost-button="outline" className={contactStyles.close} type="button" onClick={() => enquiryDialog.current?.close()}>{enquiry.close}</button>
-            </div>
-          </div>
-        ) : (
-          <form onSubmit={submitEnquiry} className={contactStyles.form}>
-            <p className={`${contactStyles.wideField} ${styles.dialogProductTag}`}>{title} · {format}</p>
-            <label>
-              <span>{contactCopy.labels[0]} *</span>
-              <input name="name" type="text" required autoComplete="name" placeholder={contactCopy.placeholders[0]} maxLength={180} />
-            </label>
-            <label>
-              <span>{contactCopy.labels[1]}</span>
-              <input name="company" type="text" autoComplete="organization" placeholder={contactCopy.placeholders[1]} maxLength={180} />
-            </label>
-            <label>
-              <span>{contactCopy.labels[2]} *</span>
-              <input name="email" type="email" required autoComplete="email" placeholder={contactCopy.placeholders[2]} maxLength={180} />
-            </label>
-            <CountryPicker locale={locale} label={contactCopy.labels[3]} placeholder={contactCopy.placeholders[3]} />
-            <label className={contactStyles.wideField}>
-              <span>{contactCopy.labels[5]}</span>
-              <input name="volume" type="text" placeholder={contactCopy.placeholders[5]} maxLength={180} />
-            </label>
-            <label className={contactStyles.wideField}>
-              <span>{contactCopy.labels[6]}</span>
-              <textarea name="details" rows={3} placeholder={contactCopy.placeholders[6]} maxLength={2000} />
-            </label>
-            <button data-frost-button className={contactStyles.primary} type="submit" disabled={submitting}>
-              {submitting ? sendingLabel : submitLabel}
-            </button>
-          </form>
-        )}
-      </dialog>
 
       <section className={styles.specifications} aria-labelledby="specifications-heading">
         <div className={styles.specificationCopy}>
