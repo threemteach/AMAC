@@ -1,3 +1,4 @@
+import path from "node:path";
 import nodemailer from "nodemailer";
 import type { Locale } from "@/i18n/config";
 import type { ClientQuote } from "@/types/quote";
@@ -151,9 +152,24 @@ export async function sendQuoteNotificationEmail(quote: ClientQuote, locale?: Lo
       to: quote.email,
       replyTo: to,
       subject: reply.subject(quote.reference),
+      attachments: [{
+        filename: "amac-logo.png",
+        path: path.join(process.cwd(), "public", "images", "amac-logo-email.png"),
+        cid: "logo@amacgroup-eg.com",
+        contentType: "image/png",
+        contentDisposition: "inline",
+      }],
+      text: [reply.greeting(quote.name), reply.body, `${reply.refLabel}: ${quote.reference}`,
+        quote.product && `${reply.productLabel}: ${quote.product}`,
+        quote.volume && `${reply.volumeLabel}: ${quote.volume}`, reply.closing, reply.team].filter(Boolean).join("\n\n"),
       html: `
-        <div dir="${dir}" style="font-family: Arial, sans-serif; max-width: 600px; color: #203b31; line-height: 1.6;">
-          <h2 style="margin-bottom: 12px; color: #244b3d;">AMAC Group</h2>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#edf1e9" style="font-family:Arial,sans-serif;color:#203b31">
+          <tr><td align="center" style="padding:24px 12px">
+            <table role="presentation" lang="${lang}" dir="${dir}" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="max-width:560px;border-top:4px solid #244b3d">
+              <tr><td align="center" bgcolor="#f8faf6" style="padding:24px;border-bottom:1px solid #d0d9cc">
+                <img src="cid:logo@amacgroup-eg.com" alt="AMAC Group" width="156" style="display:block;width:156px;max-width:100%;height:auto;border:0">
+              </td></tr>
+              <tr><td align="${dir === "rtl" ? "right" : "left"}" style="padding:18px 28px;font-size:16px;line-height:1.6">
           <p>${escapeHtml(reply.greeting(quote.name))}</p>
           <p>${escapeHtml(reply.body)}</p>
           <div style="margin: 18px 0; padding: 14px 16px; border: 1px solid #d0d9cc; border-radius: 10px; background: #f8faf6;">
@@ -162,7 +178,10 @@ export async function sendQuoteNotificationEmail(quote: ClientQuote, locale?: Lo
             ${quote.volume ? `<p style="margin: 4px 0;"><strong>${escapeHtml(reply.volumeLabel)}:</strong> ${safeVolume}</p>` : ""}
           </div>
           <p style="margin-top: 20px;">${escapeHtml(reply.closing)}<br/><strong>${escapeHtml(reply.team)}</strong></p>
-        </div>
+              </td></tr>
+            </table>
+          </td></tr>
+        </table>
       `,
     }),
   ]);
