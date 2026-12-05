@@ -12,7 +12,7 @@ import { ContactEnquiry } from "@/features/contact/contact-enquiry";
 import { ContactBanner } from "@/features/home/contact-banner";
 import { enquiryPath, type EnquiryKind, type Locale } from "@/i18n/config";
 import { contentText, enquiryRecipient, getCms } from "@/services/content.service";
-import { fetchCatalog } from "@/services/products.service";
+import { fetchCatalog, fetchProductDetails } from "@/services/products.service";
 
 export function ContactPage({ locale, kind, productId }: { locale: Locale; kind: EnquiryKind; productId?: string }) {
   const copy = getContactCopy(locale);
@@ -23,13 +23,17 @@ export function ContactPage({ locale, kind, productId }: { locale: Locale; kind:
   const recipient = enquiryRecipient(kind);
   const catalog = fetchCatalog(locale);
   const catalogProducts = catalog.products;
-  const productOptions = catalogProducts.map((item) => ({
-    id: item.id,
-    title: item.title,
-    category: item.category,
-    categoryLabel: catalog.categories.find((c) => c.id === item.category)?.title ?? item.category,
-    image: item.image,
-  }));
+  const productOptions = catalogProducts.map((item) => {
+    const details = fetchProductDetails(locale, item.id);
+    return {
+      id: item.id,
+      title: item.title,
+      category: item.category,
+      categoryLabel: catalog.categories.find((c) => c.id === item.category)?.title ?? item.category,
+      image: item.image,
+      cuts: details?.cuts.map((c) => ({ id: c.id, label: c.label })) ?? [],
+    };
+  });
   const initialProduct = productId
     ? catalogProducts.find((entry) => entry.id === productId || entry.title === productId)?.title
     : undefined;

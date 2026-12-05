@@ -439,6 +439,36 @@
   text-decoration: none;
 }
 
+.quoteQuickBtn {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #cbd7cb;
+  border-radius: 999px;
+  background: rgb(253 253 252 / 92%);
+  color: #203b31;
+  font: 700 17px/1 var(--font-dm-sans);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgb(20 56 32 / 14%);
+  transition: transform 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.quoteQuickBtn:hover {
+  transform: scale(1.06);
+  background: #fff;
+}
+
+.quoteQuickBtn[aria-pressed="true"] {
+  border-color: var(--color-forest);
+  background: var(--color-forest);
+  color: #fff;
+}
+
 .product:is(:hover, :focus-within) {
   transform: translateY(-4px);
   border-color: var(--product-ink);

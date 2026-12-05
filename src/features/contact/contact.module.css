@@ -237,6 +237,77 @@
   line-height: 1.4;
 }
 
+.selectedProducts {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.selectedProductRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #cbd7cb;
+  border-radius: 14px;
+  background: #f6f8f4;
+}
+
+.selectedThumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.selectedTitle {
+  flex: 1 1 140px;
+  font: 600 14px/1.3 var(--font-dm-sans);
+  color: #203b31;
+}
+
+.selectedCut,
+.selectedQty {
+  flex: 1 1 130px;
+  min-height: 36px !important;
+  padding: 6px 10px !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+  background: #fff !important;
+}
+
+.selectedCutTag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e5ece2;
+  color: #203b31;
+  font: 500 12px/1.2 var(--font-dm-sans);
+}
+
+.removeProductBtn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #cbd7cb;
+  border-radius: 999px;
+  background: #fff;
+  color: #4f6649;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.removeProductBtn:hover {
+  border-color: #8f2424;
+  color: #8f2424;
+}
+
 .primary,
 .close {
   min-height: 46px;

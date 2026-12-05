@@ -8,6 +8,7 @@ import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { getBaseHomeContent } from "@/data/home-localized";
 import type { getCatalog } from "@/data/catalog";
 import { categoryPath, homePaths, productPath, productsPath, type Category, type Locale } from "@/i18n/config";
+import { removeFromQuoteList, toggleInQuoteList, useQuoteList } from "@/services/quote-list.service";
 import { searchCatalog } from "./catalog-search";
 import { bricolage } from "@/features/home/home-fonts";
 import styles from "./catalog.module.css";
@@ -91,6 +92,9 @@ export function CatalogBrowser({
   const suggestions = visibleProducts.slice(0, 4);
   const showSuggestions = suggestionsOpen && /[\p{L}\p{N}]/u.test(query) && suggestions.length > 0;
   const activeSuggestion = showSuggestions ? suggestions[activeIndex] : undefined;
+  const quoteItems = useQuoteList();
+  const addQuoteLabel = locale === "ar" ? "أضف لقائمة التسعير" : "Add to quote list";
+  const removeQuoteLabel = locale === "ar" ? "إزالة من قائمة التسعير" : "Remove from quote list";
 
   function jumpToCollection() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -286,8 +290,22 @@ export function CatalogBrowser({
         {(() => {
           const renderProductCard = (product: (typeof visibleProducts)[number], categoryName?: string) => {
             const colors = Object.fromEntries(product.palette?.flatMap((color, index) => color ? [[paletteProperties[index], color]] : []) ?? []);
+            const inQuote = quoteItems.some((item) => item.productId === product.id);
             return (
               <li key={product.id} className={styles.product} data-product={product.id} data-reveal={hasFiltered ? undefined : ""} style={colors as CSSProperties}>
+                <button
+                  type="button"
+                  className={styles.quoteQuickBtn}
+                  aria-pressed={inQuote}
+                  aria-label={(inQuote ? removeQuoteLabel : addQuoteLabel) + ": " + product.title}
+                  title={inQuote ? removeQuoteLabel : addQuoteLabel}
+                  onClick={() => {
+                    if (inQuote) removeFromQuoteList(product.id);
+                    else toggleInQuoteList({ productId: product.id });
+                  }}
+                >
+                  {inQuote ? "✓" : "+"}
+                </button>
                 <Link href={productPath(locale, product.id, product.category)} className={styles.productLink} aria-label={copy.explore + ": " + product.title}>
                   <div className={styles.productImage}>
                     <Image src={product.image} alt="" fill sizes="(max-width: 600px) 46vw, (max-width: 980px) 30vw, 280px" />

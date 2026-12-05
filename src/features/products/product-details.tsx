@@ -6,7 +6,18 @@ import { useState } from "react";
 import type { ContactCopy } from "@/data/contact";
 import type { getProductDetails } from "@/data/product-details";
 import { enquiryPath, type Locale } from "@/i18n/config";
+import { addToQuoteList, isSameQuoteItem, toggleInQuoteList, useQuoteList } from "@/services/quote-list.service";
 import styles from "./product-details.module.css";
+
+const quoteListLabels: Record<Locale, { add: string; added: string }> = {
+  en: { add: "+ Add to quote list", added: "✓ In quote list" },
+  ar: { add: "+ أضف لقائمة التسعير", added: "✓ في قائمة التسعير" },
+  fr: { add: "+ Ajouter au devis", added: "✓ Dans le devis" },
+  de: { add: "+ Zur Anfrageliste", added: "✓ In der Liste" },
+  it: { add: "+ Aggiungi al preventivo", added: "✓ Nel preventivo" },
+  ru: { add: "+ В список запроса", added: "✓ В списке" },
+  es: { add: "+ Añadir a cotización", added: "✓ En la lista" },
+};
 
 const insightCopy: Record<Locale, {
   exportBtn: string;
@@ -48,7 +59,9 @@ export function ProductDetails({
   const [selectedGalleryIndex, setSelectedGalleryIndex] = useState<number | null>(null);
   const [hasChangedCut, setHasChangedCut] = useState(false);
   const [openInsight, setOpenInsight] = useState<"export" | "nutrition" | null>(null);
+  const quoteItems = useQuoteList();
   const cut = cuts[cutIndex];
+  const inQuoteList = quoteItems.some((item) => isSameQuoteItem(item, { productId: id, cutId: cut.id }));
   const format = cut.label;
   const packingTags = extraSpecs.packagingOptions
     .split(/[·•|\n]/)
@@ -174,7 +187,23 @@ export function ProductDetails({
           )}
 
           <div className={styles.actions}>
-            <Link href={enquiryPath(locale, "product", id)} data-frost-button className={styles.enquire}>{copy.enquire}</Link>
+            <Link
+              href={enquiryPath(locale, "product", id)}
+              data-frost-button
+              className={styles.enquire}
+              onClick={() => addToQuoteList({ productId: id, cutId: cut.id, cutLabel: cut.label })}
+            >
+              {copy.enquire}
+            </Link>
+            <button
+              type="button"
+              data-frost-button="outline"
+              className={styles.quoteToggle}
+              aria-pressed={inQuoteList}
+              onClick={() => toggleInQuoteList({ productId: id, cutId: cut.id, cutLabel: cut.label })}
+            >
+              {inQuoteList ? quoteListLabels[locale].added : quoteListLabels[locale].add}
+            </button>
           </div>
         </div>
       </section>

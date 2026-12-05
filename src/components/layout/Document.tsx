@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { QuoteListBar } from "@/components/ui/QuoteListBar";
 import type { Locale } from "@/types/locale";
 import "@fontsource-variable/inter/wght.css";
 import "@fontsource-variable/dm-sans/wght.css";
@@ -12,7 +13,10 @@ export function Document({ children, locale }: { children: ReactNode; locale: Lo
       <head>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="161x161" />
       </head>
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        {children}
+        <QuoteListBar locale={locale} />
+      </body>
     </html>
   );
 }

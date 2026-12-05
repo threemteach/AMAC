@@ -11,6 +11,7 @@ export interface ProductOption {
   category: Category;
   categoryLabel: string;
   image: string | StaticImageData;
+  cuts?: { id: string; label: string }[];
 }
 
 const emptyText: Record<Locale, string> = {
@@ -30,6 +31,7 @@ export function ProductPicker({
   products,
   initialProduct,
   required,
+  onAddProduct,
 }: {
   locale: Locale;
   label: string;
@@ -37,8 +39,11 @@ export function ProductPicker({
   products: ProductOption[];
   initialProduct?: string;
   required?: boolean;
+  onAddProduct?: (item: ProductOption) => void;
 }) {
-  const initial = initialProduct ? products.find((p) => p.title === initialProduct || p.id === initialProduct) : undefined;
+  const initial = !onAddProduct && initialProduct
+    ? products.find((p) => p.title === initialProduct || p.id === initialProduct)
+    : undefined;
   const [query, setQuery] = useState(initial?.title ?? "");
   const [selected, setSelected] = useState<ProductOption | undefined>(initial);
   const [open, setOpen] = useState(false);
@@ -61,6 +66,14 @@ export function ProductPicker({
   const active = open ? results[activeIndex] : undefined;
 
   function choose(item: ProductOption) {
+    if (onAddProduct) {
+      onAddProduct(item);
+      setSelected(undefined);
+      setQuery("");
+      setOpen(false);
+      setActiveIndex(-1);
+      return;
+    }
     setSelected(item);
     setQuery(item.title);
     setOpen(false);
