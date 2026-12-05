@@ -166,9 +166,9 @@ export async function sendQuoteNotificationEmail(quote: ClientQuote, locale?: Lo
       html: `
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#edf1e9" style="font-family:Arial,sans-serif;color:#203b31">
           <tr><td align="center" style="padding:24px 12px">
-            <table role="presentation" lang="${lang}" dir="${dir}" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="max-width:560px;border-top:4px solid #244b3d">
-              <tr><td align="center" bgcolor="#f8faf6" style="padding:24px;border-bottom:1px solid #d0d9cc">
-                <img src="cid:logo@amacgroup-eg.com" alt="AMAC Group" width="156" style="display:block;width:156px;max-width:100%;height:auto;border:0">
+            <table role="presentation" lang="${lang}" dir="${dir}" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="max-width:560px">
+              <tr><td align="center" bgcolor="#143820" style="background-color:#143820;padding:28px 24px">
+                <img src="cid:logo@amacgroup-eg.com" alt="AMAC Group" width="156" style="display:block;width:156px;max-width:100%;height:auto;border:0;color:#fdfff9;font-size:20px;font-weight:bold">
               </td></tr>
               <tr><td align="${dir === "rtl" ? "right" : "left"}" style="padding:18px 28px;font-size:16px;line-height:1.6">
           <p>${escapeHtml(reply.greeting(quote.name))}</p>
