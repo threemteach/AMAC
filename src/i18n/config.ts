@@ -101,7 +101,7 @@ export function journalPath(locale: Locale, article?: JournalArticle) {
 }
 
 export function readEnquiryKind(value: string | string[] | undefined): EnquiryKind {
-  return value === "general" || value === "export" ? value : "product";
+  return value === "general" ? "general" : "product";
 }
 
 export function enquiryPath(locale: Locale, kind: EnquiryKind, product?: ProductId) {

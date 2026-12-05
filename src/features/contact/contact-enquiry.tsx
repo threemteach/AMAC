@@ -8,7 +8,7 @@ import { CountryPicker } from "@/components/ui/CountryPicker";
 import { ProductPicker, type ProductOption } from "@/components/ui/ProductPicker";
 import type { ContactCopy } from "@/data/contact";
 import type { enquiryText } from "@/data/product-details";
-import { enquiryKinds, enquiryPath, type EnquiryKind, type Locale } from "@/i18n/config";
+import { enquiryPath, type EnquiryKind, type Locale } from "@/i18n/config";
 import { clearQuoteList, setQuoteList, useQuoteListState } from "@/services/quote-list.service";
 import { submitQuote } from "@/services/quotes.service";
 import styles from "./contact.module.css";
@@ -325,7 +325,7 @@ export function ContactEnquiry({
     <section className={styles.enquiry} id="enquiry" aria-labelledby="enquiry-title" data-reveal>
       <h2 id="enquiry-title">{title}</h2>
       <ul className={styles.enquiryTypes}>
-        {enquiryKinds.map((option) => (
+        {(["general", "product"] as const).map((option) => (
           <li key={option}>
             <Link href={enquiryPath(locale, option)} aria-current={kind === option ? "true" : undefined}>
               {kindLabels[option]}
