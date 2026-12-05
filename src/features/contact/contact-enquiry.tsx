@@ -115,60 +115,58 @@ export function ContactEnquiry({
   const [resetKey, setResetKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [selectedItems, setSelectedItems] = useState<SelectedQuoteItem[]>([]);
-  const dismissedInitialRef = useRef(false);
+  const hydratedKeyRef = useRef<string | null>(null);
   const { items: quoteList, ready: quoteListReady } = useQuoteListState();
   const title = kindLabels[kind];
   const m = multiCopy[locale];
 
   useEffect(() => {
-    dismissedInitialRef.current = false;
-  }, [initialProduct]);
-
-  useEffect(() => {
     if (!quoteListReady) return;
-    setSelectedItems((prev) => {
-      const next = [...prev];
-      const ensureItem = (option: ProductOption, storageCutId?: string, cutLabel?: string, storagePacking?: string) => {
-        const matchedCut = storageCutId ? option.cuts?.find((c) => c.id === storageCutId) : option.cuts?.[0];
-        const resolvedCutId = matchedCut?.id ?? storageCutId;
-        const alreadyPresent = next.some(
-          (entry) =>
-            entry.productId === option.id &&
-            ((entry.storageCutId ?? "") === (storageCutId ?? "") || (entry.cutId ?? "") === (resolvedCutId ?? "")) &&
-            (entry.storagePacking ?? "") === (storagePacking ?? ""),
-        );
-        if (alreadyPresent) return;
-        next.push({
-          key: `${option.id}::${storageCutId ?? resolvedCutId ?? ""}::${storagePacking ?? ""}`,
-          productId: option.id,
-          title: option.title,
-          image: option.image,
-          cutId: resolvedCutId,
-          storageCutId,
-          storagePacking,
-          cutLabel: cutLabel || matchedCut?.label || "",
-          packing: storagePacking ?? "",
-          volume: "",
-          cuts: option.cuts ?? [],
-          packings: option.packings ?? [],
-        });
-      };
+    const hydrationKey = `${kind}::${initialProduct ?? ""}`;
+    if (hydratedKeyRef.current === hydrationKey) return;
+    hydratedKeyRef.current = hydrationKey;
 
-      for (const saved of quoteList) {
-        const opt = products.find((p) => p.id === saved.productId);
-        if (opt) ensureItem(opt, saved.cutId, saved.cutLabel, saved.packing);
+    const next: SelectedQuoteItem[] = [];
+    const ensureItem = (option: ProductOption, storageCutId?: string, cutLabel?: string, storagePacking?: string) => {
+      const matchedCut = storageCutId ? option.cuts?.find((c) => c.id === storageCutId) : option.cuts?.[0];
+      const resolvedCutId = matchedCut?.id ?? storageCutId;
+      const alreadyPresent = next.some(
+        (entry) =>
+          entry.productId === option.id &&
+          ((entry.storageCutId ?? "") === (storageCutId ?? "") || (entry.cutId ?? "") === (resolvedCutId ?? "")) &&
+          (entry.storagePacking ?? "") === (storagePacking ?? ""),
+      );
+      if (alreadyPresent) return;
+      next.push({
+        key: `${option.id}::${storageCutId ?? resolvedCutId ?? ""}::${storagePacking ?? ""}`,
+        productId: option.id,
+        title: option.title,
+        image: option.image,
+        cutId: resolvedCutId,
+        storageCutId,
+        storagePacking,
+        cutLabel: cutLabel || matchedCut?.label || "",
+        packing: storagePacking ?? "",
+        volume: "",
+        cuts: option.cuts ?? [],
+        packings: option.packings ?? [],
+      });
+    };
+
+    for (const saved of quoteList) {
+      const opt = products.find((p) => p.id === saved.productId);
+      if (opt) ensureItem(opt, saved.cutId, saved.cutLabel, saved.packing);
+    }
+
+    if (initialProduct) {
+      const opt = products.find((p) => p.title === initialProduct || p.id === initialProduct);
+      if (opt && !next.some((entry) => entry.productId === opt.id)) {
+        ensureItem(opt);
       }
+    }
 
-      if (initialProduct && !dismissedInitialRef.current) {
-        const opt = products.find((p) => p.title === initialProduct || p.id === initialProduct);
-        if (opt && !next.some((entry) => entry.productId === opt.id)) {
-          ensureItem(opt);
-        }
-      }
-
-      return next.length === prev.length ? prev : next;
-    });
-  }, [quoteListReady, quoteList, initialProduct, products]);
+    setSelectedItems(next);
+  }, [quoteListReady, quoteList, kind, initialProduct, products]);
 
   function addProductOption(option: ProductOption) {
     setSubmitError("");
@@ -204,9 +202,6 @@ export function ContactEnquiry({
   }
 
   function removeSelectedItem(item: SelectedQuoteItem) {
-    if (initialProduct && (item.title === initialProduct || item.productId === initialProduct)) {
-      dismissedInitialRef.current = true;
-    }
     setSelectedItems((prev) => prev.filter((entry) => entry.key !== item.key));
     removeFromQuoteList(item.productId, item.storageCutId, item.storagePacking);
   }
