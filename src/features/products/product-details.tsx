@@ -61,12 +61,16 @@ export function ProductDetails({
   const [openInsight, setOpenInsight] = useState<"export" | "nutrition" | null>(null);
   const quoteItems = useQuoteList();
   const cut = cuts[cutIndex];
-  const inQuoteList = quoteItems.some((item) => isSameQuoteItem(item, { productId: id, cutId: cut.id }));
   const format = cut.label;
   const packingTags = extraSpecs.packagingOptions
     .split(/[·•|\n]/)
     .map((item) => item.trim())
     .filter(Boolean);
+  const [selectedPacking, setSelectedPacking] = useState<string>(packingTags[0] ?? "");
+  const activePacking = packingTags.includes(selectedPacking) ? selectedPacking : (packingTags[0] ?? "");
+  const inQuoteList = quoteItems.some((item) =>
+    isSameQuoteItem(item, { productId: id, cutId: cut.id, packing: activePacking || undefined }),
+  );
 
   function chooseCut(index: number) {
     setSelectedGalleryIndex(null);
@@ -174,16 +178,23 @@ export function ProductDetails({
           )}
 
           {packingTags.length > 0 && (
-            <div className={styles.options}>
-              <p className={styles.optionsHeading}><span aria-hidden="true">02 — </span>{packingsHeading[locale]}</p>
-              <ul className={styles.packingList} aria-label={packingsHeading[locale]}>
+            <fieldset className={styles.options}>
+              <legend><span aria-hidden="true">02 — </span>{packingsHeading[locale]}</legend>
+              <div className={styles.optionList}>
                 {packingTags.map((packing) => (
-                  <li className={styles.packingTag} key={packing}>
+                  <label className={styles.option} key={packing}>
+                    <input
+                      type="radio"
+                      name="product-packing"
+                      value={packing}
+                      checked={activePacking === packing}
+                      onChange={() => setSelectedPacking(packing)}
+                    />
                     <span>{packing}</span>
-                  </li>
+                  </label>
                 ))}
-              </ul>
-            </div>
+              </div>
+            </fieldset>
           )}
 
           <div className={styles.actions}>
@@ -191,7 +202,12 @@ export function ProductDetails({
               href={enquiryPath(locale, "product", id)}
               data-frost-button
               className={styles.enquire}
-              onClick={() => addToQuoteList({ productId: id, cutId: cut.id, cutLabel: cut.label })}
+              onClick={() => addToQuoteList({
+                productId: id,
+                cutId: cut.id,
+                cutLabel: cut.label,
+                packing: activePacking || undefined,
+              })}
             >
               {copy.enquire}
             </Link>
@@ -200,7 +216,12 @@ export function ProductDetails({
               data-frost-button="outline"
               className={styles.quoteToggle}
               aria-pressed={inQuoteList}
-              onClick={() => toggleInQuoteList({ productId: id, cutId: cut.id, cutLabel: cut.label })}
+              onClick={() => toggleInQuoteList({
+                productId: id,
+                cutId: cut.id,
+                cutLabel: cut.label,
+                packing: activePacking || undefined,
+              })}
             >
               {inQuoteList ? quoteListLabels[locale].added : quoteListLabels[locale].add}
             </button>

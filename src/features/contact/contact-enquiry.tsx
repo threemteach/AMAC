@@ -20,6 +20,7 @@ interface SelectedQuoteItem {
   image: ProductOption["image"];
   cutId?: string;
   storageCutId?: string;
+  storagePacking?: string;
   cutLabel: string;
   packing: string;
   volume: string;
@@ -28,13 +29,13 @@ interface SelectedQuoteItem {
 }
 
 const multiCopy: Record<Locale, { addAnother: string; missingProduct: string; packingPlaceholder: string; qtyPlaceholder: string; productsHeading: string; remove: string }> = {
-  en: { addAnother: "Add another product…", missingProduct: "Please select at least one product.", packingPlaceholder: "Packaging", qtyPlaceholder: "Qty (e.g. 5 Tons)", productsHeading: "Selected products", remove: "Remove" },
-  ar: { addAnother: "أضف منتجاً آخر…", missingProduct: "يرجى اختيار منتج واحد على الأقل.", packingPlaceholder: "التعبئة", qtyPlaceholder: "الكمية (مثال: 5 طن)", productsHeading: "المنتجات المختارة", remove: "إزالة" },
-  fr: { addAnother: "Ajouter un autre produit…", missingProduct: "Veuillez sélectionner au moins un produit.", packingPlaceholder: "Emballage", qtyPlaceholder: "Qté (ex. 5 t)", productsHeading: "Produits sélectionnés", remove: "Retirer" },
-  de: { addAnother: "Weiteres Produkt hinzufügen…", missingProduct: "Bitte wählen Sie mindestens ein Produkt aus.", packingPlaceholder: "Verpackung", qtyPlaceholder: "Menge (z. B. 5 t)", productsHeading: "Ausgewählte Produkte", remove: "Entfernen" },
-  it: { addAnother: "Aggiungi un altro prodotto…", missingProduct: "Seleziona almeno un prodotto.", packingPlaceholder: "Imballaggio", qtyPlaceholder: "Qtà (es. 5 t)", productsHeading: "Prodotti selezionati", remove: "Rimuovi" },
-  ru: { addAnother: "Добавить ещё продукт…", missingProduct: "Выберите хотя бы один продукт.", packingPlaceholder: "Упаковка", qtyPlaceholder: "Кол-во (напр. 5 т)", productsHeading: "Выбранные товары", remove: "Удалить" },
-  es: { addAnother: "Añadir otro producto…", missingProduct: "Selecciona al menos un producto.", packingPlaceholder: "Empaque", qtyPlaceholder: "Cant. (ej. 5 t)", productsHeading: "Productos seleccionados", remove: "Quitar" },
+  en: { addAnother: "Add another product…", missingProduct: "Please select at least one product.", packingPlaceholder: "Packaging", qtyPlaceholder: "Qty (e.g. 5 Tons / 500 Cartons)", productsHeading: "Selected products", remove: "Remove" },
+  ar: { addAnother: "أضف منتجاً آخر…", missingProduct: "يرجى اختيار منتج واحد على الأقل.", packingPlaceholder: "التعبئة", qtyPlaceholder: "الكمية (مثال: 5 طن أو 500 كرتونة)", productsHeading: "المنتجات المختارة", remove: "إزالة" },
+  fr: { addAnother: "Ajouter un autre produit…", missingProduct: "Veuillez sélectionner au moins un produit.", packingPlaceholder: "Emballage", qtyPlaceholder: "Qté (ex. 5 t / 500 cartons)", productsHeading: "Produits sélectionnés", remove: "Retirer" },
+  de: { addAnother: "Weiteres Produkt hinzufügen…", missingProduct: "Bitte wählen Sie mindestens ein Produkt aus.", packingPlaceholder: "Verpackung", qtyPlaceholder: "Menge (z. B. 5 t / 500 Kartons)", productsHeading: "Ausgewählte Produkte", remove: "Entfernen" },
+  it: { addAnother: "Aggiungi un altro prodotto…", missingProduct: "Seleziona almeno un prodotto.", packingPlaceholder: "Imballaggio", qtyPlaceholder: "Qtà (es. 5 t / 500 cartoni)", productsHeading: "Prodotti selezionati", remove: "Rimuovi" },
+  ru: { addAnother: "Добавить ещё продукт…", missingProduct: "Выберите хотя бы один продукт.", packingPlaceholder: "Упаковка", qtyPlaceholder: "Кол-во (напр. 5 т / 500 кор.)", productsHeading: "Выбранные товары", remove: "Удалить" },
+  es: { addAnother: "Añadir otro producto…", missingProduct: "Selecciona al menos un producto.", packingPlaceholder: "Empaque", qtyPlaceholder: "Cant. (ej. 5 t / 500 cajas)", productsHeading: "Productos seleccionados", remove: "Quitar" },
 };
 
 const fields = [
@@ -126,24 +127,26 @@ export function ContactEnquiry({
   useEffect(() => {
     setSelectedItems((prev) => {
       const next = [...prev];
-      const ensureItem = (option: ProductOption, storageCutId?: string, cutLabel?: string) => {
+      const ensureItem = (option: ProductOption, storageCutId?: string, cutLabel?: string, storagePacking?: string) => {
         const matchedCut = storageCutId ? option.cuts?.find((c) => c.id === storageCutId) : option.cuts?.[0];
         const resolvedCutId = matchedCut?.id ?? storageCutId;
         const alreadyPresent = next.some(
           (entry) =>
             entry.productId === option.id &&
-            ((entry.storageCutId ?? "") === (storageCutId ?? "") || (entry.cutId ?? "") === (resolvedCutId ?? "")),
+            ((entry.storageCutId ?? "") === (storageCutId ?? "") || (entry.cutId ?? "") === (resolvedCutId ?? "")) &&
+            (entry.storagePacking ?? "") === (storagePacking ?? ""),
         );
         if (alreadyPresent) return;
         next.push({
-          key: `${option.id}::${storageCutId ?? resolvedCutId ?? ""}`,
+          key: `${option.id}::${storageCutId ?? resolvedCutId ?? ""}::${storagePacking ?? ""}`,
           productId: option.id,
           title: option.title,
           image: option.image,
           cutId: resolvedCutId,
           storageCutId,
+          storagePacking,
           cutLabel: cutLabel || matchedCut?.label || "",
-          packing: "",
+          packing: storagePacking ?? "",
           volume: "",
           cuts: option.cuts ?? [],
           packings: option.packings ?? [],
@@ -152,7 +155,7 @@ export function ContactEnquiry({
 
       for (const saved of quoteList) {
         const opt = products.find((p) => p.id === saved.productId);
-        if (opt) ensureItem(opt, saved.cutId, saved.cutLabel);
+        if (opt) ensureItem(opt, saved.cutId, saved.cutLabel, saved.packing);
       }
 
       if (initialProduct && !dismissedInitialRef.current) {
@@ -204,7 +207,7 @@ export function ContactEnquiry({
       dismissedInitialRef.current = true;
     }
     setSelectedItems((prev) => prev.filter((entry) => entry.key !== item.key));
-    removeFromQuoteList(item.productId, item.storageCutId);
+    removeFromQuoteList(item.productId, item.storageCutId, item.storagePacking);
   }
 
   async function preview(event: FormEvent<HTMLFormElement>) {

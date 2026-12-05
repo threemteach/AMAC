@@ -6,6 +6,7 @@ export interface QuoteListItem {
   productId: string;
   cutId?: string;
   cutLabel?: string;
+  packing?: string;
 }
 
 const STORAGE_KEY = "amac:quote-list";
@@ -34,7 +35,11 @@ function writeStorage(items: QuoteListItem[]) {
 }
 
 export function isSameQuoteItem(a: QuoteListItem, b: QuoteListItem): boolean {
-  return a.productId === b.productId && (a.cutId ?? "") === (b.cutId ?? "");
+  return (
+    a.productId === b.productId &&
+    (a.cutId ?? "") === (b.cutId ?? "") &&
+    (a.packing ?? "") === (b.packing ?? "")
+  );
 }
 
 export function addToQuoteList(item: QuoteListItem): QuoteListItem[] {
@@ -57,12 +62,14 @@ export function toggleInQuoteList(item: QuoteListItem): { items: QuoteListItem[]
   return { items: next, added: !exists };
 }
 
-export function removeFromQuoteList(productId: string, cutId?: string): QuoteListItem[] {
+export function removeFromQuoteList(productId: string, cutId?: string, packing?: string): QuoteListItem[] {
   const current = readStorage();
   const next = current.filter((item) => {
     if (item.productId !== productId) return true;
-    if (cutId === undefined) return false;
-    return (item.cutId ?? "") !== cutId;
+    if (cutId === undefined && packing === undefined) return false;
+    const cutMatches = cutId === undefined || (item.cutId ?? "") === cutId;
+    const packingMatches = packing === undefined || (item.packing ?? "") === packing;
+    return !(cutMatches && packingMatches);
   });
   writeStorage(next);
   return next;
