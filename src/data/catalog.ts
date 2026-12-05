@@ -93,7 +93,7 @@ export function getCatalog(locale: Locale) {
         ...cut, label: contentText(cut.label, locale),
         position: previous?.cuts.find((option) => option.id === cut.id)?.position,
       })),
-      terms: [...Object.values(entry.title), ...entry.aliases, ...categoryKeywords[entry.category],
+      terms: [...Object.values(entry.title), ...categoryKeywords[entry.category],
         ...entry.cuts.flatMap((cut) => Object.values(cut.label)),
         ...entry.attributes.flatMap(({ values }) => values.flatMap(({ label }) => Object.values(label)))],
     };

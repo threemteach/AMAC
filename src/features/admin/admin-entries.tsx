@@ -212,7 +212,7 @@ const palettePresets: { id: string; ar: string; en: string; palette: CmsProduct[
 function newProduct(slug: string): CmsProduct {
   return {
     slug, published: false, featured: false, category: "vegetables", title: {}, description: {}, featuredDescription: {}, image: "", featuredImage: "",
-    palette: [...newPalette], aliases: [], sizes: [], cuts: [{ id: "standard", label: { en: "Standard" }, image: "", illustrative: false }],
+    palette: [...newPalette], sizes: [], cuts: [{ id: "standard", label: { en: "Standard" }, image: "", illustrative: false }],
     botanicalName: "", origin: {}, packaging: {}, availability: {},
     specRows: [
       { id: "origin", label: { en: "Origin" }, value: {} },
@@ -225,15 +225,10 @@ function newProduct(slug: string): CmsProduct {
   };
 }
 
-function productListText(value: string) {
-  return value.split(/[,،\n]/).map((item) => item.trim()).filter(Boolean);
-}
-
 function CutsSection({ product, locale, uiLang, change, onBusy }: {
   product: CmsProduct; locale: Locale; uiLang: AdminUiLang;
   change: (patch: EntryPatch<CmsProduct>) => void; onBusy: (value: number) => void;
 }) {
-  const [aliases, setAliases] = useState(product.aliases.join(", "));
   return (
     <fieldset className={styles.group}>
       <legend>{uiLang === "en" ? "3 · Cuts & Forms (01 on Product Page)" : "٣ · الأشكال والتقطيعات المتاحة (قسم 01 أعلى الصفحة)"}</legend>
@@ -263,12 +258,6 @@ function CutsSection({ product, locale, uiLang, change, onBusy }: {
       })}>
         {uiLang === "en" ? "+ Add Cut / Form" : "+ إضافة نوع تقطيع"}
       </button>
-      <Field
-        label={uiLang === "en" ? "Search Keywords / Aliases" : "كلمات بحث بديلة (تساعد الزوار في البحث داخل الكتالوج)"}
-        value={aliases}
-        hint={uiLang === "en" ? "Separate words with commas." : "افصل بين الكلمات بفواصل. يُمكن استخدام أكثر من لغة."}
-        onChange={(value) => { setAliases(value); change({ aliases: [...new Set(productListText(value))] }); }}
-      />
     </fieldset>
   );
 }

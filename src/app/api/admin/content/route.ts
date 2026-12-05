@@ -58,7 +58,7 @@ export async function PUT(request: Request) {
             featuredImage: item.featuredImage,
             botanicalName: item.botanicalName,
             paletteJson: item.palette,
-            aliasesJson: item.aliases,
+            aliasesJson: [],
             sizesJson: item.sizes,
             cutsJson: item.cuts,
             attributesJson: item.attributes,

@@ -83,7 +83,7 @@ export function getCmsDefaults(): CmsContent {
       description: audience((locale) => index === 0 ? strawberryCopy[locale].description : getBaseHomeContent(locale).featuredHarvest.products[index].description),
       featuredDescription: audience((locale) => getBaseHomeContent(locale).featuredHarvest.products[index].description),
       image: catalogImages[index], featuredImage: featureImages[index], palette: palettes[index],
-      aliases: [...new Set(product.terms)].slice(0, 35), sizes: [...product.sizes],
+      sizes: [...product.sizes],
       botanicalName: index === 0 ? "Fragaria × ananassa" : "", attributes: [],
       cuts: product.cuts.map((cut, cutIndex) => ({
         id: cut.id, image: typeof cut.image === "string" ? cut.image : featureImages[index], illustrative: cut.illustrative,
