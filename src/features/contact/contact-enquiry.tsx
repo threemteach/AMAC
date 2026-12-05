@@ -201,9 +201,20 @@ export function ContactEnquiry({
     });
   }
 
+  function clearProductQueryParam() {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("product")) return;
+    url.searchParams.delete("product");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }
+
   function removeSelectedItem(item: SelectedQuoteItem) {
     setSelectedItems((prev) => prev.filter((entry) => entry.key !== item.key));
     removeFromQuoteList(item.productId, item.storageCutId, item.storagePacking);
+    if (initialProduct && (item.title === initialProduct || item.productId === initialProduct)) {
+      clearProductQueryParam();
+    }
   }
 
   async function preview(event: FormEvent<HTMLFormElement>) {
@@ -275,6 +286,7 @@ export function ContactEnquiry({
       formEl.reset();
       setSelectedItems([]);
       clearQuoteList();
+      clearProductQueryParam();
       setResetKey((value) => value + 1);
       dialog.current?.showModal();
     } catch (err) {
