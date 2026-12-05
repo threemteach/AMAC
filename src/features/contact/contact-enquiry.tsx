@@ -9,7 +9,7 @@ import { ProductPicker, type ProductOption } from "@/components/ui/ProductPicker
 import type { ContactCopy } from "@/data/contact";
 import type { enquiryText } from "@/data/product-details";
 import { enquiryKinds, enquiryPath, type EnquiryKind, type Locale } from "@/i18n/config";
-import { clearQuoteList, removeFromQuoteList, useQuoteListState } from "@/services/quote-list.service";
+import { clearQuoteList, setQuoteList, useQuoteListState } from "@/services/quote-list.service";
 import { submitQuote } from "@/services/quotes.service";
 import styles from "./contact.module.css";
 
@@ -127,7 +127,13 @@ export function ContactEnquiry({
     hydratedKeyRef.current = hydrationKey;
 
     const next: SelectedQuoteItem[] = [];
-    const ensureItem = (option: ProductOption, storageCutId?: string, cutLabel?: string, storagePacking?: string) => {
+    const ensureItem = (
+      option: ProductOption,
+      storageCutId?: string,
+      cutLabel?: string,
+      storagePacking?: string,
+      volume?: string,
+    ) => {
       const matchedCut = storageCutId ? option.cuts?.find((c) => c.id === storageCutId) : option.cuts?.[0];
       const resolvedCutId = matchedCut?.id ?? storageCutId;
       const alreadyPresent = next.some(
@@ -147,7 +153,7 @@ export function ContactEnquiry({
         storagePacking,
         cutLabel: cutLabel || matchedCut?.label || "",
         packing: storagePacking ?? "",
-        volume: "",
+        volume: volume ?? "",
         cuts: option.cuts ?? [],
         packings: option.packings ?? [],
       });
@@ -155,7 +161,7 @@ export function ContactEnquiry({
 
     for (const saved of quoteList) {
       const opt = products.find((p) => p.id === saved.productId);
-      if (opt) ensureItem(opt, saved.cutId, saved.cutLabel, saved.packing);
+      if (opt) ensureItem(opt, saved.cutId, saved.cutLabel, saved.packing, saved.volume);
     }
 
     if (initialProduct) {
@@ -168,9 +174,29 @@ export function ContactEnquiry({
     setSelectedItems(next);
   }, [quoteListReady, quoteList, kind, initialProduct, products]);
 
+  function syncToStorage(items: SelectedQuoteItem[]) {
+    setQuoteList(
+      items.map((item) => ({
+        productId: item.productId,
+        cutId: item.cutId,
+        cutLabel: item.cutLabel || undefined,
+        packing: item.packing || undefined,
+        volume: item.volume || undefined,
+      })),
+    );
+  }
+
+  function updateSelectedItems(updater: (prev: SelectedQuoteItem[]) => SelectedQuoteItem[]) {
+    setSelectedItems((prev) => {
+      const next = updater(prev);
+      syncToStorage(next);
+      return next;
+    });
+  }
+
   function addProductOption(option: ProductOption) {
     setSubmitError("");
-    setSelectedItems((prev) => {
+    updateSelectedItems((prev) => {
       const cuts = option.cuts ?? [];
       const packings = option.packings ?? [];
       const usedCutIds = new Set(prev.filter((e) => e.productId === option.id).map((e) => e.cutId ?? ""));
@@ -210,8 +236,7 @@ export function ContactEnquiry({
   }
 
   function removeSelectedItem(item: SelectedQuoteItem) {
-    setSelectedItems((prev) => prev.filter((entry) => entry.key !== item.key));
-    removeFromQuoteList(item.productId, item.storageCutId, item.storagePacking);
+    updateSelectedItems((prev) => prev.filter((entry) => entry.key !== item.key));
     if (initialProduct && (item.title === initialProduct || item.productId === initialProduct)) {
       clearProductQueryParam();
     }
@@ -341,7 +366,7 @@ export function ContactEnquiry({
                             value={item.cutId ?? ""}
                             onChange={(event) => {
                               const nextCut = item.cuts.find((c) => c.id === event.target.value);
-                              setSelectedItems((prev) =>
+                              updateSelectedItems((prev) =>
                                 prev.map((entry) =>
                                   entry.key === item.key
                                     ? { ...entry, cutId: nextCut?.id, cutLabel: nextCut?.label ?? "" }
@@ -364,7 +389,7 @@ export function ContactEnquiry({
                             value={item.packing}
                             onChange={(event) => {
                               const value = event.target.value;
-                              setSelectedItems((prev) =>
+                              updateSelectedItems((prev) =>
                                 prev.map((entry) => (entry.key === item.key ? { ...entry, packing: value } : entry)),
                               );
                             }}
@@ -383,7 +408,7 @@ export function ContactEnquiry({
                           maxLength={60}
                           onChange={(event) => {
                             const value = event.target.value;
-                            setSelectedItems((prev) =>
+                            updateSelectedItems((prev) =>
                               prev.map((entry) => (entry.key === item.key ? { ...entry, volume: value } : entry)),
                             );
                           }}

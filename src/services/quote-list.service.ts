@@ -7,6 +7,7 @@ export interface QuoteListItem {
   cutId?: string;
   cutLabel?: string;
   packing?: string;
+  volume?: string;
 }
 
 const STORAGE_KEY = "amac:quote-list";
@@ -73,6 +74,10 @@ export function removeFromQuoteList(productId: string, cutId?: string, packing?:
   });
   writeStorage(next);
   return next;
+}
+
+export function setQuoteList(items: QuoteListItem[]) {
+  writeStorage(items);
 }
 
 export function clearQuoteList() {
