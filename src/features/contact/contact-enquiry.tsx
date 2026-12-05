@@ -9,7 +9,7 @@ import { ProductPicker, type ProductOption } from "@/components/ui/ProductPicker
 import type { ContactCopy } from "@/data/contact";
 import type { enquiryText } from "@/data/product-details";
 import { enquiryKinds, enquiryPath, type EnquiryKind, type Locale } from "@/i18n/config";
-import { clearQuoteList, removeFromQuoteList, useQuoteList } from "@/services/quote-list.service";
+import { clearQuoteList, removeFromQuoteList, useQuoteListState } from "@/services/quote-list.service";
 import { submitQuote } from "@/services/quotes.service";
 import styles from "./contact.module.css";
 
@@ -116,7 +116,7 @@ export function ContactEnquiry({
   const [submitting, setSubmitting] = useState(false);
   const [selectedItems, setSelectedItems] = useState<SelectedQuoteItem[]>([]);
   const dismissedInitialRef = useRef(false);
-  const quoteList = useQuoteList();
+  const { items: quoteList, ready: quoteListReady } = useQuoteListState();
   const title = kindLabels[kind];
   const m = multiCopy[locale];
 
@@ -125,6 +125,7 @@ export function ContactEnquiry({
   }, [initialProduct]);
 
   useEffect(() => {
+    if (!quoteListReady) return;
     setSelectedItems((prev) => {
       const next = [...prev];
       const ensureItem = (option: ProductOption, storageCutId?: string, cutLabel?: string, storagePacking?: string) => {
@@ -167,7 +168,7 @@ export function ContactEnquiry({
 
       return next.length === prev.length ? prev : next;
     });
-  }, [quoteList, initialProduct, products]);
+  }, [quoteListReady, quoteList, initialProduct, products]);
 
   function addProductOption(option: ProductOption) {
     setSubmitError("");

@@ -79,11 +79,13 @@ export function clearQuoteList() {
   writeStorage([]);
 }
 
-export function useQuoteList(): QuoteListItem[] {
+export function useQuoteListState(): { items: QuoteListItem[]; ready: boolean } {
   const [items, setItems] = useState<QuoteListItem[]>([]);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     setItems(readStorage());
+    setReady(true);
 
     const onCustom = (event: Event) => {
       const detail = (event as CustomEvent<QuoteListItem[]>).detail;
@@ -101,5 +103,9 @@ export function useQuoteList(): QuoteListItem[] {
     };
   }, []);
 
-  return items;
+  return { items, ready };
+}
+
+export function useQuoteList(): QuoteListItem[] {
+  return useQuoteListState().items;
 }
