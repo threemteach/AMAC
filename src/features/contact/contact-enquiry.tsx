@@ -19,19 +19,22 @@ interface SelectedQuoteItem {
   title: string;
   image: ProductOption["image"];
   cutId?: string;
+  storageCutId?: string;
   cutLabel: string;
+  packing: string;
   volume: string;
   cuts: { id: string; label: string }[];
+  packings: string[];
 }
 
-const multiCopy: Record<Locale, { addAnother: string; missingProduct: string; qtyPlaceholder: string; productsHeading: string; remove: string }> = {
-  en: { addAnother: "Add another product…", missingProduct: "Please select at least one product.", qtyPlaceholder: "Qty (e.g. 5 Tons)", productsHeading: "Selected products", remove: "Remove" },
-  ar: { addAnother: "أضف منتجاً آخر…", missingProduct: "يرجى اختيار منتج واحد على الأقل.", qtyPlaceholder: "الكمية (مثال: 5 طن)", productsHeading: "المنتجات المختارة", remove: "إزالة" },
-  fr: { addAnother: "Ajouter un autre produit…", missingProduct: "Veuillez sélectionner au moins un produit.", qtyPlaceholder: "Qté (ex. 5 t)", productsHeading: "Produits sélectionnés", remove: "Retirer" },
-  de: { addAnother: "Weiteres Produkt hinzufügen…", missingProduct: "Bitte wählen Sie mindestens ein Produkt aus.", qtyPlaceholder: "Menge (z. B. 5 t)", productsHeading: "Ausgewählte Produkte", remove: "Entfernen" },
-  it: { addAnother: "Aggiungi un altro prodotto…", missingProduct: "Seleziona almeno un prodotto.", qtyPlaceholder: "Qtà (es. 5 t)", productsHeading: "Prodotti selezionati", remove: "Rimuovi" },
-  ru: { addAnother: "Добавить ещё продукт…", missingProduct: "Выберите хотя бы один продукт.", qtyPlaceholder: "Кол-во (напр. 5 т)", productsHeading: "Выбранные товары", remove: "Удалить" },
-  es: { addAnother: "Añadir otro producto…", missingProduct: "Selecciona al menos un producto.", qtyPlaceholder: "Cant. (ej. 5 t)", productsHeading: "Productos seleccionados", remove: "Quitar" },
+const multiCopy: Record<Locale, { addAnother: string; missingProduct: string; packingPlaceholder: string; qtyPlaceholder: string; productsHeading: string; remove: string }> = {
+  en: { addAnother: "Add another product…", missingProduct: "Please select at least one product.", packingPlaceholder: "Packaging", qtyPlaceholder: "Qty (e.g. 5 Tons)", productsHeading: "Selected products", remove: "Remove" },
+  ar: { addAnother: "أضف منتجاً آخر…", missingProduct: "يرجى اختيار منتج واحد على الأقل.", packingPlaceholder: "التعبئة", qtyPlaceholder: "الكمية (مثال: 5 طن)", productsHeading: "المنتجات المختارة", remove: "إزالة" },
+  fr: { addAnother: "Ajouter un autre produit…", missingProduct: "Veuillez sélectionner au moins un produit.", packingPlaceholder: "Emballage", qtyPlaceholder: "Qté (ex. 5 t)", productsHeading: "Produits sélectionnés", remove: "Retirer" },
+  de: { addAnother: "Weiteres Produkt hinzufügen…", missingProduct: "Bitte wählen Sie mindestens ein Produkt aus.", packingPlaceholder: "Verpackung", qtyPlaceholder: "Menge (z. B. 5 t)", productsHeading: "Ausgewählte Produkte", remove: "Entfernen" },
+  it: { addAnother: "Aggiungi un altro prodotto…", missingProduct: "Seleziona almeno un prodotto.", packingPlaceholder: "Imballaggio", qtyPlaceholder: "Qtà (es. 5 t)", productsHeading: "Prodotti selezionati", remove: "Rimuovi" },
+  ru: { addAnother: "Добавить ещё продукт…", missingProduct: "Выберите хотя бы один продукт.", packingPlaceholder: "Упаковка", qtyPlaceholder: "Кол-во (напр. 5 т)", productsHeading: "Выбранные товары", remove: "Удалить" },
+  es: { addAnother: "Añadir otro producto…", missingProduct: "Selecciona al menos un producto.", packingPlaceholder: "Empaque", qtyPlaceholder: "Cant. (ej. 5 t)", productsHeading: "Productos seleccionados", remove: "Quitar" },
 };
 
 const fields = [
@@ -111,26 +114,39 @@ export function ContactEnquiry({
   const [resetKey, setResetKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [selectedItems, setSelectedItems] = useState<SelectedQuoteItem[]>([]);
+  const dismissedInitialRef = useRef(false);
   const quoteList = useQuoteList();
   const title = kindLabels[kind];
   const m = multiCopy[locale];
 
   useEffect(() => {
+    dismissedInitialRef.current = false;
+  }, [initialProduct]);
+
+  useEffect(() => {
     setSelectedItems((prev) => {
       const next = [...prev];
-      const ensureItem = (option: ProductOption, cutId?: string, cutLabel?: string) => {
-        const key = `${option.id}::${cutId ?? ""}`;
-        if (next.some((entry) => entry.key === key)) return;
-        const matchedCut = cutId ? option.cuts?.find((c) => c.id === cutId) : option.cuts?.[0];
+      const ensureItem = (option: ProductOption, storageCutId?: string, cutLabel?: string) => {
+        const matchedCut = storageCutId ? option.cuts?.find((c) => c.id === storageCutId) : option.cuts?.[0];
+        const resolvedCutId = matchedCut?.id ?? storageCutId;
+        const alreadyPresent = next.some(
+          (entry) =>
+            entry.productId === option.id &&
+            ((entry.storageCutId ?? "") === (storageCutId ?? "") || (entry.cutId ?? "") === (resolvedCutId ?? "")),
+        );
+        if (alreadyPresent) return;
         next.push({
-          key,
+          key: `${option.id}::${storageCutId ?? resolvedCutId ?? ""}`,
           productId: option.id,
           title: option.title,
           image: option.image,
-          cutId: matchedCut?.id ?? cutId,
+          cutId: resolvedCutId,
+          storageCutId,
           cutLabel: cutLabel || matchedCut?.label || "",
+          packing: "",
           volume: "",
           cuts: option.cuts ?? [],
+          packings: option.packings ?? [],
         });
       };
 
@@ -139,7 +155,7 @@ export function ContactEnquiry({
         if (opt) ensureItem(opt, saved.cutId, saved.cutLabel);
       }
 
-      if (initialProduct) {
+      if (initialProduct && !dismissedInitialRef.current) {
         const opt = products.find((p) => p.title === initialProduct || p.id === initialProduct);
         if (opt && !next.some((entry) => entry.productId === opt.id)) {
           ensureItem(opt);
@@ -153,11 +169,17 @@ export function ContactEnquiry({
   function addProductOption(option: ProductOption) {
     setSubmitError("");
     setSelectedItems((prev) => {
-      const firstCut = option.cuts?.[0];
-      if (prev.some((entry) => entry.productId === option.id && (entry.cutId ?? "") === (firstCut?.id ?? ""))) {
+      const cuts = option.cuts ?? [];
+      const packings = option.packings ?? [];
+      const usedCutIds = new Set(prev.filter((e) => e.productId === option.id).map((e) => e.cutId ?? ""));
+      const nextCut = cuts.find((c) => !usedCutIds.has(c.id)) ?? cuts[0];
+
+      // If the product has no multiple cuts or packings and is already added, don't duplicate
+      if (cuts.length <= 1 && packings.length <= 1 && prev.some((e) => e.productId === option.id)) {
         return prev;
       }
-      const key = `${option.id}::${firstCut?.id ?? ""}::${Date.now()}`;
+
+      const key = `${option.id}::${nextCut?.id ?? ""}::${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       return [
         ...prev,
         {
@@ -165,18 +187,24 @@ export function ContactEnquiry({
           productId: option.id,
           title: option.title,
           image: option.image,
-          cutId: firstCut?.id,
-          cutLabel: firstCut?.label ?? "",
+          cutId: nextCut?.id,
+          storageCutId: nextCut?.id,
+          cutLabel: nextCut?.label ?? "",
+          packing: "",
           volume: "",
-          cuts: option.cuts ?? [],
+          cuts,
+          packings,
         },
       ];
     });
   }
 
   function removeSelectedItem(item: SelectedQuoteItem) {
+    if (initialProduct && (item.title === initialProduct || item.productId === initialProduct)) {
+      dismissedInitialRef.current = true;
+    }
     setSelectedItems((prev) => prev.filter((entry) => entry.key !== item.key));
-    removeFromQuoteList(item.productId, item.cutId);
+    removeFromQuoteList(item.productId, item.storageCutId);
   }
 
   async function preview(event: FormEvent<HTMLFormElement>) {
@@ -195,7 +223,7 @@ export function ContactEnquiry({
       const val = (key: string) => String(form.get(key) ?? "").trim();
 
       const itemLabels = selectedItems.map((item) => {
-        const extras = [item.cutLabel, item.volume.trim()].filter(Boolean).join(" · ");
+        const extras = [item.cutLabel, item.packing, item.volume.trim()].filter(Boolean).join(" · ");
         return extras ? `${item.title} (${extras})` : item.title;
       });
 
@@ -212,13 +240,22 @@ export function ContactEnquiry({
         : "";
       const combinedDetails = [productsBlock, rawDetails].filter(Boolean).join("\n\n").slice(0, 2000);
 
+      const perItemVolumes = selectedItems
+        .map((item) => {
+          const qty = item.volume.trim();
+          if (!qty) return "";
+          return selectedItems.length > 1 ? `${item.title}: ${qty}` : qty;
+        })
+        .filter(Boolean);
+      const computedVolume = (val("volume") || perItemVolumes.join(", ")).slice(0, 180);
+
       const quote = await submitQuote({
         name: val("name"),
         company: val("company"),
         email: val("email"),
         country: val("country"),
         product: productSummary || val("product") || title,
-        volume: val("volume"),
+        volume: computedVolume,
         details: combinedDetails,
         enquiryType: kind,
         locale,
@@ -228,6 +265,9 @@ export function ContactEnquiry({
       const lines = fields.flatMap(({ key }, index) => {
         if (key === "product") {
           return itemLabels.length ? [copy.labels[index] + ": " + itemLabels.join(" | ")] : [];
+        }
+        if (key === "volume") {
+          return computedVolume ? [copy.labels[index] + ": " + computedVolume] : [];
         }
         const content = val(key);
         return content ? [copy.labels[index] + ": " + content] : [];
@@ -260,6 +300,7 @@ export function ContactEnquiry({
       <form className={styles.form} onSubmit={preview}>
         {fields.map(({ key, autoComplete, type, required }, index) => {
           if (kind === "general" && (key === "product" || key === "volume")) return null;
+          if (key === "volume" && selectedItems.length > 0) return null;
           const label = copy.labels[index];
           const placeholder = copy.placeholders[index];
           if (key === "country") {
@@ -305,6 +346,24 @@ export function ContactEnquiry({
                         ) : item.cutLabel ? (
                           <span className={styles.selectedCutTag}>{item.cutLabel}</span>
                         ) : null}
+                        {item.packings.length > 0 && (
+                          <select
+                            className={styles.selectedCut}
+                            aria-label={`${item.title} — ${m.packingPlaceholder}`}
+                            value={item.packing}
+                            onChange={(event) => {
+                              const value = event.target.value;
+                              setSelectedItems((prev) =>
+                                prev.map((entry) => (entry.key === item.key ? { ...entry, packing: value } : entry)),
+                              );
+                            }}
+                          >
+                            <option value="">{m.packingPlaceholder}</option>
+                            {item.packings.map((packing) => (
+                              <option key={packing} value={packing}>{packing}</option>
+                            ))}
+                          </select>
+                        )}
                         <input
                           type="text"
                           className={styles.selectedQty}

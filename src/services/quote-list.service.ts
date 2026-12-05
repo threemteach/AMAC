@@ -59,7 +59,11 @@ export function toggleInQuoteList(item: QuoteListItem): { items: QuoteListItem[]
 
 export function removeFromQuoteList(productId: string, cutId?: string): QuoteListItem[] {
   const current = readStorage();
-  const next = current.filter((item) => !(item.productId === productId && (cutId === undefined || (item.cutId ?? "") === cutId)));
+  const next = current.filter((item) => {
+    if (item.productId !== productId) return true;
+    if (cutId === undefined) return false;
+    return (item.cutId ?? "") !== cutId;
+  });
   writeStorage(next);
   return next;
 }

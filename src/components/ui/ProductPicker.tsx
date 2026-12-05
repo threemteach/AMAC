@@ -12,6 +12,7 @@ export interface ProductOption {
   categoryLabel: string;
   image: string | StaticImageData;
   cuts?: { id: string; label: string }[];
+  packings?: string[];
 }
 
 const emptyText: Record<Locale, string> = {

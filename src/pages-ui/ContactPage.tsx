@@ -25,6 +25,10 @@ export function ContactPage({ locale, kind, productId }: { locale: Locale; kind:
   const catalogProducts = catalog.products;
   const productOptions = catalogProducts.map((item) => {
     const details = fetchProductDetails(locale, item.id);
+    const packings = details?.extraSpecs.packagingOptions
+      .split(/[·•|\n]/)
+      .map((entry) => entry.trim())
+      .filter(Boolean) ?? [];
     return {
       id: item.id,
       title: item.title,
@@ -32,6 +36,7 @@ export function ContactPage({ locale, kind, productId }: { locale: Locale; kind:
       categoryLabel: catalog.categories.find((c) => c.id === item.category)?.title ?? item.category,
       image: item.image,
       cuts: details?.cuts.map((c) => ({ id: c.id, label: c.label })) ?? [],
+      packings,
     };
   });
   const initialProduct = productId
