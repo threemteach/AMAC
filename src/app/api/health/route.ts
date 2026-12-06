@@ -6,8 +6,8 @@ export async function GET() {
   try {
     await prisma.$queryRaw`SELECT 1`;
     dbStatus = "connected";
-  } catch (error) {
-    dbStatus = error instanceof Error ? error.message : "connection_error";
+  } catch {
+    dbStatus = "disconnected";
   }
 
   return NextResponse.json({

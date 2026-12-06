@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { sendQuoteNotificationEmail } from "@/lib/mailer";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import type { ClientQuote, CreateQuoteInput } from "@/types/quote";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -15,6 +16,15 @@ function generateReference(): string {
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rate = checkRateLimit(`quotes:${ip}`, 8, 10 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many requests. Please wait a few minutes before sending another enquiry." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+      );
+    }
+
     const body = (await request.json()) as Partial<CreateQuoteInput>;
     const name = cleanField(body.name, 180);
     const email = cleanField(body.email, 180);

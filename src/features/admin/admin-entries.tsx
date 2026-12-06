@@ -208,7 +208,7 @@ const paletteLabels = ["الخلفية", "الإطار", "النص", "خلفية
 const newPalette: CmsProduct["palette"] = ["#e6edde", "#9dae9b", "#203b31", "#244b3d", "#ffffff"];
 const palettePresets: { id: string; ar: string; en: string; palette: CmsProduct["palette"] }[] = [
   { id: "sage", ar: "أخضر AMAC (الافتراضي)", en: "AMAC Sage (Default)", palette: ["#e6edde", "#9dae9b", "#203b31", "#244b3d", "#ffffff"] },
-  { id: "berry", ar: "وردي التوت والفراولة", en: "Berry Rose", palette: ["#f9ecee", "#dfbcc2", "#4a1c24", "#7b2635", "#ffffff"] },
+  { id: "berry", ar: "وردي", en: "Pink", palette: ["#f9ecee", "#dfbcc2", "#4a1c24", "#7b2635", "#ffffff"] },
   { id: "mango", ar: "ذهبي المانجو", en: "Golden Mango", palette: ["#fbf4e4", "#e1cca3", "#4a3610", "#8a5a10", "#ffffff"] },
   { id: "emerald", ar: "أخضر زمردي", en: "Deep Emerald", palette: ["#e3efe7", "#9bbfa9", "#17372a", "#17372a", "#ffffff"] },
   { id: "ivory", ar: "كريمي كلاسيك", en: "Warm Ivory", palette: ["#f6f4ee", "#d2cfc3", "#2b362f", "#2f4f3f", "#ffffff"] },

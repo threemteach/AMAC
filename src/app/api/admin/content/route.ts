@@ -4,7 +4,7 @@ import { getSessionAdmin } from "@/lib/auth";
 import { invalidateCmsCache, loadCmsFromDb } from "@/lib/cms-server";
 import { collectMediaUrls, deleteMediaFile } from "@/lib/media-storage";
 import { prisma } from "@/lib/prisma";
-import type { CmsContent } from "@/types/cms";
+import { cmsSchema, type CmsContent } from "@/types/cms";
 
 export async function GET() {
   const admin = await getSessionAdmin();
@@ -19,7 +19,15 @@ export async function PUT(request: Request) {
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
-    const body = (await request.json()) as CmsContent;
+    const rawBody = await request.json();
+    const parsed = cmsSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || "Invalid content payload." },
+        { status: 400 },
+      );
+    }
+    const body = parsed.data as CmsContent;
 
     const [prevProducts, prevArticles, prevCerts] = await Promise.all([
       prisma.product.findMany({ select: { image: true, featuredImage: true, cutsJson: true, translationsJson: true } }),

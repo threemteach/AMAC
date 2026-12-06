@@ -6,7 +6,12 @@ export const SESSION_COOKIE = "amac_admin_session";
 const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
 
 function getSecret() {
-  return process.env.AUTH_SECRET || "amac-group-local-dev-secret-key-at-least-32-chars";
+  const secret = process.env.AUTH_SECRET?.trim();
+  if (secret && secret.length >= 32) return secret;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("AUTH_SECRET must be set and at least 32 characters in production.");
+  }
+  return "amac-group-local-dev-secret-key-at-least-32-chars";
 }
 
 export function hashPassword(password: string): string {
