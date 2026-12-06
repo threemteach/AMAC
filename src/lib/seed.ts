@@ -1,13 +1,17 @@
 import { getCmsDefaults } from "@/data/cms-defaults";
-import { hashPassword } from "@/lib/auth";
+import { hashPassword, verifyPassword } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+
+let syncedAdminEnv = false;
 
 export async function ensureInitialData() {
   const adminCount = await prisma.adminUser.count();
   const isFirstRun = adminCount === 0;
+  const email = (process.env.ADMIN_EMAIL || "admin@amacgroup-eg.com").toLowerCase().trim();
+  const envPassword = process.env.ADMIN_PASSWORD?.trim();
+
   if (isFirstRun) {
-    const email = (process.env.ADMIN_EMAIL || "admin@amacgroup-eg.com").toLowerCase().trim();
-    const password = process.env.ADMIN_PASSWORD || "AmacAdmin@2026!";
+    const password = envPassword || "AmacAdmin@2026!";
     await prisma.adminUser.create({
       data: {
         email,
@@ -16,6 +20,16 @@ export async function ensureInitialData() {
         role: "admin",
       },
     });
+    syncedAdminEnv = true;
+  } else if (!syncedAdminEnv && envPassword) {
+    const existing = await prisma.adminUser.findUnique({ where: { email } }) ?? await prisma.adminUser.findFirst();
+    if (existing && !verifyPassword(envPassword, existing.passwordHash)) {
+      await prisma.adminUser.update({
+        where: { id: existing.id },
+        data: { passwordHash: hashPassword(envPassword) },
+      });
+    }
+    syncedAdminEnv = true;
   }
 
   // Only seed starter demo content on first database initialization so intentionally deleted items stay deleted.
