@@ -2033,3 +2033,288 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ── Modern Master-Detail Quotes Inbox ──────────────────────────────────── */
+
+.quotesSplit {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.quotesListPane {
+  display: grid;
+  gap: 10px;
+  max-height: 74vh;
+  overflow-y: auto;
+  padding: 4px 6px;
+}
+
+.quoteListCard {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.quoteListCard:hover {
+  border-color: var(--forest);
+  background: #f8faf6;
+}
+
+.quoteListCardActive {
+  border-color: var(--forest);
+  background: #f2f7ef;
+  box-shadow: 0 6px 18px -8px rgb(20 56 32 / 18%);
+}
+
+.quoteListCardNew {
+  box-shadow: inset 4px 0 0 var(--forest);
+}
+
+[dir="rtl"] .quoteListCardNew {
+  box-shadow: inset -4px 0 0 var(--forest);
+}
+
+.quoteListTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quoteStatusPill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #eef2ea;
+  color: var(--forest);
+}
+
+.quoteStatusPill[data-status="new"] {
+  background: #dff3e4;
+  color: #165b2d;
+}
+
+.quoteStatusPill[data-status="contacted"] {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.quoteStatusPill[data-status="closed"] {
+  background: #eceff1;
+  color: #4b5563;
+}
+
+.quoteListTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.quoteListSub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.quoteListFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 12px;
+}
+
+.quoteListProduct {
+  font-weight: 600;
+  color: var(--forest);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quoteDetailPane {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.quoteDetailHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.quoteDetailTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.quoteDetailHeading {
+  margin: 0;
+  font-size: 20px;
+  color: var(--ink);
+}
+
+.quoteDetailSub {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.quoteDetailHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quoteInfoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.quoteInfoCard {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #f9fbf7;
+}
+
+.quoteInfoCard span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.quoteInfoCard strong,
+.quoteInfoCard a {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.quoteInfoCard a {
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.quoteSectionBox {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fcfdfb;
+}
+
+.quoteSectionBox h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--forest);
+}
+
+.quoteProductList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 20px;
+}
+
+.quoteProductList li {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #f1f6ee;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.quoteVolumeLine {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.quoteVolumeLine strong {
+  color: var(--ink);
+}
+
+.quoteMessageText {
+  margin: 0;
+  white-space: pre-line;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.quoteMuted {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.quoteDetailEmpty {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  padding: 32px 20px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 16px;
+  background: #f9fbf7;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (max-width: 960px) {
+  .quotesSplit {
+    grid-template-columns: 1fr;
+  }
+
+  .quotesListPane {
+    max-height: 360px;
+  }
+
+  .quoteDetailPane {
+    padding: 16px;
+    scroll-margin-top: 12px;
+  }
+
+  .quoteDetailHeaderActions,
+  .quoteQuickActions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}
