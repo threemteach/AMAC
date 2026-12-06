@@ -785,19 +785,108 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
 
         <fieldset className={styles.group}>
           <legend>{uiLang === "en" ? "4 · Available Packings (02 on Product Page)" : "٤ · العبوات المتاحة (قسم 02 أعلى الصفحة والجدول)"}</legend>
-          <LocalizedField
+          <PackingsField
             locale={locale}
-            label={uiLang === "en" ? "Available Packings" : "العبوات المتاحة (Available Packings)"}
+            uiLang={uiLang}
             value={product.packagingOptions}
-            hint={uiLang === "en" ? "Separate each packing with · or a new line (e.g. 10 kg carton · 4 × 2.5 kg bags · Private label)." : "افصل بين كل عبوة بعلامة · أو سطر جديد (مثال: كرتونة 10 كجم · 4 × 2.5 كجم · Private Label) — ستظهر كبطاقات تحت 02 وفي الجدول."}
             onChange={(packagingOptions) => change({ packagingOptions })}
-            multiline
           />
         </fieldset>
 
         <SpecificationRows product={product} locale={locale} uiLang={uiLang} change={change} />
         <ExportNutritionSection product={product} locale={locale} uiLang={uiLang} change={change} />
       </article>
+    </div>
+  );
+}
+
+const commonPackingPresets = ["400 g", "1 kg", "2 kg", "2.5 kg", "10 kg", "20 kg (Totes)"];
+
+function PackingsField({
+  locale,
+  uiLang,
+  value,
+  onChange,
+}: {
+  locale: Locale;
+  uiLang: AdminUiLang;
+  value: LocalizedText | undefined;
+  onChange: (next: LocalizedText) => void;
+}) {
+  const [draft, setDraft] = useState("");
+  const currentText = value?.[locale] ?? "";
+  const items = currentText
+    .split(/[·•|\n]/)
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+
+  function saveItems(nextItems: string[]) {
+    onChange({ ...(value ?? {}), [locale]: nextItems.join(" · ") });
+  }
+
+  function addPacking(raw: string) {
+    const clean = raw.trim();
+    if (!clean) return;
+    if (items.some((item) => item.toLowerCase() === clean.toLowerCase())) {
+      setDraft("");
+      return;
+    }
+    saveItems([...items, clean]);
+    setDraft("");
+  }
+
+  return (
+    <div className={styles.packingsBuilder}>
+      {items.length > 0 && (
+        <ul className={styles.packingChips}>
+          {items.map((item, idx) => (
+            <li key={`${idx}-${item}`} className={styles.packingChip}>
+              <span>{item}</span>
+              <button
+                type="button"
+                aria-label={uiLang === "en" ? `Remove ${item}` : `حذف ${item}`}
+                onClick={() => saveItems(items.filter((_, i) => i !== idx))}
+              >
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className={styles.packingAdder}>
+        <input
+          type="text"
+          value={draft}
+          placeholder={uiLang === "en" ? "Type a packing (e.g. 5 kg carton) and press Enter" : "اكتب العبوة (مثال: 5 kg carton) واضغط Enter أو إضافة"}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              addPacking(draft);
+            }
+          }}
+        />
+        <button type="button" className={styles.outline} onClick={() => addPacking(draft)}>
+          {uiLang === "en" ? "+ Add" : "+ إضافة"}
+        </button>
+      </div>
+      <div className={styles.packingPresets}>
+        <small>{uiLang === "en" ? "Quick add:" : "إضافة سريعة:"}</small>
+        {commonPackingPresets.map((preset) => {
+          const exists = items.some((item) => item.toLowerCase() === preset.toLowerCase());
+          return (
+            <button
+              key={preset}
+              type="button"
+              className={styles.outline}
+              disabled={exists}
+              onClick={() => addPacking(preset)}
+            >
+              {exists ? `✓ ${preset}` : `+ ${preset}`}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
