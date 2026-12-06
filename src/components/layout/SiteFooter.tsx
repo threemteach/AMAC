@@ -4,7 +4,7 @@ import { productsPath } from "@/i18n/config";
 import { enquiryPath } from "@/i18n/config";
 import { contentText, enquiryRecipient, getCms, lines } from "@/services/content.service";
 import { journalPath } from "@/i18n/config";
-import { aboutPath, contactPath, localeLabels, type Locale } from "@/i18n/config";
+import { aboutPath, contactPath, localeLabels, termsPath, type Locale } from "@/i18n/config";
 import { getFooterContent } from "@/data/site";
 import { SiteCredit } from "@/components/layout/SiteCredit";
 import styles from "./SiteFooter.module.css";
@@ -44,6 +44,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               <li><Link href={aboutPath(locale)}>{storyLabel}</Link></li>
               <li><Link href={journalPath(locale)}>{journalLabel}</Link></li>
               <li><Link href={contactPath(locale)}>{contactLabel}</Link></li>
+              <li><Link href={termsPath(locale)}>{locale === "ar" ? "الشروط والأحكام" : "Terms & Standards"}</Link></li>
             </ul>
           </div>
 

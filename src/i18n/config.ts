@@ -79,6 +79,10 @@ export function contactPath(locale: Locale) {
   return locale === "en" ? "/contact" : homePaths[locale] + "/contact";
 }
 
+export function termsPath(locale: Locale) {
+  return locale === "en" ? "/terms" : homePaths[locale] + "/terms";
+}
+
 export function productsPath(locale: Locale) {
   return locale === "en" ? "/products" : homePaths[locale] + "/products";
 }

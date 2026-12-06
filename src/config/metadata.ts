@@ -5,7 +5,7 @@ import { getCatalog } from "@/data/catalog";
 import { getJournal } from "@/data/journal";
 import { getProductSearchCopy } from "@/data/product-seo";
 import { seoCopy } from "@/data/seo";
-import { aboutPath, categoryPath, contactPath, homePaths, journalPath, productPath, productsPath, type Category, type JournalArticle, type Locale, type ProductId } from "@/i18n/config";
+import { aboutPath, categoryPath, contactPath, homePaths, journalPath, productPath, productsPath, termsPath, type Category, type JournalArticle, type Locale, type ProductId } from "@/i18n/config";
 import { ensureCmsLoaded } from "@/lib/cms-server";
 
 type PagePath = (locale: Locale) => string;
@@ -125,5 +125,17 @@ export function getContactMetadata(locale: Locale): Metadata {
   return pageMetadata({
     locale, page: contactPath, title, description,
     keywords: [title.split(" | ")[0], siteName, ...copy.keywords.slice(0, 3)],
+  });
+}
+
+export function getTermsMetadata(locale: Locale): Metadata {
+  const isAr = locale === "ar";
+  const title = isAr ? `الشروط والأحكام | ${siteName}` : `Terms & Quality Standards | ${siteName}`;
+  const description = isAr
+    ? "الشروط العامة للاستخدام وطلبات التصدير ومعايير الجودة الخاصة بشركة AMAC Group وعلامة Akromax."
+    : "General website terms, export quotation conditions, and quality assurance standards for AMAC Group and Akromax frozen produce.";
+  return pageMetadata({
+    locale, page: termsPath, title, description,
+    keywords: [siteName, "Akromax", isAr ? "الشروط والأحكام" : "Terms of Use", ...seoCopy[locale].keywords.slice(0, 3)],
   });
 }
