@@ -6,7 +6,7 @@ import { normalizeArticleBlock, type ArticleBlock, type CmsArticle, type CmsProd
 import { languageNames, type Locale } from "@/i18n/config";
 import { adminUiCopy, type AdminUiLang } from "./admin-i18n";
 import { SearchIcon } from "./admin-icons";
-import { CheckField, Field, ImageField, LocalizedField, SelectField } from "./admin-fields";
+import { CheckField, Field, ImageField, LocalizedField, SelectField, TranslateIconButton } from "./admin-fields";
 import { ConfirmModal } from "./ConfirmModal";
 import styles from "./admin.module.css";
 
@@ -323,7 +323,7 @@ function CutsSection({ product, locale, uiLang, change, onBusy }: {
       </small>
       {product.cuts.map((cut, index) => (
         <div className={styles.subCard} key={cut.id}>
-          <LocalizedField label={uiLang === "en" ? `Cut Name ${index + 1}` : `اسم التقطيع ${index + 1}`} locale={locale} value={cut.label}
+          <LocalizedField label={uiLang === "en" ? `Cut Name ${index + 1}` : `اسم التقطيع ${index + 1}`} locale={locale} value={cut.label} maxLength={80}
             onChange={(label) => change({ cuts: product.cuts.map((item, i) => i === index ? { ...item, label } : item) })} />
           <ImageField label={uiLang === "en" ? `Cut Photo ${index + 1}` : `صورة التقطيع ${index + 1}`} value={cut.image} preset="product" optional onBusy={onBusy}
             onChange={(image) => change((current) => ({
@@ -392,12 +392,14 @@ function SpecificationRows({ product, locale, uiLang, change }: {
               label={uiLang === "en" ? `Row Title ${index + 1}` : `عنوان الصف ${index + 1}`}
               locale={locale}
               value={row.label}
+              maxLength={120}
               onChange={(label) => editSpecRow(index, { label })}
             />
             <LocalizedField
               label={uiLang === "en" ? `Row Value ${index + 1}` : `قيمة الصف ${index + 1}`}
               locale={locale}
               value={row.value}
+              maxLength={240}
               onChange={(value) => editSpecRow(index, { value })}
             />
           </div>
@@ -436,6 +438,7 @@ function SpecificationRows({ product, locale, uiLang, change }: {
             label={uiLang === "en" ? `Extra Row Title ${index + 1}` : `عنوان بند إضافي ${index + 1}`}
             locale={locale}
             value={row.label}
+            maxLength={120}
             onChange={(label) => editExtraRow(index, { label, id: row.id || "spec-" + crypto.randomUUID().slice(0, 8) })}
           />
           {row.values.map((item, position) => (
@@ -444,6 +447,7 @@ function SpecificationRows({ product, locale, uiLang, change }: {
                 label={uiLang === "en" ? (row.values.length > 1 ? `Value ${position + 1}` : "Value") : (row.values.length > 1 ? `القيمة ${position + 1}` : "قيمة البند")}
                 locale={locale}
                 value={item.label}
+                maxLength={240}
                 onChange={(label) => editExtraRow(index, {
                   values: row.values.map((value, i) => i === position
                     ? { ...value, label, id: value.id || "val-" + crypto.randomUUID().slice(0, 8) }
@@ -762,6 +766,7 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
                     locale={locale}
                     label={uiLang === "en" ? "Product Name" : "اسم المنتج"}
                     value={product.title}
+                    maxLength={120}
                     hint={uiLang === "en" ? "Shown as the main heading and catalog card title." : "يظهر كعنوان رئيسي في صفحة المنتج وبطاقة الكتالوج."}
                     onChange={(title) => change({ title })}
                   />
@@ -772,6 +777,7 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
                     label={uiLang === "en" ? "Botanical Name" : "الاسم العلمي (Botanical Name)"}
                     dir="ltr"
                     value={product.botanicalName}
+                    maxLength={240}
                     hint={uiLang === "en" ? "Optional italic subtitle under the product name." : "اختياري — يظهر بخط مائل تحت اسم المنتج."}
                     onChange={(botanicalName) => change({ botanicalName })}
                   />
@@ -790,6 +796,7 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
                   locale={locale}
                   label={uiLang === "en" ? "Product Description" : "وصف المنتج"}
                   value={product.description}
+                  maxLength={1200}
                   hint={uiLang === "en" ? "Short intro shown right below the product title." : "نبذة قصيرة تظهر مباشرة أسفل اسم المنتج."}
                   onChange={(description) => change({ description })}
                   multiline
@@ -799,6 +806,7 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
                     locale={locale}
                     label={uiLang === "en" ? "Homepage Featured Description" : "وصف المنتج في الصفحة الرئيسية"}
                     value={product.featuredDescription}
+                    maxLength={400}
                     hint={uiLang === "en" ? "Shown in the Homepage Featured Harvest section." : "يظهر في قسم الحصاد المختار بالصفحة الرئيسية."}
                     onChange={(featuredDescription) => change({ featuredDescription })}
                     multiline
@@ -1108,6 +1116,7 @@ function ExportNutritionSection({ product, locale, uiLang, change }: {
         locale={locale}
         label={uiLang === "en" ? "Export Importance & Culinary Uses" : "الأهمية التصديرية واستخدامات المحصول"}
         value={product.exportImportance}
+        maxLength={2000}
         hint={uiLang === "en" ? "Explain export demand, industrial/culinary applications, and product benefits." : "اكتب نبذة عن أهمية المحصول التصديرية واستخداماته في المصانع والحلويات والعصائر والمطاعم."}
         onChange={(exportImportance) => change({ exportImportance })}
         multiline
@@ -1117,6 +1126,7 @@ function ExportNutritionSection({ product, locale, uiLang, change }: {
           locale={locale}
           label={uiLang === "en" ? "Nutrition Basis (Subtitle)" : "مرجع الجدول الغذائي (اختياري)"}
           value={product.nutritionBasis}
+          maxLength={120}
           hint={uiLang === "en" ? "Default: Average values per 100 g of product" : "الافتراضي: متوسط لكل 100 جم من المنتج"}
           onChange={(nutritionBasis) => change({ nutritionBasis })}
         />
@@ -1124,6 +1134,7 @@ function ExportNutritionSection({ product, locale, uiLang, change }: {
           locale={locale}
           label={uiLang === "en" ? "Nutrition Footnote (Optional)" : "ملاحظة أسفل الجدول الغذائي (اختياري)"}
           value={product.nutritionNote}
+          maxLength={600}
           hint={uiLang === "en" ? "Example: * Reference intake of an average adult (8400 kJ / 2000 kcal)." : "مثال: * تشير النسبة المئوية إلى الاحتياج اليومي لشخص بالغ (2000 سعر حراري)."}
           onChange={(nutritionNote) => change({ nutritionNote })}
         />
@@ -1135,12 +1146,14 @@ function ExportNutritionSection({ product, locale, uiLang, change }: {
               locale={locale}
               label={uiLang === "en" ? `Nutrient ${index + 1}` : `العنصر الغذائي ${index + 1}`}
               value={row.label}
+              maxLength={120}
               onChange={(label) => editRow(index, { label })}
             />
             <LocalizedField
               locale={locale}
               label={uiLang === "en" ? "Amount per 100 g" : "الكمية لكل 100 جم"}
               value={row.amount}
+              maxLength={120}
               hint={uiLang === "en" ? "Example: 32 kcal / 0.3 g" : "مثال: 32 سعرة / 0.3 جم"}
               onChange={(amount) => editRow(index, { amount })}
             />
@@ -1148,6 +1161,7 @@ function ExportNutritionSection({ product, locale, uiLang, change }: {
               locale={locale}
               label={uiLang === "en" ? "% Daily Value (Optional)" : "النسبة % (اختياري)"}
               value={row.dailyValue}
+              maxLength={60}
               hint={uiLang === "en" ? "Example: 18%" : "مثال: 18%"}
               onChange={(dailyValue) => editRow(index, { dailyValue })}
             />
@@ -1191,9 +1205,11 @@ function ExportNutritionSection({ product, locale, uiLang, change }: {
   );
 }
 
-export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRemove, onBusy }: EntryProps<CmsArticle>) {
+export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRemove, onLocaleChange, onBusy }: EntryProps<CmsArticle>) {
   const [selected, select] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
+  const [translating, setTranslating] = useState(false);
+  const [translateMsg, setTranslateMsg] = useState<{ text: string; isError?: boolean } | null>(null);
   const article = selected ? entries.find((entry) => entry.slug === selected) : undefined;
   const change = (patch: Partial<CmsArticle>) => article && onChange(article.slug, patch);
   const rawBody = article?.body[locale] ?? [];
@@ -1209,6 +1225,185 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
   const updateBlock = (index: number, nextBlock: ArticleBlock) =>
     editBody(body.map((item, i) => (i === index ? nextBlock : item)));
   const t = adminUiCopy[uiLang].records;
+
+  async function autoTranslateArticle(overwrite = false) {
+    if (!article || translating) return;
+    setTranslateMsg(null);
+    const allLocales = Object.keys(languageNames) as Locale[];
+    const targetLocales = allLocales.filter((loc) => loc !== locale);
+
+    const fields: LocalizedText[] = [
+      article.title,
+      article.summary,
+      article.imageAlt,
+      article.seoTitle,
+      article.seoDescription,
+    ];
+
+    const missingTexts = new Set<string>();
+    for (const field of fields) {
+      const src = field?.[locale]?.trim();
+      if (!src) continue;
+      if (overwrite || targetLocales.some((tl) => !field?.[tl]?.trim())) {
+        missingTexts.add(src);
+      }
+    }
+
+    const needBodyLocales = targetLocales.filter(
+      (tl) => overwrite || !article.body[tl]?.length,
+    );
+    if (needBodyLocales.length > 0) {
+      for (const block of body) {
+        if (block.type === "text" || block.type === "split") {
+          if (block.heading.trim()) missingTexts.add(block.heading.trim());
+          if (block.body.trim()) missingTexts.add(block.body.trim());
+        }
+        if (block.type === "image") {
+          if (block.caption?.trim()) missingTexts.add(block.caption.trim());
+          if (block.alt?.trim()) missingTexts.add(block.alt.trim());
+        }
+        if (block.type === "split" && block.alt?.trim()) {
+          missingTexts.add(block.alt.trim());
+        }
+      }
+    }
+
+    if (missingTexts.size === 0) {
+      setTranslateMsg({
+        text: uiLang === "en"
+          ? "All filled fields already have translations in every language."
+          : "كل الحقول المكتوبة مترجمة بالفعل في جميع اللغات.",
+      });
+      return;
+    }
+
+    setTranslating(true);
+    try {
+      const res = await fetch("/api/admin/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sourceLocale: locale,
+          targetLocales,
+          texts: [...missingTexts],
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Translation failed.");
+      }
+      const { translations } = (await res.json()) as { translations: Record<string, Record<string, string>> };
+
+      let filledCount = 0;
+      const fill = (field: LocalizedText | undefined): LocalizedText => {
+        const current = { ...(field ?? {}) };
+        const src = current[locale]?.trim();
+        if (!src) return current;
+        for (const tl of targetLocales) {
+          if (overwrite || !current[tl]?.trim()) {
+            const translated = translations[tl]?.[src];
+            if (translated) {
+              current[tl] = translated;
+              filledCount += 1;
+            }
+          }
+        }
+        return current;
+      };
+
+      const tr = (tl: Locale, text: string | undefined) => {
+        const clean = text?.trim();
+        if (!clean) return "";
+        const translated = translations[tl]?.[clean];
+        if (translated) {
+          filledCount += 1;
+          return translated;
+        }
+        return clean;
+      };
+
+      const nextBody = { ...article.body };
+      for (const tl of needBodyLocales) {
+        if (body.length > 0) {
+          nextBody[tl] = body.map((block): ArticleBlock => {
+            if (block.type === "text") {
+              return { type: "text", heading: tr(tl, block.heading), body: tr(tl, block.body) };
+            }
+            if (block.type === "image") {
+              return {
+                type: "image",
+                image: block.image,
+                caption: block.caption ? tr(tl, block.caption) : "",
+                alt: block.alt ? tr(tl, block.alt) : "",
+              };
+            }
+            return {
+              type: "split",
+              heading: tr(tl, block.heading),
+              body: tr(tl, block.body),
+              image: block.image,
+              alt: block.alt ? tr(tl, block.alt) : "",
+              mediaSide: block.mediaSide,
+            };
+          });
+        }
+      }
+
+      change({
+        title: fill(article.title),
+        summary: fill(article.summary),
+        imageAlt: fill(article.imageAlt),
+        seoTitle: fill(article.seoTitle),
+        seoDescription: fill(article.seoDescription),
+        body: nextBody,
+      });
+
+      setTranslateMsg({
+        text: filledCount > 0
+          ? (uiLang === "en"
+              ? `Translated ${filledCount} empty fields into missing languages. Review and click Save.`
+              : `تمت ترجمة ${filledCount} خانة فارغة لباقي اللغات — يمكنك المراجعة والتعديل ثم الضغط على حفظ.`)
+          : (uiLang === "en"
+              ? "Translation service did not return new results. Please try again."
+              : "تعذّر جلب ترجمات جديدة الآن. حاول مرة أخرى."),
+        isError: filledCount === 0,
+      });
+    } catch (err) {
+      setTranslateMsg({
+        text: err instanceof Error ? err.message : (uiLang === "en" ? "Translation failed." : "فشلت الترجمة التلقائية."),
+        isError: true,
+      });
+    } finally {
+      setTranslating(false);
+    }
+  }
+
+  function applyBlockFieldTranslation(
+    index: number,
+    fieldKey: "heading" | "body" | "caption" | "alt",
+    mapped: Record<string, string>,
+  ) {
+    if (!article) return;
+    const srcBlock = body[index];
+    if (!srcBlock) return;
+    const nextBody = { ...article.body };
+    for (const [tl, translated] of Object.entries(mapped)) {
+      const targetLocale = tl as Locale;
+      const currentBlocks = (article.body[targetLocale] ?? []).map(normalizeArticleBlock);
+      const padded = body.map((item, i) => currentBlocks[i] ?? item);
+      const target = padded[index];
+      if (!target) continue;
+      if (target.type === "text" && (fieldKey === "heading" || fieldKey === "body")) {
+        padded[index] = { ...target, [fieldKey]: translated };
+      } else if (target.type === "image" && (fieldKey === "caption" || fieldKey === "alt")) {
+        padded[index] = { ...target, [fieldKey]: translated };
+      } else if (target.type === "split" && (fieldKey === "heading" || fieldKey === "body" || fieldKey === "alt")) {
+        padded[index] = { ...target, [fieldKey]: translated };
+      }
+      nextBody[targetLocale] = padded;
+    }
+    change({ body: nextBody });
+  }
 
   function confirmDeleteArticle() {
     if (!pendingDelete) return;
@@ -1267,11 +1462,48 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
           </div>
           <div className={styles.fieldActions}>
             <CheckField label={t.published} value={article.published} onChange={(published) => change({ published })} />
+            <button type="button" className={styles.outline} disabled={translating} onClick={() => autoTranslateArticle(false)}>
+              {translating
+                ? (uiLang === "en" ? "Translating…" : "جاري الترجمة…")
+                : (uiLang === "en" ? "Auto-Translate Missing" : "ترجمة الفارغة فقط")}
+            </button>
+            <a
+              href={`/journal/${article.slug}`}
+              target="_blank"
+              rel="noreferrer"
+              className={styles.outline}
+            >
+              {uiLang === "en" ? "Preview on Site" : "معاينة على الموقع"} <ArrowIcon direction="up-right" rtl={uiLang === "ar"} />
+            </a>
             <button type="button" className={styles.danger} onClick={() => setPendingDelete(article.slug)}>
               {uiLang === "en" ? "Delete Article" : "حذف المقال"}
             </button>
           </div>
         </div>
+        {onLocaleChange && (
+          <div className={styles.langPills} role="group" aria-label={uiLang === "en" ? "Language completion" : "حالة الترجمة للغات"}>
+            {(Object.keys(languageNames) as Locale[]).map((lang) => {
+              const done = Boolean(article.title[lang]?.trim() && (article.body[lang]?.length ?? 0) > 0);
+              return (
+                <button
+                  key={lang}
+                  type="button"
+                  className={styles.langPill}
+                  aria-pressed={locale === lang}
+                  onClick={() => onLocaleChange(lang)}
+                >
+                  <span className={styles.langDot} data-done={done} aria-hidden="true" />
+                  <span>{languageNames[lang]}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {translateMsg && (
+          <p role="status" className={translateMsg.isError ? styles.error : undefined}>
+            {translateMsg.text}
+          </p>
+        )}
         <div className={styles.grid}>
           <LocalizedField label="عنوان المقال" locale={locale} value={article.title} onChange={(title) => change({ title })} />
           <SelectField label="تصنيف المقال" value={article.category} onChange={(value) => change({ category: value as CmsArticle["category"] })}>
@@ -1324,12 +1556,14 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
                       label={uiLang === "en" ? "Section heading (optional)" : "عنوان الفقرة (اختياري)"}
                       value={block.heading}
                       onChange={(heading) => updateBlock(index, { ...block, heading })}
+                      labelAction={<TranslateIconButton text={block.heading} locale={locale} onTranslated={(tr) => applyBlockFieldTranslation(index, "heading", tr)} />}
                     />
                     <Field
                       label={uiLang === "en" ? "Paragraph text" : "نص الفقرة"}
                       value={block.body}
                       multiline
                       onChange={(value) => updateBlock(index, { ...block, body: value })}
+                      labelAction={<TranslateIconButton text={block.body} locale={locale} onTranslated={(tr) => applyBlockFieldTranslation(index, "body", tr)} />}
                     />
                   </>
                 )}
@@ -1348,11 +1582,13 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
                         label={uiLang === "en" ? "Image caption (optional)" : "تعليق أسفل الصورة (اختياري)"}
                         value={block.caption ?? ""}
                         onChange={(caption) => updateBlock(index, { ...block, caption })}
+                        labelAction={<TranslateIconButton text={block.caption ?? ""} locale={locale} onTranslated={(tr) => applyBlockFieldTranslation(index, "caption", tr)} />}
                       />
                       <Field
                         label={uiLang === "en" ? "Image alt text" : "وصف الصورة (Alt)"}
                         value={block.alt ?? ""}
                         onChange={(alt) => updateBlock(index, { ...block, alt })}
+                        labelAction={<TranslateIconButton text={block.alt ?? ""} locale={locale} onTranslated={(tr) => applyBlockFieldTranslation(index, "alt", tr)} />}
                       />
                     </div>
                   </>
@@ -1365,6 +1601,7 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
                         label={uiLang === "en" ? "Section heading (optional)" : "عنوان القسم (اختياري)"}
                         value={block.heading}
                         onChange={(heading) => updateBlock(index, { ...block, heading })}
+                        labelAction={<TranslateIconButton text={block.heading} locale={locale} onTranslated={(tr) => applyBlockFieldTranslation(index, "heading", tr)} />}
                       />
                       <SelectField
                         label={uiLang === "en" ? "Image side" : "مكان الصورة"}
@@ -1380,6 +1617,7 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
                       value={block.body}
                       multiline
                       onChange={(value) => updateBlock(index, { ...block, body: value })}
+                      labelAction={<TranslateIconButton text={block.body} locale={locale} onTranslated={(tr) => applyBlockFieldTranslation(index, "body", tr)} />}
                     />
                     <ImageField
                       label={uiLang === "en" ? "Side image" : "الصورة الجانبية"}
@@ -1392,6 +1630,7 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
                       label={uiLang === "en" ? "Image alt text" : "وصف الصورة (Alt)"}
                       value={block.alt ?? ""}
                       onChange={(alt) => updateBlock(index, { ...block, alt })}
+                      labelAction={<TranslateIconButton text={block.alt ?? ""} locale={locale} onTranslated={(tr) => applyBlockFieldTranslation(index, "alt", tr)} />}
                     />
                   </>
                 )}

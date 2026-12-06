@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ChangeEvent, type ReactNode } from "react";
+import { useId, useState, type ChangeEvent, type MouseEvent, type ReactNode } from "react";
 import { CheckIcon, GlobeIcon } from "@/components/ui/ArrowIcon";
 import { maxUploadBytes, mediaPresets, type MediaPreset } from "@/data/cms-options";
 import { languageNames, type Locale } from "@/i18n/config";
@@ -8,34 +8,44 @@ import type { LocalizedText } from "@/types/cms";
 import { uploadPreviewImage } from "@/services/admin.service";
 import styles from "./admin.module.css";
 
-export function Field({ label, labelAction, value, onChange, multiline, dir, type = "text", hint }: {
+export function Field({ label, labelAction, value, onChange, multiline, dir, type = "text", hint, maxLength }: {
   label: string; labelAction?: ReactNode; value: string; onChange: (value: string) => void; multiline?: boolean;
-  dir?: "ltr" | "rtl" | "auto"; type?: "text" | "email" | "url"; hint?: string;
+  dir?: "ltr" | "rtl" | "auto"; type?: "text" | "email" | "url"; hint?: string; maxLength?: number;
 }) {
   const id = useId();
-  const labels = { "aria-labelledby": id, "aria-describedby": hint ? id + "-hint" : undefined };
+  const countLabel = maxLength ? `${value.length}/${maxLength}` : "";
+  const footerText = hint && countLabel ? `${hint} · ${countLabel}` : hint || countLabel;
+  const labels = { "aria-labelledby": id, "aria-describedby": footerText ? id + "-hint" : undefined };
   return (
     <label className={styles.field}>
       <span className={styles.fieldLabelRow}>
         <span id={id}>{label}</span>
         {labelAction}
       </span>
-      {multiline ? <textarea {...labels} rows={3} dir={dir ?? "auto"} value={value} onChange={(event) => onChange(event.target.value)} />
-        : <input {...labels} type={type} dir={dir ?? "auto"} value={value} onChange={(event) => onChange(event.target.value)} />}
-      {hint && <small id={id + "-hint"}>{hint}</small>}
+      {multiline ? <textarea {...labels} rows={3} maxLength={maxLength} dir={dir ?? "auto"} value={value} onChange={(event) => onChange(event.target.value)} />
+        : <input {...labels} type={type} maxLength={maxLength} dir={dir ?? "auto"} value={value} onChange={(event) => onChange(event.target.value)} />}
+      {footerText && <small id={id + "-hint"}>{footerText}</small>}
     </label>
   );
 }
 
-export function LocalizedField({ locale, value, onChange, ...props }: Omit<Parameters<typeof Field>[0], "value" | "onChange" | "labelAction"> & {
-  locale: Locale; value?: LocalizedText; onChange: (next: LocalizedText) => void;
+export function TranslateIconButton({
+  text,
+  locale,
+  onTranslated,
+}: {
+  text: string;
+  locale: Locale;
+  onTranslated: (translations: Record<string, string>) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
-  const src = value?.[locale]?.trim() || "";
+  const src = text.trim();
+  if (!src) return null;
 
-  async function translateThisField() {
-    if (!src || busy) return;
+  async function handleClick(event: MouseEvent<HTMLButtonElement>) {
+    event.preventDefault();
+    if (busy) return;
     setBusy(true);
     setDone(false);
     try {
@@ -47,12 +57,12 @@ export function LocalizedField({ locale, value, onChange, ...props }: Omit<Param
       });
       if (!res.ok) return;
       const { translations } = (await res.json()) as { translations: Record<string, Record<string, string>> };
-      const next: LocalizedText = { ...(value ?? {}) };
+      const mapped: Record<string, string> = {};
       for (const tl of targetLocales) {
         const translated = translations[tl]?.[src];
-        if (translated) next[tl] = translated;
+        if (translated) mapped[tl] = translated;
       }
-      onChange(next);
+      onTranslated(mapped);
       setDone(true);
       setTimeout(() => setDone(false), 1800);
     } finally {
@@ -61,25 +71,34 @@ export function LocalizedField({ locale, value, onChange, ...props }: Omit<Param
   }
 
   return (
+    <button
+      type="button"
+      className={styles.fieldTranslateBtn}
+      disabled={busy}
+      title={locale === "ar" ? "ترجمة هذا الحقل لباقي اللغات" : "Translate this field to all languages"}
+      onClick={handleClick}
+    >
+      {busy ? "…" : done ? <CheckIcon /> : <GlobeIcon />}
+    </button>
+  );
+}
+
+export function LocalizedField({ locale, value, onChange, ...props }: Omit<Parameters<typeof Field>[0], "value" | "onChange" | "labelAction"> & {
+  locale: Locale; value?: LocalizedText; onChange: (next: LocalizedText) => void;
+}) {
+  return (
     <Field
       {...props}
       dir={locale === "ar" ? "rtl" : "ltr"}
       value={value?.[locale] ?? ""}
       onChange={(next) => onChange({ ...value, [locale]: next })}
-      labelAction={src ? (
-        <button
-          type="button"
-          className={styles.fieldTranslateBtn}
-          disabled={busy}
-          title={locale === "ar" ? "ترجمة هذا الحقل لباقي اللغات" : "Translate this field to all languages"}
-          onClick={(e) => {
-            e.preventDefault();
-            translateThisField();
-          }}
-        >
-          {busy ? "…" : done ? <CheckIcon /> : <GlobeIcon />}
-        </button>
-      ) : null}
+      labelAction={(
+        <TranslateIconButton
+          text={value?.[locale] ?? ""}
+          locale={locale}
+          onTranslated={(mapped) => onChange({ ...(value ?? {}), ...mapped })}
+        />
+      )}
     />
   );
 }
