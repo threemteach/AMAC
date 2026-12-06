@@ -175,7 +175,9 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
                 ? "المنتج المنشور يجب أن يحتوي على صورة رئيسية قبل الحفظ."
                 : rawMsg === "Published articles need a cover, title and complete sections in English."
                   ? "المقال المنشور يجب أن يحتوي على صورة غلاف وعنوان إنجليزي وفقرة مكتملة بالإنجليزية."
-                  : rawMsg || t.saveErr
+                  : rawMsg === "Choose an image."
+                    ? "يجب اختيار صورة للشهادة."
+                    : rawMsg || t.saveErr
             : rawMsg || t.saveErr;
         setError(localizedErr);
       }
