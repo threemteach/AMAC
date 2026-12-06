@@ -11,16 +11,19 @@ export async function ensureInitialData() {
   const envPassword = process.env.ADMIN_PASSWORD?.trim();
 
   if (isFirstRun) {
-    const password = envPassword || "AmacAdmin@2026!";
-    await prisma.adminUser.create({
-      data: {
-        email,
-        name: "AMAC Administrator",
-        passwordHash: hashPassword(password),
-        role: "admin",
-      },
-    });
-    syncedAdminEnv = true;
+    if (envPassword) {
+      await prisma.adminUser.create({
+        data: {
+          email,
+          name: "AMAC Administrator",
+          passwordHash: hashPassword(envPassword),
+          role: "admin",
+        },
+      });
+      syncedAdminEnv = true;
+    } else {
+      console.warn("[seed] ADMIN_PASSWORD is not set; skipping initial admin user creation.");
+    }
   } else if (!syncedAdminEnv && envPassword) {
     const existing = await prisma.adminUser.findUnique({ where: { email } }) ?? await prisma.adminUser.findFirst();
     if (existing && !verifyPassword(envPassword, existing.passwordHash)) {
