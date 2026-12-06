@@ -183,7 +183,7 @@ export function QuotesManager({
       />
 
       <div className={styles.quotesKpiStrip} role="tablist" aria-label={uiLang === "en" ? "Filter by status" : "تصفية حسب الحالة"}>
-        {(["all", "new", "contacted", "closed"] as const).map((status) => {
+        {(["all", "new", "read", "contacted", "closed"] as const).map((status) => {
           const count = status === "all" ? quotes.length : quotes.filter((item) => item.status === status).length;
           return (
             <button
@@ -244,7 +244,12 @@ export function QuotesManager({
                     aria-selected={isSelected}
                     className={`${styles.quoteInboxRow} ${isSelected ? styles.quoteInboxRowActive : ""}`}
                     data-status={item.status}
-                    onClick={() => setSelectedId(item.id)}
+                    onClick={() => {
+                      setSelectedId(item.id);
+                      if (item.status === "new") {
+                        onStatusChange(item.id, "read");
+                      }
+                    }}
                   >
                     <div className={styles.quoteInboxRowHead}>
                       <span className={styles.quoteInboxName}>
@@ -308,6 +313,7 @@ export function QuotesManager({
                     data-status={activeItem.status}
                   >
                     <option value="new">{t.new}</option>
+                    <option value="read">{t.read}</option>
                     <option value="contacted">{t.contacted}</option>
                     <option value="closed">{t.closed}</option>
                   </select>
@@ -372,7 +378,12 @@ export function QuotesManager({
                 <button type="button" className={styles.outline} onClick={() => copySummary(activeItem)}>
                   {copiedId === activeItem.id ? t.copied : t.copySummary}
                 </button>
-                {activeItem.status === "new" && (
+                {activeItem.status !== "new" && (
+                  <button type="button" className={styles.outline} onClick={() => onStatusChange(activeItem.id, "new")}>
+                    {t.markUnread}
+                  </button>
+                )}
+                {(activeItem.status === "new" || activeItem.status === "read") && (
                   <button type="button" className={styles.outline} onClick={() => onStatusChange(activeItem.id, "contacted")}>
                     {t.markContacted}
                   </button>

@@ -131,6 +131,16 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
   const publishedProducts = content.products.filter((entry) => entry.published).length;
   const publishedArticles = content.articles.filter((entry) => entry.published).length;
   const newQuotes = quotes.filter((entry) => entry.status === "new").length;
+  const contactedQuotes = quotes.filter((entry) => entry.status === "contacted").length;
+  const closedQuotes = quotes.filter((entry) => entry.status === "closed").length;
+  const fruitsCount = content.products.filter((entry) => entry.category === "fruits").length;
+  const vegetablesCount = content.products.filter((entry) => entry.category === "vegetables").length;
+  const featuredCount = content.products.filter((entry) => entry.featured).length;
+  const draftProducts = content.products.filter((entry) => !entry.published).length;
+  const missingPhotoProducts = content.products.filter((entry) => !entry.image).length;
+  const missingArabicProducts = content.products.filter((entry) => !entry.title.ar?.trim()).length;
+  const missingNutritionProducts = content.products.filter((entry) => !(entry.nutritionRows?.length)).length;
+  const recentQuotes = quotes.slice(0, 5);
 
   return (
     <div className={styles.shell} lang={uiLang} dir={uiLang === "ar" ? "rtl" : "ltr"}>
@@ -204,6 +214,17 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
                 <h2>{t.welcomeTitle}</h2>
                 <p>{t.welcomeDesc}</p>
               </div>
+              <div className={styles.welcomeActions}>
+                <button type="button" className={styles.primary} onClick={() => setTab("quotes")}>
+                  {uiLang === "en" ? `Review Quotes (${newQuotes})` : `مراجعة الطلبات الجديدة (${newQuotes})`}
+                </button>
+                <button type="button" className={styles.outline} onClick={() => setTab("products")}>
+                  {t.tabs.products}
+                </button>
+                <button type="button" className={styles.outline} onClick={() => setTab("articles")}>
+                  {t.tabs.articles}
+                </button>
+              </div>
             </section>
             <div className={styles.stats}>
               <article className={styles.statCard} onClick={() => setTab("products")} style={{ cursor: "pointer" }}>
@@ -238,6 +259,112 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
                 <strong>{content.certificates.length}</strong>
                 <span>{t.stats.certificates}</span>
               </article>
+            </div>
+
+            <div className={styles.overviewGrid}>
+              <section className={styles.panel}>
+                <div className={styles.overviewPanelHead}>
+                  <h2>{uiLang === "en" ? "Recent Client Requests" : "أحدث طلبات الأسعار"}</h2>
+                  <button type="button" className={styles.textButton} onClick={() => setTab("quotes")}>
+                    {uiLang === "en" ? "View all" : "عرض الكل"} ({quotes.length})
+                  </button>
+                </div>
+                {quotesLoading && quotes.length === 0 ? (
+                  <p className={styles.empty}>{t.quotes.loading}</p>
+                ) : recentQuotes.length === 0 ? (
+                  <p className={styles.empty}>{t.quotes.empty}</p>
+                ) : (
+                  <ul className={styles.recentQuotesList}>
+                    {recentQuotes.map((item) => (
+                      <li key={item.id}>
+                        <button type="button" className={styles.recentQuoteItem} onClick={() => setTab("quotes")}>
+                          <div className={styles.recentQuoteTop}>
+                            <span className={styles.quoteRef} dir="ltr">{item.reference}</span>
+                            <span className={styles.quoteStatusPill} data-status={item.status}>
+                              {t.quotes[item.status]}
+                            </span>
+                          </div>
+                          <strong>{item.company || item.name}</strong>
+                          <small>
+                            {item.product || "—"} {item.country ? `· ${item.country}` : ""}
+                          </small>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              <section className={styles.panel}>
+                <div className={styles.overviewPanelHead}>
+                  <h2>{uiLang === "en" ? "Catalog & Content Health" : "صحة وجاهزية المحتوى"}</h2>
+                </div>
+
+                <div className={styles.overviewPillsGrid}>
+                  <div className={styles.overviewMiniStat}>
+                    <span>{t.records.fruits}</span>
+                    <strong>{fruitsCount}</strong>
+                  </div>
+                  <div className={styles.overviewMiniStat}>
+                    <span>{t.records.vegetables}</span>
+                    <strong>{vegetablesCount}</strong>
+                  </div>
+                  <div className={styles.overviewMiniStat}>
+                    <span>{uiLang === "en" ? "Featured" : "مميز بالرئيسية"}</span>
+                    <strong>{featuredCount}</strong>
+                  </div>
+                </div>
+
+                <div className={styles.overviewPillsGrid}>
+                  <div className={styles.overviewMiniStat}>
+                    <span>{t.quotes.new}</span>
+                    <strong>{newQuotes}</strong>
+                  </div>
+                  <div className={styles.overviewMiniStat}>
+                    <span>{t.quotes.contacted}</span>
+                    <strong>{contactedQuotes}</strong>
+                  </div>
+                  <div className={styles.overviewMiniStat}>
+                    <span>{t.quotes.closed}</span>
+                    <strong>{closedQuotes}</strong>
+                  </div>
+                </div>
+
+                <ul className={styles.readinessList}>
+                  <li data-ok={draftProducts === 0}>
+                    <span>{draftProducts === 0 ? "✓" : "!"}</span>
+                    <span>
+                      {draftProducts === 0
+                        ? (uiLang === "en" ? "All products are published" : "جميع المنتجات منشورة")
+                        : (uiLang === "en" ? `${draftProducts} draft products not published` : `${draftProducts} منتجات مسودة غير منشورة`)}
+                    </span>
+                  </li>
+                  <li data-ok={missingPhotoProducts === 0}>
+                    <span>{missingPhotoProducts === 0 ? "✓" : "!"}</span>
+                    <span>
+                      {missingPhotoProducts === 0
+                        ? (uiLang === "en" ? "Every product has a main photo" : "كل المنتجات لها صورة رئيسية")
+                        : (uiLang === "en" ? `${missingPhotoProducts} products missing photo` : `${missingPhotoProducts} منتجات بدون صورة رئيسية`)}
+                    </span>
+                  </li>
+                  <li data-ok={missingArabicProducts === 0}>
+                    <span>{missingArabicProducts === 0 ? "✓" : "!"}</span>
+                    <span>
+                      {missingArabicProducts === 0
+                        ? (uiLang === "en" ? "Arabic titles complete for all products" : "الأسماء العربية مكتملة لكل المنتجات")
+                        : (uiLang === "en" ? `${missingArabicProducts} products missing Arabic title` : `${missingArabicProducts} منتجات ينقصها الاسم العربي`)}
+                    </span>
+                  </li>
+                  <li data-ok={missingNutritionProducts === 0}>
+                    <span>{missingNutritionProducts === 0 ? "✓" : "!"}</span>
+                    <span>
+                      {missingNutritionProducts === 0
+                        ? (uiLang === "en" ? "Nutritional tables added for all products" : "الجداول الغذائية مضافة لكل المنتجات")
+                        : (uiLang === "en" ? `${missingNutritionProducts} products missing nutrition table` : `${missingNutritionProducts} منتجات بدون جدول غذائي`)}
+                    </span>
+                  </li>
+                </ul>
+              </section>
             </div>
           </>
         )}

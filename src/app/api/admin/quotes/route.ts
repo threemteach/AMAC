@@ -23,7 +23,7 @@ export async function PATCH(request: Request) {
 
   const data: { status?: string; notes?: string } = {};
   if (body.status !== undefined) {
-    if (!["new", "contacted", "closed"].includes(body.status)) {
+    if (!["new", "read", "contacted", "closed"].includes(body.status)) {
       return NextResponse.json({ error: "Invalid status value" }, { status: 400 });
     }
     data.status = body.status;

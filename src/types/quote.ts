@@ -1,6 +1,6 @@
 import type { EnquiryKind, Locale } from "@/i18n/config";
 
-export type QuoteStatus = "new" | "contacted" | "closed";
+export type QuoteStatus = "new" | "read" | "contacted" | "closed";
 
 export interface ClientQuote {
   id: string;
