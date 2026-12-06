@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { languageNames, type Locale } from "@/i18n/config";
-import { publishPreviewCms } from "@/services/admin.service";
 import type { CmsContent } from "@/types/cms";
 import type { ClientQuote } from "@/types/quote";
 import { ArticlesEditor, ProductsEditor } from "./admin-entries";
@@ -166,11 +165,19 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
         setSaved(next);
         setStatus(t.savedMsg);
       } else {
-        const result = await publishPreviewCms(snapshot);
-        const next = { ...snapshot, revision: result.revision };
-        setContent((current) => current === snapshot ? next : { ...current, revision: next.revision });
-        setSaved(next);
-        setStatus(t.savedMsg);
+        const errBody = await response.json().catch(() => null);
+        const rawMsg = typeof errBody?.error === "string" ? errBody.error : "";
+        const localizedErr =
+          uiLang === "ar"
+            ? rawMsg === "An English title is required."
+              ? "يجب إدخال الاسم بالإنجليزية للمنتج."
+              : rawMsg === "Published products need an image."
+                ? "المنتج المنشور يجب أن يحتوي على صورة رئيسية قبل الحفظ."
+                : rawMsg === "Published articles need a cover, title and complete sections in English."
+                  ? "المقال المنشور يجب أن يحتوي على صورة غلاف وعنوان إنجليزي وفقرة مكتملة بالإنجليزية."
+                  : rawMsg || t.saveErr
+            : rawMsg || t.saveErr;
+        setError(localizedErr);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : t.saveErr);
@@ -568,7 +575,11 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
             )}
             <div className={styles.stickySaveText}>
               <span className={styles.stickySaveDot} aria-hidden="true" />
-              <span>{uploads > 0 ? t.uploadingMsg : t.dirtyMsg}</span>
+              {error ? (
+                <span className={styles.error} role="alert">{error}</span>
+              ) : (
+                <span>{uploads > 0 ? t.uploadingMsg : t.dirtyMsg}</span>
+              )}
             </div>
             <div className={styles.fieldActions}>
               {dirty && pendingChanges.length > 0 && (
