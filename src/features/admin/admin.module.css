@@ -2979,3 +2979,55 @@
   padding-inline-start: 20px;
   font-size: 13px;
 }
+
+/* ── Article Editorial Add-Block Bar & Badges ───────────────────────────── */
+
+.addBlockBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1.5px dashed #bfd0bc;
+  border-radius: 14px;
+  background: #f8fbf6;
+}
+
+.blockBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef4eb;
+  color: var(--forest);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.optionalDetails summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--forest);
+  list-style: none;
+}
+
+.optionalDetails summary::-webkit-details-marker {
+  display: none;
+}
+
+.optionalDetails summary::after {
+  content: "+";
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.optionalDetails[open] summary::after {
+  content: "−";
+}

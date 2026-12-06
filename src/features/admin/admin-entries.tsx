@@ -1594,7 +1594,7 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
                 return (
                   <div className={styles.subCard} key={`${block.type}-${index}`}>
                     <div className={styles.recordHeader}>
-                      <strong>{index + 1}. {typeLabel}</strong>
+                      <span className={styles.blockBadge}>{index + 1}. {typeLabel}</span>
                       <div className={styles.fieldActions}>
                         <button type="button" className={styles.outline} disabled={index === 0} onClick={() => moveBlock(index, -1)} aria-label="Move up">↑</button>
                         <button type="button" className={styles.outline} disabled={index === body.length - 1} onClick={() => moveBlock(index, 1)} aria-label="Move down">↓</button>
@@ -1722,7 +1722,7 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
                   </div>
                 );
               })}
-              <div className={styles.fieldActions}>
+              <div className={styles.addBlockBar}>
                 <button className={styles.outline} type="button" onClick={() => editBody([...body, { type: "text", heading: "", body: "" }])}>
                   {uiLang === "en" ? "+ Add Text Section" : "+ إضافة فقرة نصية"}
                 </button>
@@ -1735,8 +1735,8 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
               </div>
             </fieldset>
 
-            <details className={styles.group}>
-              <summary style={{ cursor: "pointer", fontWeight: 600 }}>
+            <details className={`${styles.group} ${styles.optionalDetails}`}>
+              <summary>
                 {uiLang === "en" ? "Optional Settings (Custom Excerpt, URL Slug & Cover Alt)" : "إعدادات إضافية اختيارية (مقتطف البطاقة، رابط الصفحة، ووصف الغلاف)"}
               </summary>
               <div style={{ display: "grid", gap: 14, marginTop: 14 }}>
