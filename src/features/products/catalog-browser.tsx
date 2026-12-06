@@ -328,6 +328,7 @@ export function CatalogBrowser({
                 {categories.map((cat) => {
                   const groupProducts = visibleProducts.filter((product) => product.category === cat.id);
                   if (groupProducts.length === 0) return null;
+                  const shownProducts = hasFiltered ? groupProducts : groupProducts.slice(0, 4);
                   return (
                     <div className={styles.categoryGroup} key={cat.id}>
                       <div className={styles.groupHeader}>
@@ -337,13 +338,15 @@ export function CatalogBrowser({
                             {cat.title} <span className={styles.groupCount}>({groupProducts.length})</span>
                           </h3>
                         </div>
+                      </div>
+                      <ul className={styles.products} data-filtered={hasFiltered}>
+                        {shownProducts.map((product) => renderProductCard(product, cat.title))}
+                      </ul>
+                      <div className={styles.groupFooter}>
                         <Link href={categoryPath(locale, cat.id)} data-frost-button="outline" className={styles.switchLink}>
                           {cat.actionLabel} <span aria-hidden="true">{arrow}</span>
                         </Link>
                       </div>
-                      <ul className={styles.products} data-filtered={hasFiltered}>
-                        {groupProducts.map((product) => renderProductCard(product, cat.title))}
-                      </ul>
                     </div>
                   );
                 })}
