@@ -56,10 +56,9 @@ export async function PUT(request: Request) {
 
     await prisma.$transaction(async (tx) => {
       await tx.product.deleteMany();
-      for (let i = 0; i < body.products.length; i++) {
-        const item = body.products[i];
-        await tx.product.create({
-          data: {
+      if (body.products.length > 0) {
+        await tx.product.createMany({
+          data: body.products.map((item, i) => ({
             slug: item.slug,
             category: item.category,
             published: item.published,
@@ -94,14 +93,14 @@ export async function PUT(request: Request) {
               seoTitle: item.seoTitle,
               seoDescription: item.seoDescription,
             },
-          },
+          })),
         });
       }
 
       await tx.journalArticle.deleteMany();
-      for (const item of body.articles) {
-        await tx.journalArticle.create({
-          data: {
+      if (body.articles.length > 0) {
+        await tx.journalArticle.createMany({
+          data: body.articles.map((item) => ({
             slug: item.slug,
             category: item.category,
             published: item.published,
@@ -114,23 +113,22 @@ export async function PUT(request: Request) {
               seoTitle: item.seoTitle,
               seoDescription: item.seoDescription,
             },
-          },
+          })),
         });
       }
 
       await tx.certificate.deleteMany();
-      for (let i = 0; i < body.certificates.length; i++) {
-        const cert = body.certificates[i];
-        await tx.certificate.create({
-          data: {
+      if (body.certificates.length > 0) {
+        await tx.certificate.createMany({
+          data: body.certificates.map((cert, i) => ({
             name: cert.name || `Certificate ${i + 1}`,
             image: cert.image,
             shape: cert.shape,
             sortOrder: i,
-          },
+          })),
         });
       }
-    });
+    }, { maxWait: 10000, timeout: 25000 });
 
     const nextUrls = collectMediaUrls(body);
     for (const oldUrl of previousUrls) {
@@ -145,6 +143,7 @@ export async function PUT(request: Request) {
     return NextResponse.json({ success: true, revision: (body.revision || 0) + 1 });
   } catch (error) {
     console.error("Save content error:", error);
-    return NextResponse.json({ error: "Failed to save content to MySQL." }, { status: 500 });
+    const detail = process.env.NODE_ENV !== "production" && error instanceof Error ? ` (${error.message})` : "";
+    return NextResponse.json({ error: `Failed to save content to MySQL.${detail}` }, { status: 500 });
   }
 }
