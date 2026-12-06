@@ -1835,6 +1835,7 @@
 .liveCardBody {
   display: grid;
   align-content: center;
+  min-width: 0;
   gap: 6px;
   padding: 16px 12px;
 }
@@ -1851,6 +1852,7 @@
   font-weight: 500;
   text-transform: uppercase;
   opacity: 0.85;
+  overflow-wrap: anywhere;
 }
 
 .liveCardBtn {
