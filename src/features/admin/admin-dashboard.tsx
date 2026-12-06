@@ -169,15 +169,17 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
         const rawMsg = typeof errBody?.error === "string" ? errBody.error : "";
         const localizedErr =
           uiLang === "ar"
-            ? rawMsg === "An English title is required."
+            ? rawMsg.includes("An English title is required.")
               ? "يجب إدخال الاسم بالإنجليزية للمنتج."
-              : rawMsg === "Published products need an image."
+              : rawMsg.includes("Published products need an image.")
                 ? "المنتج المنشور يجب أن يحتوي على صورة رئيسية قبل الحفظ."
-                : rawMsg === "Published articles need a cover, title and complete sections in English."
+                : rawMsg.includes("Published articles need a cover, title and complete sections in English.")
                   ? "المقال المنشور يجب أن يحتوي على صورة غلاف وعنوان إنجليزي وفقرة مكتملة بالإنجليزية."
-                  : rawMsg === "Choose an image."
+                  : rawMsg.includes("Choose an image.")
                     ? "يجب اختيار صورة للشهادة."
-                    : rawMsg || t.saveErr
+                    : rawMsg.includes("must match pattern /^[a-z0-9]+(?:-[a-z0-9]+)*$/")
+                      ? `الرابط (Slug) غير صالح (${rawMsg.split(":")[0] || "slug"}) — تأكد من عدم وجود شرطتين متتاليتين أو مسافات.`
+                      : rawMsg || t.saveErr
             : rawMsg || t.saveErr;
         setError(localizedErr);
       }

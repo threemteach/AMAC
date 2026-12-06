@@ -26,10 +26,9 @@ type EntryProps<T> = {
 function normalizeSlugInput(value: string) {
   return value
     .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9-]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 75);
+    .replace(/[^a-z0-9]+/g, "-")
+    .slice(0, 75)
+    .replace(/^-+|-+$/g, "");
 }
 
 function SlugField({
@@ -123,7 +122,7 @@ function EntryManager({
   const [showCreate, setShowCreate] = useState(false);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
-  const baseSlug = normalizeSlugInput(rawName).slice(0, 70);
+  const baseSlug = normalizeSlugInput(rawName).slice(0, 70).replace(/-+$/g, "");
   const generatedSlug = (() => {
     if (!baseSlug) return "";
     const used = new Set(entries.map((entry) => entry.slug));

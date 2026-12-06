@@ -22,8 +22,10 @@ export async function PUT(request: Request) {
     const rawBody = await request.json();
     const parsed = cmsSchema.safeParse(rawBody);
     if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const path = issue?.path?.length ? `${issue.path.join(".")}: ` : "";
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message || "Invalid content payload." },
+        { error: `${path}${issue?.message || "Invalid content payload."}` },
         { status: 400 },
       );
     }
