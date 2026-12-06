@@ -443,7 +443,7 @@ export function getJournal(locale: Locale) {
     if (!title || !sections || !locales.includes(locale)) return [];
     const blocks = sections.map(normalizeArticleBlock);
     const firstText = blocks.find((b) => b.type === "text" || b.type === "split")?.body?.trim() ?? "";
-    const autoSummary = firstText.length <= 150 ? firstText : firstText.slice(0, 150).replace(/\s+\S*$/, "") + "…";
+    const autoSummary = firstText.length <= 100 ? firstText : firstText.slice(0, 100).replace(/\s+\S*$/, "") + "…";
     return [{
       id: article.slug, category: article.category, image: article.image, title, sections, blocks,
       summary: article.summary[locale]?.trim() || autoSummary,

@@ -173,6 +173,10 @@
   margin: auto 0 0;
   font: 400 clamp(13px, 1.08vw, 16px)/1.5 var(--font-dm-sans);
   overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
 }
 
 .read,
