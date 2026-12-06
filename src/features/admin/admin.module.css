@@ -2318,3 +2318,253 @@
     flex-wrap: wrap;
   }
 }
+
+
+/* ── Sleek KPI Strip + Grouped Quotes Workspace ─────────────────────────── */
+
+.quotesKpiStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.quoteKpiCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.quoteKpiCard:hover {
+  border-color: var(--forest);
+  transform: translateY(-1px);
+}
+
+.quoteKpiCard[aria-selected="true"] {
+  border-color: var(--forest);
+  background: var(--forest);
+  color: #fff;
+}
+
+.quoteKpiLabel {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.quoteKpiValue {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.quotesWorkspace {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  overflow: hidden;
+  min-height: 540px;
+}
+
+.quotesSidebar {
+  display: flex;
+  flex-direction: column;
+  border-inline-end: 1px solid var(--border);
+  background: #fbfcf9;
+  min-width: 0;
+}
+
+.quotesSidebarTools {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.quotesToolBtns {
+  display: flex;
+  gap: 8px;
+}
+
+.quotesToolBtns > button {
+  flex: 1;
+}
+
+.quotesInboxList {
+  display: grid;
+  align-content: start;
+  overflow-y: auto;
+  max-height: 68vh;
+}
+
+.quoteInboxRow {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.quoteInboxRow:hover {
+  background: #f2f6ee;
+}
+
+.quoteInboxRowActive {
+  background: #e9f2e4 !important;
+  box-shadow: inset 3px 0 0 var(--forest);
+}
+
+[dir="rtl"] .quoteInboxRowActive {
+  box-shadow: inset -3px 0 0 var(--forest);
+}
+
+.quoteInboxRowHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quoteInboxName {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quoteUnreadDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #16a34a;
+  flex-shrink: 0;
+}
+
+.quoteInboxMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.quoteInboxFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 3px;
+}
+
+.quoteReaderPane {
+  min-width: 0;
+  background: var(--surface);
+  padding: 22px 24px;
+}
+
+.quoteReaderBody {
+  display: grid;
+  gap: 16px;
+}
+
+.quoteMobileBackWrap {
+  display: none;
+}
+
+.quoteReaderHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.quoteReaderIdentity {
+  min-width: 0;
+}
+
+.quoteReaderControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.quoteReaderControls a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.quoteSectionHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quoteCountBadge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 6px;
+  border-radius: 999px;
+  background: #e5ece2;
+  color: var(--forest);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+@media (max-width: 960px) {
+  .quotesKpiStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quotesWorkspace {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .quotesSidebar {
+    border-inline-end: 0;
+  }
+
+  .quotesWorkspace[data-has-selection="true"] .quotesSidebar {
+    display: none;
+  }
+
+  .quotesWorkspace[data-has-selection="false"] .quoteReaderPane {
+    display: none;
+  }
+
+  .quoteMobileBackWrap {
+    display: flex;
+  }
+
+  .quoteReaderPane {
+    padding: 16px;
+  }
+}
