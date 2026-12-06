@@ -9,11 +9,27 @@ import type { CmsContent } from "@/types/cms";
 import type { ClientQuote } from "@/types/quote";
 import { ArticlesEditor, ProductsEditor } from "./admin-entries";
 import { Field, ImageField, SelectField } from "./admin-fields";
+import {
+  ArticlesIcon,
+  CertificatesIcon,
+  OverviewIcon,
+  ProductsIcon,
+  QuotesIcon,
+  SignOutIcon,
+} from "./admin-icons";
 import { adminUiCopy, type AdminUiLang } from "./admin-i18n";
 import { QuotesManager } from "./admin-quotes";
 import styles from "./admin.module.css";
 
 type Tab = "overview" | "products" | "quotes" | "articles" | "certificates";
+
+const tabIcons: Record<Tab, () => React.JSX.Element> = {
+  overview: OverviewIcon,
+  products: ProductsIcon,
+  quotes: QuotesIcon,
+  articles: ArticlesIcon,
+  certificates: CertificatesIcon,
+};
 
 export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; onSignOut?: () => void }) {
   const [uiLang, setUiLang] = useState<AdminUiLang>("ar");
@@ -124,12 +140,18 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
           <span>{t.brandSub}</span>
         </div>
         <nav aria-label={t.navLabel} className={styles.nav}>
-          {(Object.keys(t.tabs) as Tab[]).map((id) => (
-            <button type="button" key={id} aria-current={id === tab ? "page" : undefined} onClick={() => setTab(id)}>
-              <span>{t.tabs[id]}</span>
-              {id === "quotes" && newQuotes > 0 && <span className={styles.badge}>{newQuotes}</span>}
-            </button>
-          ))}
+          {(Object.keys(t.tabs) as Tab[]).map((id) => {
+            const TabIcon = tabIcons[id];
+            return (
+              <button type="button" key={id} aria-current={id === tab ? "page" : undefined} onClick={() => setTab(id)}>
+                <span className={styles.navItemLabel}>
+                  <TabIcon />
+                  <span>{t.tabs[id]}</span>
+                </span>
+                {id === "quotes" && newQuotes > 0 && <span className={styles.badge}>{newQuotes}</span>}
+              </button>
+            );
+          })}
         </nav>
         <div className={styles.sidebarEnd}>
           <div className={styles.uiLangSwitch} role="group" aria-label={t.uiLangLabel}>
@@ -137,13 +159,29 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
             <button type="button" aria-pressed={uiLang === "en"} onClick={() => setUiLang("en")}>English</button>
           </div>
           <a href="/" target="_blank" rel="noreferrer">{t.viewSite} <ArrowIcon direction="up-right" rtl={uiLang === "ar"} /></a>
-          <button type="button" onClick={signOut}>{t.signOut}</button>
+          <button type="button" className={styles.signOutBtn} onClick={signOut}>
+            <span className={styles.navItemLabel}>
+              <SignOutIcon />
+              <span>{t.signOut}</span>
+            </span>
+          </button>
         </div>
       </aside>
 
       <main className={styles.main}>
         <header className={styles.toolbar}>
-          <h1>{t.tabs[tab]}</h1>
+          <div className={styles.toolbarTitleGroup}>
+            <h1>{t.tabs[tab]}</h1>
+            <div className={styles.status} aria-live="polite">
+              {error ? (
+                <p className={styles.error} role="alert">{error}</p>
+              ) : (
+                <p data-state={uploads ? "busy" : dirty ? "dirty" : "clean"}>
+                  {status || (uploads ? t.uploadingMsg : dirty ? t.dirtyMsg : t.cleanMsg)}
+                </p>
+              )}
+            </div>
+          </div>
           <div className={styles.tools}>
             {(tab === "products" || tab === "articles") && (
               <SelectField label={t.contentLang} value={locale} onChange={(value) => setLocale(value as Locale)}>
@@ -158,10 +196,6 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
           </div>
         </header>
 
-        <div className={styles.status} aria-live="polite">
-          {error ? <p className={styles.error} role="alert">{error}</p> : <p>{status || (uploads ? t.uploadingMsg : dirty ? t.dirtyMsg : t.cleanMsg)}</p>}
-        </div>
-
         {tab === "overview" && (
           <>
             <section className={styles.welcome}>
@@ -173,18 +207,34 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
             </section>
             <div className={styles.stats}>
               <article className={styles.statCard} onClick={() => setTab("products")} style={{ cursor: "pointer" }}>
+                <div className={styles.statCardTop}>
+                  <span className={styles.statIcon}><ProductsIcon /></span>
+                  <span className={styles.statArrow}><ArrowIcon direction="right" rtl={uiLang === "ar"} /></span>
+                </div>
                 <strong>{publishedProducts}</strong>
                 <span>{t.stats.products}</span>
               </article>
               <article className={styles.statCard} onClick={() => setTab("quotes")} style={{ cursor: "pointer" }}>
+                <div className={styles.statCardTop}>
+                  <span className={styles.statIcon}><QuotesIcon /></span>
+                  <span className={styles.statArrow}><ArrowIcon direction="right" rtl={uiLang === "ar"} /></span>
+                </div>
                 <strong>{newQuotes}</strong>
                 <span>{t.stats.quotes}</span>
               </article>
               <article className={styles.statCard} onClick={() => setTab("articles")} style={{ cursor: "pointer" }}>
+                <div className={styles.statCardTop}>
+                  <span className={styles.statIcon}><ArticlesIcon /></span>
+                  <span className={styles.statArrow}><ArrowIcon direction="right" rtl={uiLang === "ar"} /></span>
+                </div>
                 <strong>{publishedArticles}</strong>
                 <span>{t.stats.articles}</span>
               </article>
               <article className={styles.statCard} onClick={() => setTab("certificates")} style={{ cursor: "pointer" }}>
+                <div className={styles.statCardTop}>
+                  <span className={styles.statIcon}><CertificatesIcon /></span>
+                  <span className={styles.statArrow}><ArrowIcon direction="right" rtl={uiLang === "ar"} /></span>
+                </div>
                 <strong>{content.certificates.length}</strong>
                 <span>{t.stats.certificates}</span>
               </article>

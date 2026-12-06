@@ -39,10 +39,16 @@ export function AdminPage({ initial }: { initial: CmsContent }) {
 
   if (checking) {
     return (
-      <main className={styles.login} lang="ar" dir="rtl">
-        <div className={styles.loginPanel}>
-          <Image src="/images/amac-logo.svg" alt="AMAC Group" width={145} height={64} unoptimized />
-          <p>جاري التحقق من الجلسة…</p>
+      <main className={styles.loginChecking} lang="ar" dir="rtl">
+        <div className={styles.loginCheckingCard}>
+          <div className={styles.loginLogoPill}>
+            <Image src="/images/amac-logo.svg" alt="AMAC Group" width={128} height={56} unoptimized />
+          </div>
+          <h1 className={styles.loginCheckingTitle}>إدارة محتوى AMAC</h1>
+          <div className={styles.loginStatusRow}>
+            <span className={styles.loginSpinner} aria-hidden="true" />
+            <p>جاري التحقق من الجلسة…</p>
+          </div>
         </div>
       </main>
     );
@@ -56,11 +62,23 @@ export function AdminPage({ initial }: { initial: CmsContent }) {
     <main className={styles.login} lang="ar" dir="rtl">
       <div className={styles.loginArt} aria-hidden="true">
         <Image src="/images/farm.png" alt="" fill sizes="50vw" priority />
+        <div className={styles.loginArtOverlay}>
+          <Image src="/images/amac-logo.svg" alt="" width={150} height={66} unoptimized />
+          <p className={styles.loginArtEyebrow}>AMAC GROUP</p>
+          <p className={styles.loginArtTagline}>منصة إدارة المحتوى، المنتجات، وطلبات التصدير</p>
+        </div>
       </div>
       <section className={styles.loginPanel}>
-        <Image src="/images/amac-logo.svg" alt="AMAC Group" width={145} height={64} unoptimized />
-        <h1>إدارة محتوى AMAC</h1>
-        <AdminLogin onSignIn={loadSessionAndContent} />
+        <div className={styles.loginCard}>
+          <div className={styles.loginCardHead}>
+            <div className={styles.loginLogoPill}>
+              <Image src="/images/amac-logo.svg" alt="AMAC Group" width={124} height={55} unoptimized />
+            </div>
+            <h1>إدارة محتوى AMAC</h1>
+            <p className={styles.loginSubtitle}>سجّل الدخول للمتابعة إلى لوحة التحكم</p>
+          </div>
+          <AdminLogin onSignIn={loadSessionAndContent} />
+        </div>
       </section>
     </main>
   );
