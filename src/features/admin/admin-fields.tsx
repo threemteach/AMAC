@@ -39,7 +39,7 @@ export function TranslateIconButton({
   onTranslated: (translations: Record<string, string>) => void;
 }) {
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
+  const [status, setStatus] = useState<"idle" | "done" | "error">("idle");
   const src = text.trim();
   if (!src) return null;
 
@@ -47,7 +47,7 @@ export function TranslateIconButton({
     event.preventDefault();
     if (busy) return;
     setBusy(true);
-    setDone(false);
+    setStatus("idle");
     try {
       const targetLocales = (Object.keys(languageNames) as Locale[]).filter((l) => l !== locale);
       const res = await fetch("/api/admin/translate", {
@@ -55,16 +55,28 @@ export function TranslateIconButton({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sourceLocale: locale, targetLocales, texts: [src] }),
       });
-      if (!res.ok) return;
+      if (!res.ok) {
+        setStatus("error");
+        setTimeout(() => setStatus("idle"), 2500);
+        return;
+      }
       const { translations } = (await res.json()) as { translations: Record<string, Record<string, string>> };
       const mapped: Record<string, string> = {};
       for (const tl of targetLocales) {
         const translated = translations[tl]?.[src];
         if (translated) mapped[tl] = translated;
       }
+      if (Object.keys(mapped).length === 0) {
+        setStatus("error");
+        setTimeout(() => setStatus("idle"), 2500);
+        return;
+      }
       onTranslated(mapped);
-      setDone(true);
-      setTimeout(() => setDone(false), 1800);
+      setStatus("done");
+      setTimeout(() => setStatus("idle"), 1800);
+    } catch {
+      setStatus("error");
+      setTimeout(() => setStatus("idle"), 2500);
     } finally {
       setBusy(false);
     }
@@ -75,10 +87,14 @@ export function TranslateIconButton({
       type="button"
       className={styles.fieldTranslateBtn}
       disabled={busy}
-      title={locale === "ar" ? "ترجمة هذا الحقل لباقي اللغات" : "Translate this field to all languages"}
+      title={
+        status === "error"
+          ? (locale === "ar" ? "تعذّر جلب الترجمة الآن" : "Translation unavailable right now")
+          : (locale === "ar" ? "ترجمة هذا الحقل لباقي اللغات" : "Translate this field to all languages")
+      }
       onClick={handleClick}
     >
-      {busy ? "…" : done ? <CheckIcon /> : <GlobeIcon />}
+      {busy ? "…" : status === "done" ? <CheckIcon /> : status === "error" ? "!" : <GlobeIcon />}
     </button>
   );
 }

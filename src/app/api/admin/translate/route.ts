@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { siteEmail } from "@/config/site";
 import { languageNames, type Locale } from "@/i18n/config";
 import { getSessionAdmin } from "@/lib/auth";
 
@@ -41,7 +42,7 @@ async function translateViaGoogle(text: string, sl: string, tl: string): Promise
 
 async function translateViaMyMemory(text: string, sl: string, tl: string): Promise<string | null> {
   if (text.length > 480) return null;
-  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(`${sl}|${tl}`)}`;
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(`${sl}|${tl}`)}&de=${encodeURIComponent(siteEmail)}`;
   const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) return null;
   const data = (await res.json()) as { responseStatus?: number; responseData?: { translatedText?: string } };
