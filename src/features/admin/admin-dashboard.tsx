@@ -516,6 +516,7 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
             entries={content.articles}
             locale={locale}
             uiLang={uiLang}
+            onLocaleChange={setLocale}
             onBusy={onBusy}
             onAdd={(entry) => edit((current) => ({ ...current, articles: [...current.articles, entry] }))}
             onChange={(slug, patch) => edit((current) => ({
