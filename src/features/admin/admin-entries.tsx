@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { normalizeArticleBlock, type ArticleBlock, type CmsArticle, type CmsProduct, type LocalizedText } from "@/types/cms";
 import { languageNames, type Locale } from "@/i18n/config";
@@ -23,6 +23,78 @@ type EntryProps<T> = {
   onBusy: (value: number) => void;
 };
 
+function normalizeSlugInput(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 75);
+}
+
+function SlugField({
+  slug,
+  existingSlugs,
+  prefix,
+  uiLang,
+  onCommit,
+}: {
+  slug: string;
+  existingSlugs: string[];
+  prefix: string;
+  uiLang: AdminUiLang;
+  onCommit: (nextSlug: string) => void;
+}) {
+  const [draft, setDraft] = useState(slug);
+  useEffect(() => {
+    setDraft(slug);
+  }, [slug]);
+
+  const normalized = normalizeSlugInput(draft);
+  const unchanged = normalized === slug;
+  const duplicate = Boolean(normalized && !unchanged && existingSlugs.includes(normalized));
+  const invalid = !normalized || duplicate;
+
+  function commit() {
+    if (invalid || unchanged) {
+      setDraft(slug);
+      return;
+    }
+    onCommit(normalized);
+  }
+
+  return (
+    <label className={styles.field}>
+      <span className={styles.fieldLabelRow}>
+        <span>{uiLang === "en" ? "URL Slug (Link)" : "رابط الصفحة (Slug)"}</span>
+        {!unchanged && !invalid && (
+          <button type="button" className={styles.textButton} onClick={commit}>
+            {uiLang === "en" ? "Apply" : "تطبيق"}
+          </button>
+        )}
+      </span>
+      <input
+        type="text"
+        dir="ltr"
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            commit();
+          }
+        }}
+      />
+      <small className={duplicate ? styles.error : undefined}>
+        {duplicate
+          ? (uiLang === "en" ? "This slug is already used by another item." : "هذا الرابط مستخدم بالفعل في سجل آخر.")
+          : `${prefix}/${normalized || slug}`}
+      </small>
+    </label>
+  );
+}
+
 function EntryManager({
   entries,
   locale,
@@ -40,18 +112,27 @@ function EntryManager({
   uiLang: AdminUiLang;
   categories: { id: string; label: string }[];
   emptyText: string;
-  onAdd: (slug: string) => void;
+  onAdd: (slug: string, titleEn: string) => void;
   onSelect: (slug: string) => void;
   onDelete: (slug: string) => void;
   onMove?: (slug: string, direction: -1 | 1) => void;
   urlPrefix: string;
 }) {
   const t = adminUiCopy[uiLang].records;
-  const [slug, setSlug] = useState("");
+  const [rawName, setRawName] = useState("");
   const [showCreate, setShowCreate] = useState(false);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
-  const valid = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && slug.length <= 75 && !entries.some((entry) => entry.slug === slug);
+  const baseSlug = normalizeSlugInput(rawName).slice(0, 70);
+  const generatedSlug = (() => {
+    if (!baseSlug) return "";
+    const used = new Set(entries.map((entry) => entry.slug));
+    if (!used.has(baseSlug)) return baseSlug;
+    let n = 2;
+    while (used.has(`${baseSlug}-${n}`)) n += 1;
+    return `${baseSlug}-${n}`;
+  })();
+  const valid = generatedSlug.length > 0;
   const query = search.trim().toLocaleLowerCase(locale);
   const matches = entries.filter((entry) => {
     const matchesCategory = categoryFilter === "all" || entry.category === categoryFilter;
@@ -109,17 +190,17 @@ function EntryManager({
             onSubmit={(event) => {
               event.preventDefault();
               if (!valid) return;
-              onAdd(slug);
-              setSlug("");
+              onAdd(generatedSlug, rawName.trim());
+              setRawName("");
               setShowCreate(false);
             }}
           >
             <Field
               label={t.newSlug}
               dir="ltr"
-              value={slug}
-              onChange={(value) => setSlug(value.toLowerCase())}
-              hint={t.slugHint}
+              value={rawName}
+              onChange={setRawName}
+              hint={generatedSlug ? `${urlPrefix}/${generatedSlug}` : t.slugHint}
             />
             <div className={styles.fieldActions}>
               <button className={styles.primary} type="submit" disabled={!valid}>{t.add}</button>
@@ -213,9 +294,9 @@ const palettePresets: { id: string; ar: string; en: string; palette: CmsProduct[
   { id: "emerald", ar: "أخضر زمردي", en: "Deep Emerald", palette: ["#e3efe7", "#9bbfa9", "#17372a", "#17372a", "#ffffff"] },
   { id: "ivory", ar: "كريمي كلاسيك", en: "Warm Ivory", palette: ["#f6f4ee", "#d2cfc3", "#2b362f", "#2f4f3f", "#ffffff"] },
 ];
-function newProduct(slug: string): CmsProduct {
+function newProduct(slug: string, titleEn = ""): CmsProduct {
   return {
-    slug, published: false, featured: false, category: "vegetables", title: {}, description: {}, featuredDescription: {}, image: "", featuredImage: "",
+    slug, published: false, featured: false, category: "vegetables", title: titleEn ? { en: titleEn } : {}, description: {}, featuredDescription: {}, image: "", featuredImage: "",
     palette: [...newPalette], sizes: [], cuts: [{ id: "standard", label: { en: "Standard" }, image: "", illustrative: false }],
     botanicalName: "", origin: {}, packaging: {}, availability: {},
     specRows: [
@@ -571,7 +652,7 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
           ]}
           emptyText={t.emptyProducts}
           urlPrefix="/products"
-          onAdd={(slug) => { onAdd(newProduct(slug)); select(slug); }}
+          onAdd={(slug, titleEn) => { onAdd(newProduct(slug, titleEn)); select(slug); }}
           onSelect={(slug) => select(slug)}
           onDelete={(slug) => setPendingDelete(slug)}
           onMove={onMove}
@@ -694,6 +775,16 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
                     value={product.botanicalName}
                     hint={uiLang === "en" ? "Optional italic subtitle under the product name." : "اختياري — يظهر بخط مائل تحت اسم المنتج."}
                     onChange={(botanicalName) => change({ botanicalName })}
+                  />
+                  <SlugField
+                    slug={product.slug}
+                    existingSlugs={entries.map((entry) => entry.slug)}
+                    prefix={`/products/${product.category}`}
+                    uiLang={uiLang}
+                    onCommit={(nextSlug) => {
+                      change({ slug: nextSlug });
+                      select(nextSlug);
+                    }}
                   />
                 </div>
                 <LocalizedField
@@ -975,8 +1066,8 @@ function PackingsField({
   );
 }
 
-function newArticle(slug: string): CmsArticle {
-  return { slug, title: {}, summary: {}, category: "company", published: false, image: "", imageAlt: {}, body: {}, seoTitle: {}, seoDescription: {} };
+function newArticle(slug: string, titleEn = ""): CmsArticle {
+  return { slug, title: titleEn ? { en: titleEn } : {}, summary: {}, category: "company", published: false, image: "", imageAlt: {}, body: {}, seoTitle: {}, seoDescription: {} };
 }
 
 const STANDARD_NUTRIENTS: Array<{ id: string; label: LocalizedText }> = [
@@ -1152,7 +1243,7 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
           ]}
           emptyText={t.emptyArticles}
           urlPrefix="/journal"
-          onAdd={(slug) => { onAdd(newArticle(slug)); select(slug); }}
+          onAdd={(slug, titleEn) => { onAdd(newArticle(slug, titleEn)); select(slug); }}
           onSelect={(slug) => select(slug)}
           onDelete={(slug) => setPendingDelete(slug)}
         />
@@ -1187,6 +1278,16 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
           <SelectField label="تصنيف المقال" value={article.category} onChange={(value) => change({ category: value as CmsArticle["category"] })}>
             <option value="company">الشركة</option><option value="season">الموسم</option><option value="product">المنتجات</option>
           </SelectField>
+          <SlugField
+            slug={article.slug}
+            existingSlugs={entries.map((entry) => entry.slug)}
+            prefix="/journal"
+            uiLang={uiLang}
+            onCommit={(nextSlug) => {
+              change({ slug: nextSlug });
+              select(nextSlug);
+            }}
+          />
         </div>
         <LocalizedField label="ملخص بطاقة المقال" locale={locale} value={article.summary} onChange={(summary) => change({ summary })} multiline />
         <ImageField label="صورة غلاف المقال" value={article.image} onChange={(image) => change({ image })} onBusy={onBusy} preset="article" />
