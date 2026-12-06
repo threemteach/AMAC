@@ -18,12 +18,15 @@ const DOMAIN_GLOSSARY: Record<string, Partial<Record<Locale, string>>> = {
 };
 
 async function translateViaGoogle(text: string, sl: string, tl: string): Promise<string | null> {
-  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)}`;
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t`;
   const res = await fetch(url, {
+    method: "POST",
     cache: "no-store",
     headers: {
+      "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
     },
+    body: `q=${encodeURIComponent(text)}`,
   });
   if (!res.ok) return null;
   const data = (await res.json()) as unknown;
@@ -37,12 +40,14 @@ async function translateViaGoogle(text: string, sl: string, tl: string): Promise
 }
 
 async function translateViaMyMemory(text: string, sl: string, tl: string): Promise<string | null> {
+  if (text.length > 480) return null;
   const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(`${sl}|${tl}`)}`;
   const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) return null;
-  const data = (await res.json()) as { responseData?: { translatedText?: string } };
+  const data = (await res.json()) as { responseStatus?: number; responseData?: { translatedText?: string } };
+  if (data.responseStatus && data.responseStatus !== 200) return null;
   let translated = data.responseData?.translatedText?.trim() || "";
-  if (!translated) return null;
+  if (!translated || /QUERY LENGTH LIMIT EXCEEDED|MYMEMORY WARNING/i.test(translated)) return null;
   if (!/[,،]/.test(text) && /[,،]/.test(translated)) {
     translated = translated.split(/[,،]/)[0]?.trim() || translated;
   }
@@ -66,6 +71,22 @@ async function translateSegment(segment: string, sl: string, tl: Locale): Promis
   }
 }
 
+function splitIntoChunks(text: string, maxLen = 420): string[] {
+  if (text.length <= maxLen) return [text];
+  const chunks: string[] = [];
+  let remaining = text.trim();
+  while (remaining.length > maxLen) {
+    let cut = remaining.lastIndexOf(". ", maxLen);
+    if (cut < maxLen * 0.4) cut = remaining.lastIndexOf(" ", maxLen);
+    if (cut <= 0) cut = maxLen;
+    else cut += 1;
+    chunks.push(remaining.slice(0, cut).trim());
+    remaining = remaining.slice(cut).trim();
+  }
+  if (remaining) chunks.push(remaining);
+  return chunks;
+}
+
 async function translateSingle(text: string, sl: string, tl: Locale): Promise<string | null> {
   if (text.includes("·")) {
     const parts = text.split("·").map((p) => p.trim()).filter(Boolean);
@@ -74,8 +95,13 @@ async function translateSingle(text: string, sl: string, tl: Locale): Promise<st
   }
   if (text.includes("\n")) {
     const lines = text.split(/\r?\n/).map((p) => p.trim()).filter(Boolean);
-    const out = await Promise.all(lines.map((line) => translateSegment(line, sl, tl)));
+    const out = await Promise.all(lines.map((line) => translateSingle(line, sl, tl)));
     if (out.every(Boolean)) return out.join("\n");
+  }
+  if (text.length > 420) {
+    const chunks = splitIntoChunks(text, 420);
+    const out = await Promise.all(chunks.map((chunk) => translateSegment(chunk, sl, tl)));
+    if (out.every(Boolean)) return out.join(" ");
   }
   return translateSegment(text, sl, tl);
 }
