@@ -442,9 +442,12 @@ export function getJournal(locale: Locale) {
     const sections = article.body[locale];
     if (!title || !sections || !locales.includes(locale)) return [];
     const blocks = sections.map(normalizeArticleBlock);
+    const firstText = blocks.find((b) => b.type === "text" || b.type === "split")?.body?.trim() ?? "";
+    const autoSummary = firstText.length <= 150 ? firstText : firstText.slice(0, 150).replace(/\s+\S*$/, "") + "…";
     return [{
       id: article.slug, category: article.category, image: article.image, title, sections, blocks,
-      summary: article.summary[locale] ?? "", imageAlt: article.imageAlt[locale] ?? "",
+      summary: article.summary[locale]?.trim() || autoSummary,
+      imageAlt: article.imageAlt[locale] ?? "",
       seoTitle: article.seoTitle[locale] ?? "", seoDescription: article.seoDescription[locale] ?? "",
       locales,
     }];
