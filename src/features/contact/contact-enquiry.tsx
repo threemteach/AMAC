@@ -282,7 +282,7 @@ export function ContactEnquiry({
           return selectedItems.length > 1 ? `${item.title}: ${qty}` : qty;
         })
         .filter(Boolean);
-      const computedVolume = (val("volume") || perItemVolumes.join(", ")).slice(0, 180);
+      const computedVolume = perItemVolumes.join(", ").slice(0, 180);
 
       const quote = await submitQuote({
         name: val("name"),
@@ -335,8 +335,8 @@ export function ContactEnquiry({
       </ul>
       <form className={styles.form} onSubmit={preview}>
         {fields.map(({ key, autoComplete, type, required }, index) => {
-          if (kind === "general" && (key === "product" || key === "volume")) return null;
-          if (key === "volume" && selectedItems.length > 0) return null;
+          if (key === "volume") return null;
+          if (kind === "general" && key === "product") return null;
           const label = copy.labels[index];
           const placeholder = copy.placeholders[index];
           if (key === "country") {
