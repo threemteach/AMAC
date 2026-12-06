@@ -39,7 +39,7 @@ export const adminUiCopy = {
       season: "الموسم",
       product: "المنتجات",
       newSlug: "الاسم بالإنجليزية (لتوليد الرابط)",
-      slugHint: "اكتب الاسم بالإنجليزية مع مسافات عادي (مثال: Frozen Mango Slices)",
+      slugHint: "اكتب الاسم بالإنجليزية مع مسافات (مثال: Frozen Mango Slices)",
       add: "إضافة",
       search: "ابحث بالاسم أو الرابط...",
       published: "منشور",
