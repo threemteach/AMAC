@@ -55,8 +55,8 @@
   isolation: isolate;
   padding: clamp(44px, 4.8vw, 69px) clamp(22px, 8.3vw, 120px) clamp(51px, 6vw, 86px);
   overflow: hidden;
-  background: #203b31;
-  color: var(--color-white);
+  background: var(--color-lime);
+  color: var(--color-forest);
   clip-path: ellipse(85% 50% at 50% 50%);
   scroll-margin-block-start: 12px;
 }
@@ -306,14 +306,10 @@
   transition: background-color 220ms ease, color 220ms ease, transform 220ms ease;
 }
 
-.pillarsToggle:hover {
-  background: #203b31;
-  color: var(--color-white);
-}
-
+.pillarsToggle:hover,
 .pillarsToggle[aria-expanded="true"] {
-  background: #203b31;
-  color: var(--color-white);
+  background: var(--color-lime);
+  color: var(--color-forest);
 }
 
 .pillarsChevron {

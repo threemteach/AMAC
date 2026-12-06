@@ -88,7 +88,8 @@
 .primary {
   padding: clamp(8px, 0.7vw, 10px) clamp(13px, 1.66vw, 24px);
   border-radius: 999px;
-  background: var(--color-forest);
+  background: var(--color-lime);
+  color: var(--color-forest);
 }
 
 
@@ -107,14 +108,15 @@
   width: calc(100% + 80px);
   height: var(--ribbon-height);
   overflow: hidden;
-  background: #355f22;
+  background: var(--color-leaf);
   transform: translateX(-50%) rotate(5deg);
   transform-origin: center top;
 }
 
 .ribbon + .ribbon {
   --track-offset: clamp(-100px, -6.945vw, -28px);
-  background: #8ba287;
+  background: var(--color-lime);
+  color: var(--color-forest);
   transform: translateX(-50%) rotate(-5deg);
 }
 

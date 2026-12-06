@@ -60,10 +60,10 @@
   overflow: hidden;
   aspect-ratio: 320 / 425;
   place-items: center;
-  border: 2px solid #153b21;
+  border: 2px solid var(--color-lime);
   border-radius: clamp(22px, 3.55vw, 51px);
   background: #cbd2bf;
-  color: #153b21;
+  color: var(--color-forest);
 }
 
 .frame:last-child {
@@ -80,7 +80,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(180deg, rgb(248 249 244 / 14%) 12%, rgb(21 59 33 / 14%) 47%, #203b31 100%);
+  background: linear-gradient(180deg, rgb(248 249 244 / 14%) 12%, color-mix(in srgb, var(--color-lime) 14%, transparent) 47%, #203b31 100%);
   content: "";
 }
 

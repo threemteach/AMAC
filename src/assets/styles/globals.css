@@ -1,7 +1,12 @@
 :root {
   --color-paper: #f8f9f4;
-  --color-forest: #143820;
+  --color-forest: #153b21;
+  --color-lime: #cadb73;
+  --color-leaf: #386629;
+  --color-lime-hover: color-mix(in srgb, var(--color-lime) 90%, var(--color-forest));
+  --collection-gradient: linear-gradient(90deg, var(--color-lime), color-mix(in srgb, var(--color-lime) 88%, transparent) 32%, transparent);
   --color-white: #f8f9f4;
+  --forest-logo-filter: brightness(0) saturate(100%) invert(16%) sepia(26%) saturate(1204%) hue-rotate(86deg) brightness(89%) contrast(90%);
   --font-inter: "Inter Variable", Arial, sans-serif;
   --font-dm-sans: "DM Sans Variable", Arial, sans-serif;
 }

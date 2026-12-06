@@ -73,7 +73,7 @@
   align-items: center;
   border: 1px solid var(--route-ink);
   border-radius: 50% / 25% 25% var(--route-radius-y) var(--route-radius-y);
-  background: #cbd2bf;
+  background: var(--color-lime);
   color: var(--route-ink);
   border-bottom-color: transparent;
 }
@@ -196,8 +196,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: #203b31;
-  color: #fdfff9;
+  background: var(--color-lime);
+  color: var(--color-forest);
   font: 700 clamp(15px, 1.25vw, 18px)/1.25 var(--font-dm-sans);
 }
 

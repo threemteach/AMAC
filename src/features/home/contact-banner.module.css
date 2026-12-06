@@ -3,8 +3,8 @@
   isolation: isolate;
   overflow: hidden;
   padding: clamp(52px, 6.8vw, 98px) clamp(20px, 4.17vw, 60px) clamp(47px, 5.7vw, 82px);
-  background: #203b31;
-  color: #fdfff9;
+  background: var(--color-lime);
+  color: var(--color-forest);
   font-family: var(--font-myriad-pro), var(--font-inter);
   text-align: center;
   scroll-margin-top: 16px;
@@ -44,10 +44,6 @@
 
 .heading span {
   display: block;
-}
-
-.heading span + span {
-  color: #cbd2bf;
 }
 
 .description {

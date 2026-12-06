@@ -1,5 +1,5 @@
 .footer {
-  --footer-background: #102417;
+  --footer-background: var(--color-forest);
   background: var(--footer-background);
   color: #fdfff9;
   font-family: var(--font-dm-sans);

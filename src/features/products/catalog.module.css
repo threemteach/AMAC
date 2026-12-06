@@ -209,8 +209,8 @@
   padding: clamp(17px, 2.2vw, 32px);
   border: 0;
   border-radius: clamp(13px, 1.4vw, 21px);
-  background: #203b31;
-  color: #fff;
+  background: var(--color-lime);
+  color: var(--color-forest);
   text-align: start;
   text-decoration: none;
   cursor: pointer;
@@ -225,7 +225,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(90deg, rgb(20 46 34 / 92%), rgb(20 46 34 / 36%) 75%, transparent);
+  background: var(--collection-gradient);
   content: "";
 }
 
@@ -250,7 +250,6 @@
 }
 
 .categoryText strong {
-  color: #fff;
   font: 650 clamp(26px, 3vw, 44px)/1.12 var(--font-inter);
 }
 
@@ -308,8 +307,8 @@
 }
 
 .switchPrimary {
-  background: var(--color-forest);
-  color: var(--color-white);
+  background: var(--color-lime);
+  color: var(--color-forest);
 }
 
 .switchLink:hover,
@@ -357,8 +356,8 @@
 .filters a[aria-current="page"],
 .filters button[aria-pressed="true"] {
   border-color: var(--color-forest);
-  background: var(--color-forest);
-  color: white;
+  background: var(--color-lime);
+  color: var(--color-forest);
 }
 
 .feedback:not(:empty) {
@@ -419,8 +418,8 @@
   --product-surface: var(--color-paper);
   --product-border: #cbd7ce;
   --product-ink: #203b31;
-  --product-accent: var(--color-forest);
-  --product-accent-text: #fff;
+  --product-accent: var(--color-lime);
+  --product-accent-text: var(--color-forest);
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--product-border);
@@ -465,8 +464,8 @@
 
 .quoteQuickBtn[aria-pressed="true"] {
   border-color: var(--color-forest);
-  background: var(--color-forest);
-  color: #fff;
+  background: var(--color-lime);
+  color: var(--color-forest);
 }
 
 .product:is(:hover, :focus-within) {
@@ -498,6 +497,7 @@
   --product-border: #da9aa6;
   --product-ink: #721c30;
   --product-accent: #a91d38;
+  --product-accent-text: #fff;
 }
 
 .product[data-product="broccoli"] {
@@ -505,6 +505,7 @@
   --product-border: #a2c0a9;
   --product-ink: #19482d;
   --product-accent: #27623d;
+  --product-accent-text: #fff;
 }
 
 .product[data-product="mango"] {
@@ -520,6 +521,7 @@
   --product-border: #b4c58a;
   --product-ink: #354b1e;
   --product-accent: #49652c;
+  --product-accent-text: #fff;
 }
 
 .productImage {
