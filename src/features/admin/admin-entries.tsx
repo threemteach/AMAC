@@ -797,7 +797,6 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
 
         <SpecificationRows product={product} locale={locale} uiLang={uiLang} change={change} />
         <ExportNutritionSection product={product} locale={locale} uiLang={uiLang} change={change} />
-        <SeoFields entry={product} locale={locale} change={change} />
       </article>
     </div>
   );
@@ -927,19 +926,6 @@ function ExportNutritionSection({ product, locale, uiLang, change }: {
       </div>
     </fieldset>
   );
-}
-
-function SeoFields({ entry, locale, change }: {
-  entry: Pick<CmsArticle, "seoTitle" | "seoDescription">; locale: Locale;
-  change: (patch: Partial<Pick<CmsArticle, "seoTitle" | "seoDescription">>) => void;
-}) {
-  return <fieldset className={styles.group}>
-    <legend>SEO</legend>
-    <LocalizedField label="عنوان محركات البحث" locale={locale} value={entry.seoTitle}
-      onChange={(seoTitle) => change({ seoTitle })} hint="يفضّل حوالي 50–60 حرفًا." />
-    <LocalizedField label="وصف محركات البحث" locale={locale} value={entry.seoDescription}
-      onChange={(seoDescription) => change({ seoDescription })} multiline hint="يفضّل حوالي 140–160 حرفًا." />
-  </fieldset>;
 }
 
 export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRemove, onBusy }: EntryProps<CmsArticle>) {
@@ -1151,7 +1137,6 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
             </button>
           </div>
         </fieldset>
-        <SeoFields entry={article} locale={locale} change={change} />
       </article>
     </div>
   );

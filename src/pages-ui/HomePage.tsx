@@ -15,9 +15,14 @@ import { OurStory } from "@/features/home/our-story";
 import { QualityConfidence } from "@/features/home/quality-confidence";
 import { ShippingRoutes } from "@/features/home/shipping-routes";
 import type { Locale } from "@/i18n/config";
+import { getCms } from "@/services/content.service";
 
 export function HomePage({ locale }: { locale: Locale }) {
   const homeUrl = absoluteSiteUrl("/");
+  const contacts = getCms()?.contacts;
+  const socialUrls = contacts
+    ? Object.values(contacts.social).map((entry) => entry.url?.trim()).filter(Boolean)
+    : [];
   return (
     <>
       {locale === "en" && <StructuredData data={{ "@graph": [
@@ -27,8 +32,9 @@ export function HomePage({ locale }: { locale: Locale }) {
         },
         {
           "@type": "Organization", "@id": homeUrl + "#organization", name: siteName, url: homeUrl,
-          logo: absoluteSiteUrl(siteLogo), email: siteEmail, description: seoCopy.en.about[1],
+          logo: absoluteSiteUrl(siteLogo), email: contacts?.general || siteEmail, description: seoCopy.en.about[1],
           address: { "@type": "PostalAddress", addressLocality: "Alexandria", addressCountry: "EG" },
+          ...(socialUrls.length ? { sameAs: socialUrls } : {}),
         },
       ] }} />}
       <SiteHeader locale={locale} />
