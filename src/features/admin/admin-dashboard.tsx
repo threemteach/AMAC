@@ -212,18 +212,6 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
               <div>
                 <p>AMAC GROUP</p>
                 <h2>{t.welcomeTitle}</h2>
-                <p>{t.welcomeDesc}</p>
-              </div>
-              <div className={styles.welcomeActions}>
-                <button type="button" className={styles.primary} onClick={() => setTab("quotes")}>
-                  {uiLang === "en" ? `Review Quotes (${newQuotes})` : `مراجعة الطلبات الجديدة (${newQuotes})`}
-                </button>
-                <button type="button" className={styles.outline} onClick={() => setTab("products")}>
-                  {t.tabs.products}
-                </button>
-                <button type="button" className={styles.outline} onClick={() => setTab("articles")}>
-                  {t.tabs.articles}
-                </button>
               </div>
             </section>
             <div className={styles.stats}>
