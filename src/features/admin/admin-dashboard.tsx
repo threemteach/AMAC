@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { languageNames, type Locale } from "@/i18n/config";
 import { publishPreviewCms } from "@/services/admin.service";
@@ -31,6 +31,66 @@ const tabIcons: Record<Tab, () => React.JSX.Element> = {
   certificates: CertificatesIcon,
 };
 
+function describePendingChanges(saved: CmsContent, current: CmsContent, uiLang: AdminUiLang, locale: Locale): string[] {
+  if (saved === current) return [];
+  const changes: string[] = [];
+  const ar = uiLang === "ar";
+
+  const savedProducts = new Map(saved.products.map((p) => [p.slug, p]));
+  const currentProducts = new Map(current.products.map((p) => [p.slug, p]));
+  for (const [slug, item] of currentProducts) {
+    const name = item.title[locale] || item.title.en || item.title.ar || slug;
+    const prev = savedProducts.get(slug);
+    if (!prev) changes.push(ar ? `إضافة منتج: ${name}` : `Added product: ${name}`);
+    else if (JSON.stringify(prev) !== JSON.stringify(item)) changes.push(ar ? `تعديل منتج: ${name}` : `Edited product: ${name}`);
+  }
+  for (const [slug, prev] of savedProducts) {
+    if (!currentProducts.has(slug)) {
+      const name = prev.title[locale] || prev.title.en || prev.title.ar || slug;
+      changes.push(ar ? `حذف منتج: ${name}` : `Deleted product: ${name}`);
+    }
+  }
+  if (saved.products.length === current.products.length && saved.products.some((p, i) => p.slug !== current.products[i]?.slug)) {
+    changes.push(ar ? "إعادة ترتيب المنتجات" : "Reordered products");
+  }
+
+  const savedArticles = new Map(saved.articles.map((a) => [a.slug, a]));
+  const currentArticles = new Map(current.articles.map((a) => [a.slug, a]));
+  for (const [slug, item] of currentArticles) {
+    const name = item.title[locale] || item.title.en || item.title.ar || slug;
+    const prev = savedArticles.get(slug);
+    if (!prev) changes.push(ar ? `إضافة مقال: ${name}` : `Added article: ${name}`);
+    else if (JSON.stringify(prev) !== JSON.stringify(item)) changes.push(ar ? `تعديل مقال: ${name}` : `Edited article: ${name}`);
+  }
+  for (const [slug, prev] of savedArticles) {
+    if (!currentArticles.has(slug)) {
+      const name = prev.title[locale] || prev.title.en || prev.title.ar || slug;
+      changes.push(ar ? `حذف مقال: ${name}` : `Deleted article: ${name}`);
+    }
+  }
+
+  if (JSON.stringify(saved.certificates) !== JSON.stringify(current.certificates)) {
+    changes.push(ar ? "تعديل الشهادات" : "Updated certificates");
+  }
+
+  return changes;
+}
+
+function isPlainEqual(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== typeof b || a === null || b === null || typeof a !== "object") return false;
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    return a.every((item, i) => isPlainEqual(item, b[i]));
+  }
+  const objA = a as Record<string, unknown>;
+  const objB = b as Record<string, unknown>;
+  const keysA = Object.keys(objA).filter((k) => objA[k] !== undefined);
+  const keysB = Object.keys(objB).filter((k) => objB[k] !== undefined);
+  if (keysA.length !== keysB.length) return false;
+  return keysA.every((k) => Object.prototype.hasOwnProperty.call(objB, k) && isPlainEqual(objA[k], objB[k]));
+}
+
 export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; onSignOut?: () => void }) {
   const [uiLang, setUiLang] = useState<AdminUiLang>("ar");
   const [tab, setTab] = useState<Tab>("overview");
@@ -43,10 +103,15 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
   const [publishing, setPublishing] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [showChanges, setShowChanges] = useState(false);
   const signingOut = useRef(false);
 
   const t = adminUiCopy[uiLang];
-  const dirty = saved !== content;
+  const dirty = useMemo(() => !isPlainEqual(saved, content), [saved, content]);
+  const pendingChanges = useMemo(
+    () => (dirty ? describePendingChanges(saved, content, uiLang, locale) : []),
+    [dirty, saved, content, uiLang, locale],
+  );
   const onBusy = (change: number) => setUploads((value) => value + change);
   const edit = (update: (current: CmsContent) => CmsContent) => {
     setContent(update);
@@ -489,17 +554,41 @@ export function AdminDashboard({ initial, onSignOut }: { initial: CmsContent; on
 
         {(dirty || uploads > 0) && (tab === "products" || tab === "articles" || tab === "certificates") && (
           <div className={styles.stickySaveBar} role="region" aria-label={t.publish}>
+            {dirty && showChanges && pendingChanges.length > 0 && (
+              <div className={styles.changesDrawer} style={{ flex: "1 0 100%", margin: 0 }}>
+                <div className={styles.changesDrawerHead}>
+                  <strong>{uiLang === "en" ? "Unsaved changes:" : "التعديلات غير المحفوظة:"}</strong>
+                </div>
+                <ul>
+                  {pendingChanges.map((item, idx) => (
+                    <li key={`${idx}-${item}`}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div className={styles.stickySaveText}>
               <span className={styles.stickySaveDot} aria-hidden="true" />
               <span>{uploads > 0 ? t.uploadingMsg : t.dirtyMsg}</span>
             </div>
             <div className={styles.fieldActions}>
+              {dirty && pendingChanges.length > 0 && (
+                <button
+                  type="button"
+                  className={styles.outline}
+                  onClick={() => setShowChanges((v) => !v)}
+                >
+                  {showChanges
+                    ? (uiLang === "en" ? "Hide changes" : "إخفاء التعديلات")
+                    : (uiLang === "en" ? `View changes (${pendingChanges.length})` : `عرض التعديلات (${pendingChanges.length})`)}
+                </button>
+              )}
               <button
                 type="button"
                 className={styles.outline}
                 disabled={publishing || uploads > 0}
                 onClick={() => {
                   setContent(saved);
+                  setShowChanges(false);
                   setStatus("");
                   setError("");
                 }}
