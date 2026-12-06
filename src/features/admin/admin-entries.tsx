@@ -1658,48 +1658,65 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
 
                     {block.type === "split" && (
                       <>
-                        <div className={styles.grid}>
-                          <Field
-                            label={uiLang === "en" ? "Section heading (optional)" : "عنوان فرعي (اختياري)"}
-                            value={block.heading}
-                            maxLength={240}
-                            dir={locale === "ar" ? "rtl" : "ltr"}
-                            onChange={(heading) => updateBlock(index, { ...block, heading })}
-                            labelAction={<TranslateIconButton text={block.heading} locale={locale} onTranslated={(tr) => applyBlockFieldTranslation(index, "heading", tr)} />}
-                          />
-                          <SelectField
-                            label={uiLang === "en" ? "Image side" : "مكان الصورة"}
-                            value={block.mediaSide ?? "right"}
-                            onChange={(value) => updateBlock(index, { ...block, mediaSide: value as "left" | "right" })}
-                          >
-                            <option value="right">{uiLang === "en" ? "Right / End" : "يمين / نهاية السطر"}</option>
-                            <option value="left">{uiLang === "en" ? "Left / Start" : "يسار / بداية السطر"}</option>
-                          </SelectField>
+                        <div className={styles.field}>
+                          <span>{uiLang === "en" ? "Side-by-side layout on website" : "ترتيب النص والصورة في نفس الصف"}</span>
+                          <div className={styles.filterPills}>
+                            <button
+                              type="button"
+                              className={styles.outline}
+                              aria-pressed={(block.mediaSide ?? "right") === "right"}
+                              onClick={() => updateBlock(index, { ...block, mediaSide: "right" })}
+                            >
+                              {uiLang === "en" ? "Text first · Image second" : "النص أولاً · ثم الصورة"}
+                            </button>
+                            <button
+                              type="button"
+                              className={styles.outline}
+                              aria-pressed={block.mediaSide === "left"}
+                              onClick={() => updateBlock(index, { ...block, mediaSide: "left" })}
+                            >
+                              {uiLang === "en" ? "Image first · Text second" : "الصورة أولاً · ثم النص"}
+                            </button>
+                          </div>
                         </div>
-                        <Field
-                          label={uiLang === "en" ? "Text content" : "النص بجانب الصورة"}
-                          value={block.body}
-                          maxLength={8000}
-                          dir={locale === "ar" ? "rtl" : "ltr"}
-                          multiline
-                          onChange={(value) => updateBlock(index, { ...block, body: value })}
-                          labelAction={<TranslateIconButton text={block.body} locale={locale} onTranslated={(tr) => applyBlockFieldTranslation(index, "body", tr)} />}
-                        />
-                        <ImageField
-                          label={uiLang === "en" ? "Side image" : "الصورة الجانبية"}
-                          value={block.image}
-                          onChange={(image) => updateBlock(index, { ...block, image })}
-                          onBusy={onBusy}
-                          preset="article"
-                        />
-                        <Field
-                          label={uiLang === "en" ? "Image alt text (optional)" : "وصف الصورة (اختياري)"}
-                          value={block.alt ?? ""}
-                          maxLength={240}
-                          dir={locale === "ar" ? "rtl" : "ltr"}
-                          onChange={(alt) => updateBlock(index, { ...block, alt })}
-                          labelAction={<TranslateIconButton text={block.alt ?? ""} locale={locale} onTranslated={(tr) => applyBlockFieldTranslation(index, "alt", tr)} />}
-                        />
+                        <div className={styles.grid}>
+                          <div style={{ display: "grid", gap: 12, alignContent: "start" }}>
+                            <Field
+                              label={uiLang === "en" ? "Section heading (optional)" : "عنوان فرعي (اختياري)"}
+                              value={block.heading}
+                              maxLength={240}
+                              dir={locale === "ar" ? "rtl" : "ltr"}
+                              onChange={(heading) => updateBlock(index, { ...block, heading })}
+                              labelAction={<TranslateIconButton text={block.heading} locale={locale} onTranslated={(tr) => applyBlockFieldTranslation(index, "heading", tr)} />}
+                            />
+                            <Field
+                              label={uiLang === "en" ? "Text beside the image" : "النص بجانب الصورة"}
+                              value={block.body}
+                              maxLength={8000}
+                              dir={locale === "ar" ? "rtl" : "ltr"}
+                              multiline
+                              onChange={(value) => updateBlock(index, { ...block, body: value })}
+                              labelAction={<TranslateIconButton text={block.body} locale={locale} onTranslated={(tr) => applyBlockFieldTranslation(index, "body", tr)} />}
+                            />
+                          </div>
+                          <div style={{ display: "grid", gap: 12, alignContent: "start" }}>
+                            <ImageField
+                              label={uiLang === "en" ? "Side image" : "الصورة الجانبية"}
+                              value={block.image}
+                              onChange={(image) => updateBlock(index, { ...block, image })}
+                              onBusy={onBusy}
+                              preset="article"
+                            />
+                            <Field
+                              label={uiLang === "en" ? "Image alt text (optional)" : "وصف الصورة (اختياري)"}
+                              value={block.alt ?? ""}
+                              maxLength={240}
+                              dir={locale === "ar" ? "rtl" : "ltr"}
+                              onChange={(alt) => updateBlock(index, { ...block, alt })}
+                              labelAction={<TranslateIconButton text={block.alt ?? ""} locale={locale} onTranslated={(tr) => applyBlockFieldTranslation(index, "alt", tr)} />}
+                            />
+                          </div>
+                        </div>
                       </>
                     )}
                   </div>
