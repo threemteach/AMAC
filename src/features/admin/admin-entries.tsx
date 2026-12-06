@@ -5,6 +5,7 @@ import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { normalizeArticleBlock, type ArticleBlock, type CmsArticle, type CmsProduct, type LocalizedText } from "@/types/cms";
 import { languageNames, type Locale } from "@/i18n/config";
 import { adminUiCopy, type AdminUiLang } from "./admin-i18n";
+import { SearchIcon } from "./admin-icons";
 import { CheckField, Field, ImageField, LocalizedField, SelectField } from "./admin-fields";
 import { ConfirmModal } from "./ConfirmModal";
 import styles from "./admin.module.css";
@@ -85,14 +86,17 @@ function EntryManager({
               </button>
             ))}
           </div>
-          <div className={styles.fieldActions}>
-            <input
-              type="search"
-              className={styles.searchBox}
-              placeholder={t.search}
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
+          <div className={styles.quotesToolbarEnd}>
+            <div className={styles.searchWrap}>
+              <SearchIcon />
+              <input
+                type="search"
+                className={styles.searchBox}
+                placeholder={t.search}
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+            </div>
             <button type="button" className={styles.primary} onClick={() => setShowCreate((v) => !v)}>
               + {t.add}
             </button>
