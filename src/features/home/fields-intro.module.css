@@ -5,8 +5,8 @@
   min-height: clamp(370px, 34.45vw, 496px);
   padding: clamp(56px, 6vw, 86px) 16px clamp(58px, 5.35vw, 77px);
   justify-items: center;
-  background: #153b21;
-  color: #fdfff9;
+  background: var(--color-lime);
+  color: var(--color-forest);
   text-align: center;
   /* The ellipse lowers the center of the bottom edge by about 105px at 1440px. */
   clip-path: ellipse(81.5% 100% at 50% 0);
@@ -40,10 +40,6 @@
 .heading span,
 .description span {
   display: block;
-}
-
-.heading span + span {
-  color: #cbd5c1;
 }
 
 .description {

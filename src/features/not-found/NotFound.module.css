@@ -66,14 +66,14 @@
 }
 
 .primary {
-  background: var(--color-forest);
-  color: var(--color-paper);
+  background: var(--color-lime);
+  color: var(--color-forest);
 }
 
 .secondary {
-  --frost-fill: var(--color-forest);
-  --frost-ink: #fff;
-  border: 1px solid var(--color-forest);
+  --frost-fill: var(--color-lime);
+  --frost-ink: var(--color-forest);
+  border: 1px solid var(--frost-fill);
   color: var(--color-forest);
   background: transparent;
 }

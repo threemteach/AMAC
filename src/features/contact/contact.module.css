@@ -103,7 +103,7 @@
   aspect-ratio: 1;
   place-items: center;
   border-radius: 50%;
-  background: var(--color-forest);
+  background: var(--color-lime);
 }
 
 .icon img {
@@ -166,9 +166,9 @@
 }
 
 .enquiryTypes a[aria-current] {
-  border-color: #244b3d;
-  background: #244b3d;
-  color: #fff;
+  border-color: var(--color-forest);
+  background: var(--color-lime);
+  color: var(--color-forest);
 }
 
 .form {
@@ -318,13 +318,13 @@
 }
 
 .primary {
-  border: 1px solid #244b3d;
-  background: #244b3d;
-  color: #fff;
+  border: 1px solid var(--color-lime);
+  background: var(--color-lime);
+  color: var(--color-forest);
 }
 
 .primary:hover {
-  background: #17382d;
+  background: var(--color-lime-hover);
 }
 
 .preview {
@@ -549,8 +549,8 @@
   height: 56px;
   place-items: center;
   border-radius: 50%;
-  background: #143820;
-  color: #f8f9f4;
+  background: var(--color-lime);
+  color: var(--color-forest);
   font-size: 26px;
   font-weight: 700;
 }

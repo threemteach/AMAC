@@ -4,7 +4,7 @@
   overflow: hidden;
   margin-top: clamp(8px, 0.9vw, 13px);
   padding: clamp(45px, 4.85vw, 70px) 0 clamp(43px, 4.55vw, 66px);
-  color: #153b21;
+  color: var(--color-forest);
   font-family: var(--font-myriad-pro), var(--font-inter);
   text-align: center;
   scroll-margin-top: 16px;
@@ -128,8 +128,8 @@
 }
 
 .action {
-  --frost-fill: #153b21;
-  --frost-ink: #fff;
+  --frost-fill: var(--color-lime);
+  --frost-ink: var(--color-forest);
   display: inline-flex;
   width: min(calc(100% - 32px), 330px);
   min-height: 48px;
@@ -137,7 +137,7 @@
   padding: 8px 14px;
   align-items: center;
   justify-content: center;
-  border: 1px solid #153b21;
+  border: 1px solid var(--frost-fill);
   border-radius: 999px;
   background: #fff;
   font: 700 clamp(14px, 1.25vw, 18px)/1.2 var(--font-dm-sans);

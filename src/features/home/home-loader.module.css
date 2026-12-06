@@ -8,29 +8,29 @@
   margin: 0;
   padding: 20px;
   border: 0;
-  color: var(--color-paper);
-  background: var(--color-forest);
+  color: var(--color-forest);
+  background: var(--color-lime);
   font-family: var(--font-dm-sans);
   text-align: center;
 }
 .panel[open] { display: grid; place-items: center; }
-.panel::backdrop { background: var(--color-forest); }
+.panel::backdrop { background: var(--color-lime); }
 .content { display: grid; justify-items: center; gap: 16px; }
-.content img { width: clamp(126px, 14vw, 177px); height: auto; }
+.content img { width: clamp(126px, 14vw, 177px); height: auto; filter: var(--forest-logo-filter); }
 .content p { margin: 0; font-size: 14px; }
 .track {
   width: 116px;
   height: 2px;
   margin-top: 10px;
   overflow: hidden;
-  background: #738b77;
+  background: color-mix(in srgb, currentColor 22%, transparent);
 }
 .track::after {
   content: "";
   display: block;
   width: 40%;
   height: 100%;
-  background: #e7efcd;
+  background: currentColor;
 }
 .actions { display: flex; gap: 16px; }
 .actions button {

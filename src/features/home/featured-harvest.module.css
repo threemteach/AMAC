@@ -1,7 +1,7 @@
 .section {
   padding: clamp(9px, 1.15vw, 17px) clamp(16px, 3.3vw, 44px) clamp(46px, 5vw, 72px);
   scroll-margin-top: 16px;
-  color: #153b21;
+  color: var(--color-forest);
   font-family: var(--font-myriad-pro), var(--font-inter);
 }
 
@@ -120,8 +120,8 @@
   margin-top: 14px;
   padding: 9px 18px;
   gap: 12px;
-  background: #153b21;
-  color: #fdfff9;
+  background: var(--color-lime);
+  color: var(--color-forest);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.25;
@@ -136,7 +136,7 @@
   height: 20px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid rgb(253 255 249 / 48%);
+  border: 1px solid color-mix(in srgb, currentColor 48%, transparent);
   border-radius: 50%;
   font-size: 12px;
   line-height: 1;
@@ -151,8 +151,8 @@
 .product:is(:hover, :focus-within) .productAction,
 .productAction:hover {
   transform: translateY(-2px);
-  background: #205c32;
-  box-shadow: 0 7px 16px rgb(21 59 33 / 18%);
+  background: var(--color-lime-hover);
+  box-shadow: 0 7px 16px color-mix(in srgb, var(--color-lime) 18%, transparent);
 }
 
 .productAction:focus-visible,

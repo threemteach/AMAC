@@ -58,8 +58,8 @@
   overflow: hidden;
   min-height: clamp(187px, 18.06vw, 260px);
   border-radius: clamp(14px, 1.4vw, 20px);
-  background: #203b31;
-  color: #fdfff9;
+  background: var(--color-lime);
+  color: var(--color-forest);
   transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -82,8 +82,12 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(90deg, #203b31 0%, rgb(32 59 49 / 90%) 23%, rgb(32 59 49 / 57%) 55%, rgb(32 59 49 / 12%) 100%);
+  background: var(--collection-gradient);
   content: "";
+}
+
+.card:dir(rtl)::after {
+  transform: scaleX(-1);
 }
 
 .cardContent {
