@@ -2655,3 +2655,61 @@
   padding: 4px 10px;
   font-size: 12px;
 }
+
+
+/* ── Product Studio Section Tabs & Appearance Grid ─────────────────────── */
+
+.productStudioTabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #f5f8f2;
+}
+
+.productStudioTab {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: 600 13px/1.3 inherit;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.productStudioTab:hover {
+  background: #eaf1e6;
+}
+
+.productStudioTab[aria-pressed="true"] {
+  border-color: var(--forest);
+  background: var(--forest);
+  color: #fff;
+}
+
+.productAppearanceGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(240px, 0.9fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .productStudioTabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .productAppearanceGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .productStudioTabs {
+    grid-template-columns: 1fr;
+  }
+}
