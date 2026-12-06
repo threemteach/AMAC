@@ -672,48 +672,48 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
           ))}
         </nav>
 
-        {sectionTab === "basic" && (
-          <fieldset className={styles.group}>
-            <legend>{uiLang === "en" ? "Basic Info & Card Appearance" : "البيانات الأساسية ومظهر البطاقة"}</legend>
-            <div className={styles.grid}>
-              <LocalizedField
-                locale={locale}
-                label={uiLang === "en" ? "Product Name" : "اسم المنتج"}
-                value={product.title}
-                hint={uiLang === "en" ? "Shown as the main heading and catalog card title." : "يظهر كعنوان رئيسي في صفحة المنتج وبطاقة الكتالوج."}
-                onChange={(title) => change({ title })}
-              />
-              <SelectField label={uiLang === "en" ? "Category" : "التصنيف"} value={product.category} onChange={(value) => change({ category: value as CmsProduct["category"] })}>
-                <option value="fruits">{t.fruits}</option><option value="vegetables">{t.vegetables}</option>
-              </SelectField>
-              <Field
-                label={uiLang === "en" ? "Botanical Name" : "الاسم العلمي (Botanical Name)"}
-                dir="ltr"
-                value={product.botanicalName}
-                hint={uiLang === "en" ? "Optional italic subtitle under the product name." : "اختياري — يظهر بخط مائل تحت اسم المنتج."}
-                onChange={(botanicalName) => change({ botanicalName })}
-              />
-            </div>
-            <LocalizedField
-              locale={locale}
-              label={uiLang === "en" ? "Product Description" : "وصف المنتج"}
-              value={product.description}
-              hint={uiLang === "en" ? "Short intro shown right below the product title." : "نبذة قصيرة تظهر مباشرة أسفل اسم المنتج."}
-              onChange={(description) => change({ description })}
-              multiline
-            />
-            {product.featured && (
-              <LocalizedField
-                locale={locale}
-                label={uiLang === "en" ? "Homepage Featured Description" : "وصف المنتج في الصفحة الرئيسية"}
-                value={product.featuredDescription}
-                hint={uiLang === "en" ? "Shown in the Homepage Featured Harvest section." : "يظهر في قسم الحصاد المختار بالصفحة الرئيسية."}
-                onChange={(featuredDescription) => change({ featuredDescription })}
-                multiline
-              />
-            )}
-            <div className={styles.productAppearanceGrid}>
-              <div className={styles.sections}>
+        <div className={styles.productStudioLayout}>
+          <div className={styles.sections}>
+            {sectionTab === "basic" && (
+              <fieldset className={styles.group}>
+                <legend>{uiLang === "en" ? "Basic Info & Card Colors" : "البيانات الأساسية وألوان البطاقة"}</legend>
+                <div className={styles.grid}>
+                  <LocalizedField
+                    locale={locale}
+                    label={uiLang === "en" ? "Product Name" : "اسم المنتج"}
+                    value={product.title}
+                    hint={uiLang === "en" ? "Shown as the main heading and catalog card title." : "يظهر كعنوان رئيسي في صفحة المنتج وبطاقة الكتالوج."}
+                    onChange={(title) => change({ title })}
+                  />
+                  <SelectField label={uiLang === "en" ? "Category" : "التصنيف"} value={product.category} onChange={(value) => change({ category: value as CmsProduct["category"] })}>
+                    <option value="fruits">{t.fruits}</option><option value="vegetables">{t.vegetables}</option>
+                  </SelectField>
+                  <Field
+                    label={uiLang === "en" ? "Botanical Name" : "الاسم العلمي (Botanical Name)"}
+                    dir="ltr"
+                    value={product.botanicalName}
+                    hint={uiLang === "en" ? "Optional italic subtitle under the product name." : "اختياري — يظهر بخط مائل تحت اسم المنتج."}
+                    onChange={(botanicalName) => change({ botanicalName })}
+                  />
+                </div>
+                <LocalizedField
+                  locale={locale}
+                  label={uiLang === "en" ? "Product Description" : "وصف المنتج"}
+                  value={product.description}
+                  hint={uiLang === "en" ? "Short intro shown right below the product title." : "نبذة قصيرة تظهر مباشرة أسفل اسم المنتج."}
+                  onChange={(description) => change({ description })}
+                  multiline
+                />
+                {product.featured && (
+                  <LocalizedField
+                    locale={locale}
+                    label={uiLang === "en" ? "Homepage Featured Description" : "وصف المنتج في الصفحة الرئيسية"}
+                    value={product.featuredDescription}
+                    hint={uiLang === "en" ? "Shown in the Homepage Featured Harvest section." : "يظهر في قسم الحصاد المختار بالصفحة الرئيسية."}
+                    onChange={(featuredDescription) => change({ featuredDescription })}
+                    multiline
+                  />
+                )}
                 <div className={styles.fieldActions}>
                   {palettePresets.map((preset) => {
                     const active = preset.palette.every((color, idx) => product.palette[idx]?.toLowerCase() === color.toLowerCase());
@@ -754,7 +754,90 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
                     </label>)}
                   </div>
                 </details>
-              </div>
+              </fieldset>
+            )}
+
+            {sectionTab === "media" && (
+              <>
+                <fieldset className={styles.group}>
+                  <legend>{uiLang === "en" ? "Product Photos (Gallery)" : "صور المنتج (المعرض الرئيسي والفرعي)"}</legend>
+                  <ImageField
+                    label={uiLang === "en" ? "Main Product Photo (Home & Catalog)" : "صورة المنتج الرئيسية (تظهر في الرئيسية والكتالوج)"}
+                    preset="product"
+                    value={product.image}
+                    onChange={(image) => change({ image, featuredImage: "" })}
+                    onBusy={onBusy}
+                  />
+                  {(product.gallery ?? []).map((subImage, index) => (
+                    <div key={index} className={styles.subCard}>
+                      <div className={styles.subHead}>
+                        <strong>{uiLang === "en" ? `Sub-Photo ${index + 1}` : `صورة فرعية ${index + 1}`}</strong>
+                        <button
+                          type="button"
+                          className={styles.textButton}
+                          onClick={() => change({ gallery: (product.gallery ?? []).filter((_, i) => i !== index) })}
+                        >
+                          {uiLang === "en" ? "Remove slot" : "إزالة الخانة"}
+                        </button>
+                      </div>
+                      <ImageField
+                        label={uiLang === "en" ? `Gallery Image ${index + 1}` : `صورة المعرض ${index + 1}`}
+                        preset="product"
+                        value={subImage}
+                        optional
+                        onChange={(nextUrl) => {
+                          change((current) => {
+                            const list = [...(current.gallery ?? [])];
+                            if (!nextUrl) {
+                              return { gallery: list.filter((_, i) => i !== index) };
+                            }
+                            list[index] = nextUrl;
+                            return { gallery: list };
+                          });
+                        }}
+                        onBusy={onBusy}
+                      />
+                    </div>
+                  ))}
+                  {(product.gallery ?? []).length < 12 && (
+                    <button
+                      type="button"
+                      className={styles.outline}
+                      onClick={() => change({ gallery: [...(product.gallery ?? []), ""] })}
+                    >
+                      {uiLang === "en" ? "+ Add Sub-Photo" : "+ إضافة صورة فرعية"}
+                    </button>
+                  )}
+                </fieldset>
+
+                <CutsSection product={product} locale={locale} uiLang={uiLang} change={change} onBusy={onBusy} />
+              </>
+            )}
+
+            {sectionTab === "specs" && (
+              <>
+                <fieldset className={styles.group}>
+                  <legend>{uiLang === "en" ? "Available Packings (02 on Product Page)" : "العبوات المتاحة (قسم 02 أعلى الصفحة والجدول)"}</legend>
+                  <PackingsField
+                    locale={locale}
+                    uiLang={uiLang}
+                    value={product.packagingOptions}
+                    onChange={(packagingOptions) => change({ packagingOptions })}
+                  />
+                </fieldset>
+
+                <SpecificationRows product={product} locale={locale} uiLang={uiLang} change={change} />
+              </>
+            )}
+
+            {sectionTab === "nutrition" && (
+              <ExportNutritionSection product={product} locale={locale} uiLang={uiLang} change={change} />
+            )}
+          </div>
+
+          <aside className={styles.productStudioSidebar}>
+            <div className={styles.studioPreviewBox}>
+              <p className={styles.studioSideTitle}>{uiLang === "en" ? "Live Card Preview" : "معاينة البطاقة المباشرة"}</p>
               <div className={styles.liveCardPreview} style={{ background: product.palette[0], borderColor: product.palette[1], color: product.palette[2] }}>
                 <div className={styles.liveCardMedia}>
                   {product.image ? <img src={product.image} alt="" /> : <span>{uiLang === "en" ? "No photo" : "بدون صورة"}</span>}
@@ -768,85 +851,34 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
                 </span>
               </div>
             </div>
-          </fieldset>
-        )}
 
-        {sectionTab === "media" && (
-          <>
-            <fieldset className={styles.group}>
-              <legend>{uiLang === "en" ? "Product Photos (Gallery)" : "صور المنتج (المعرض الرئيسي والفرعي)"}</legend>
-              <ImageField
-                label={uiLang === "en" ? "Main Product Photo (Home & Catalog)" : "صورة المنتج الرئيسية (تظهر في الرئيسية والكتالوج)"}
-                preset="product"
-                value={product.image}
-                onChange={(image) => change({ image, featuredImage: "" })}
-                onBusy={onBusy}
-              />
-              {(product.gallery ?? []).map((subImage, index) => (
-                <div key={index} className={styles.subCard}>
-                  <div className={styles.subHead}>
-                    <strong>{uiLang === "en" ? `Sub-Photo ${index + 1}` : `صورة فرعية ${index + 1}`}</strong>
-                    <button
-                      type="button"
-                      className={styles.textButton}
-                      onClick={() => change({ gallery: (product.gallery ?? []).filter((_, i) => i !== index) })}
-                    >
-                      {uiLang === "en" ? "Remove slot" : "إزالة الخانة"}
-                    </button>
-                  </div>
-                  <ImageField
-                    label={uiLang === "en" ? `Gallery Image ${index + 1}` : `صورة المعرض ${index + 1}`}
-                    preset="product"
-                    value={subImage}
-                    optional
-                    onChange={(nextUrl) => {
-                      change((current) => {
-                        const list = [...(current.gallery ?? [])];
-                        if (!nextUrl) {
-                          return { gallery: list.filter((_, i) => i !== index) };
-                        }
-                        list[index] = nextUrl;
-                        return { gallery: list };
-                      });
-                    }}
-                    onBusy={onBusy}
-                  />
-                </div>
-              ))}
-              {(product.gallery ?? []).length < 12 && (
-                <button
-                  type="button"
-                  className={styles.outline}
-                  onClick={() => change({ gallery: [...(product.gallery ?? []), ""] })}
-                >
-                  {uiLang === "en" ? "+ Add Sub-Photo" : "+ إضافة صورة فرعية"}
-                </button>
-              )}
-            </fieldset>
-
-            <CutsSection product={product} locale={locale} uiLang={uiLang} change={change} onBusy={onBusy} />
-          </>
-        )}
-
-        {sectionTab === "specs" && (
-          <>
-            <fieldset className={styles.group}>
-              <legend>{uiLang === "en" ? "Available Packings (02 on Product Page)" : "العبوات المتاحة (قسم 02 أعلى الصفحة والجدول)"}</legend>
-              <PackingsField
-                locale={locale}
-                uiLang={uiLang}
-                value={product.packagingOptions}
-                onChange={(packagingOptions) => change({ packagingOptions })}
-              />
-            </fieldset>
-
-            <SpecificationRows product={product} locale={locale} uiLang={uiLang} change={change} />
-          </>
-        )}
-
-        {sectionTab === "nutrition" && (
-          <ExportNutritionSection product={product} locale={locale} uiLang={uiLang} change={change} />
-        )}
+            <div className={styles.studioReadinessBox}>
+              <p className={styles.studioSideTitle}>{uiLang === "en" ? "Product Readiness" : "جاهزية المنتج"}</p>
+              <ul className={styles.readinessList}>
+                <li data-ok={Boolean(product.image)}>
+                  <span>{product.image ? "✓" : "•"}</span>
+                  <span>{uiLang === "en" ? "Main photo uploaded" : "الصورة الرئيسية"}</span>
+                </li>
+                <li data-ok={Boolean(product.title.en?.trim())}>
+                  <span>{product.title.en?.trim() ? "✓" : "•"}</span>
+                  <span>{uiLang === "en" ? "English title" : "الاسم بالإنجليزية"}</span>
+                </li>
+                <li data-ok={Boolean(product.title.ar?.trim())}>
+                  <span>{product.title.ar?.trim() ? "✓" : "•"}</span>
+                  <span>{uiLang === "en" ? "Arabic title" : "الاسم بالعربية"}</span>
+                </li>
+                <li data-ok={Boolean(product.packagingOptions?.[locale]?.trim())}>
+                  <span>{product.packagingOptions?.[locale]?.trim() ? "✓" : "•"}</span>
+                  <span>{uiLang === "en" ? "Available packings" : "العبوات المتاحة"}</span>
+                </li>
+                <li data-ok={(product.nutritionRows ?? []).length > 0}>
+                  <span>{(product.nutritionRows ?? []).length > 0 ? "✓" : "•"}</span>
+                  <span>{uiLang === "en" ? `Nutrition rows (${(product.nutritionRows ?? []).length})` : `القيم الغذائية (${(product.nutritionRows ?? []).length})`}</span>
+                </li>
+              </ul>
+            </div>
+          </aside>
+        </div>
       </article>
     </div>
   );
