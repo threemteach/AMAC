@@ -323,7 +323,7 @@
   overflow: hidden;
   color: #f6f7ee;
   background-color: var(--forest);
-  background-image: linear-gradient(275deg, rgb(20 56 32 / 94%) 22%, rgb(20 56 32 / 72%) 76%), url("/images/farm.png");
+  background-image: linear-gradient(275deg, rgb(20 56 32 / 94%) 22%, rgb(20 56 32 / 72%) 76%), url("/images/farm.png?v=2");
   background-size: cover;
   background-position: center;
   box-shadow: var(--shadow-md);

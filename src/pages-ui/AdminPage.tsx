@@ -61,7 +61,7 @@ export function AdminPage({ initial }: { initial: CmsContent }) {
   return (
     <main className={styles.login} lang="ar" dir="rtl">
       <div className={styles.loginArt} aria-hidden="true">
-        <Image src="/images/farm.png" alt="" fill sizes="50vw" priority />
+        <Image src="/images/farm.png?v=2" alt="" fill sizes="50vw" priority />
         <div className={styles.loginArtOverlay}>
           <Image src="/images/amac-logo.svg" alt="" width={150} height={66} unoptimized />
           <p className={styles.loginArtEyebrow}>AMAC GROUP</p>

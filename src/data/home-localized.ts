@@ -136,7 +136,8 @@ export function getHomeContent(locale: Locale) {
     ...base,
     header: { ...base.header, announcement: text("announcement", base.header.announcement) },
     hero: {
-      ...base.hero, image: cms.media.hero || base.hero.image,
+      ...base.hero,
+      image: cms.media.hero && cms.media.hero !== "/images/farm.png" ? cms.media.hero : base.hero.image,
       eyebrow: text("heroEyebrow", base.hero.eyebrow),
       heading: split("heroHeading", base.hero.heading), description: split("heroDescription", base.hero.description),
     },
