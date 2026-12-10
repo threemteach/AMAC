@@ -2,7 +2,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { MotionReveal } from "@/components/ui/MotionReveal";
 import { StructuredData } from "@/components/ui/StructuredData";
-import { absoluteSiteUrl, siteEmail, siteLogo, siteName } from "@/config/site";
+import { absoluteSiteUrl, siteEmail, siteLogo, siteName, siteSocialLinks } from "@/config/site";
 import { seoCopy } from "@/data/seo";
 import { ConsideredJourney } from "@/features/home/considered-journey";
 import { ContactBanner } from "@/features/home/contact-banner";
@@ -28,6 +28,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         {
           "@type": "Organization", "@id": homeUrl + "#organization", name: siteName, url: homeUrl,
           logo: absoluteSiteUrl(siteLogo), email: siteEmail, description: seoCopy.en.about[1],
+          sameAs: Object.values(siteSocialLinks),
           address: { "@type": "PostalAddress", addressLocality: "Alexandria", addressCountry: "EG" },
         },
       ] }} />}

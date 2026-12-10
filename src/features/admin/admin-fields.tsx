@@ -122,10 +122,13 @@ export function ImageField({ label, value, preset, onChange, onBusy, optional }:
         const data = await response.json();
         onChange(data.src);
         setState({ busy: false, error: "", info: `${data.width} × ${data.height} px · ${Math.ceil(data.bytes / 1024)} KB · WebP` });
-      } else {
+      } else if (response.status === 404) {
         const src = await uploadPreviewImage(file);
         onChange(src);
         setState({ busy: false, error: "", info: `${Math.ceil(file.size / 1024)} KB · Preview` });
+      } else {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(typeof data?.error === "string" ? data.error : "تعذّر رفع الصورة إلى السيرفر.");
       }
     } catch (error) {
       setState({ busy: false, error: error instanceof Error ? error.message : "الرفع فشل.", info: "" });

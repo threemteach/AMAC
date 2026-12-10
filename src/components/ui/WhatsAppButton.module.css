@@ -1,0 +1,47 @@
+.button {
+  position: fixed;
+  inset-inline-end: 24px;
+  bottom: 24px;
+  z-index: 46;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid var(--color-lime);
+  background: var(--color-forest);
+  color: var(--color-lime);
+  box-shadow: 0 14px 30px -8px rgb(21 59 33 / 45%);
+  transition: transform 180ms ease, background-color 180ms ease, color 180ms ease, border-color 180ms ease, bottom 220ms ease;
+}
+
+.button:hover {
+  background: var(--color-lime);
+  color: var(--color-forest);
+  border-color: var(--color-forest);
+  transform: translateY(-2px) scale(1.03);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-forest);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .button {
+    inset-inline-end: 16px;
+    bottom: 18px;
+    width: 50px;
+    height: 50px;
+  }
+
+  .button[data-has-quote-bar="true"] {
+    bottom: 132px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

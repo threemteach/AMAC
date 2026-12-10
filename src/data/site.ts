@@ -16,6 +16,7 @@ export const footerContent = {
   socials: [
     { name: "Facebook", mark: "f" },
     { name: "Instagram", mark: "" },
+    { name: "TikTok", mark: "" },
     { name: "LinkedIn", mark: "in" },
   ],
   copyright: "© 2026 AMAC Group.",

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { QuoteListBar } from "@/components/ui/QuoteListBar";
+import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import type { Locale } from "@/types/locale";
 import "@fontsource-variable/inter/wght.css";
 import "@fontsource-variable/dm-sans/wght.css";
@@ -16,6 +17,7 @@ export function Document({ children, locale }: { children: ReactNode; locale: Lo
       <body suppressHydrationWarning>
         {children}
         <QuoteListBar locale={locale} />
+        <WhatsAppButton locale={locale} />
       </body>
     </html>
   );
