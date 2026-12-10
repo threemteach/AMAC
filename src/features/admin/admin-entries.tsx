@@ -575,6 +575,7 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
     const textsBySource = new Map<Locale, Set<string>>();
     const fieldPlan = new Map<string, { srcLocale: Locale; forceField: boolean }>();
 
+    const hasBaseline = slug in baselineRef.current;
     for (const { key, field } of collectProductFields(product)) {
       const srcLocale = pickSourceLocale(field, locale, allLocales, !overwrite);
       if (!srcLocale) continue;
@@ -582,7 +583,7 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
       if (!src) continue;
 
       const targetLocales = allLocales.filter((loc) => loc !== srcLocale);
-      const baseline = baselineMap[`${key}:${srcLocale}`];
+      const baseline = hasBaseline ? (baselineMap[`${key}:${srcLocale}`] ?? "") : undefined;
       const isEdited = srcLocale === locale && baseline !== undefined && src !== baseline;
       const hasMissing = targetLocales.some((tl) => !field?.[tl]?.trim());
 
@@ -667,40 +668,39 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
         return current;
       };
 
-      change((current) => {
-        const currentSpecRows = buildInitialSpecRows(current);
-        return {
-          title: fill("title", current.title),
-          description: fill("description", current.description),
-          featuredDescription: current.featured
-            ? fill("featuredDescription", current.featuredDescription)
-            : current.featuredDescription,
-          packagingOptions: fill("packagingOptions", current.packagingOptions),
-          seoTitle: fill("seoTitle", current.seoTitle),
-          seoDescription: fill("seoDescription", current.seoDescription),
-          cuts: current.cuts.map((c, i) => ({ ...c, label: fill(`cut:${c.id || i}:label`, c.label) })),
-          specRows: currentSpecRows.map((r, i) => ({
-            ...r,
-            label: fill(`spec:${r.id || i}:label`, r.label),
-            value: fill(`spec:${r.id || i}:value`, r.value),
-          })),
-          exportImportance: fill("exportImportance", current.exportImportance),
-          nutritionBasis: fill("nutritionBasis", current.nutritionBasis),
-          nutritionNote: fill("nutritionNote", current.nutritionNote),
-          nutritionRows: (current.nutritionRows ?? []).map((r, i) => ({
-            ...r,
-            label: fill(`nut:${r.id || i}:label`, r.label),
-            amount: fill(`nut:${r.id || i}:amount`, r.amount),
-            dailyValue: fill(`nut:${r.id || i}:dailyValue`, r.dailyValue),
-          })),
-          attributes: current.attributes.map((a, i) => ({
-            ...a,
-            label: fill(`attr:${a.id || i}:label`, a.label),
-            values: a.values.map((v, j) => ({ ...v, label: fill(`attr:${a.id || i}:val:${v.id || j}`, v.label) })),
-          })),
-        };
-      });
+      const currentSpecRows = buildInitialSpecRows(product);
+      const patch: Partial<CmsProduct> = {
+        title: fill("title", product.title),
+        description: fill("description", product.description),
+        featuredDescription: product.featured
+          ? fill("featuredDescription", product.featuredDescription)
+          : product.featuredDescription,
+        packagingOptions: fill("packagingOptions", product.packagingOptions),
+        seoTitle: fill("seoTitle", product.seoTitle),
+        seoDescription: fill("seoDescription", product.seoDescription),
+        cuts: product.cuts.map((c, i) => ({ ...c, label: fill(`cut:${c.id || i}:label`, c.label) })),
+        specRows: currentSpecRows.map((r, i) => ({
+          ...r,
+          label: fill(`spec:${r.id || i}:label`, r.label),
+          value: fill(`spec:${r.id || i}:value`, r.value),
+        })),
+        exportImportance: fill("exportImportance", product.exportImportance),
+        nutritionBasis: fill("nutritionBasis", product.nutritionBasis),
+        nutritionNote: fill("nutritionNote", product.nutritionNote),
+        nutritionRows: (product.nutritionRows ?? []).map((r, i) => ({
+          ...r,
+          label: fill(`nut:${r.id || i}:label`, r.label),
+          amount: fill(`nut:${r.id || i}:amount`, r.amount),
+          dailyValue: fill(`nut:${r.id || i}:dailyValue`, r.dailyValue),
+        })),
+        attributes: product.attributes.map((a, i) => ({
+          ...a,
+          label: fill(`attr:${a.id || i}:label`, a.label),
+          values: a.values.map((v, j) => ({ ...v, label: fill(`attr:${a.id || i}:val:${v.id || j}`, v.label) })),
+        })),
+      };
 
+      change(patch);
       baselineRef.current[slug] = nextBaseline;
 
       setTranslateMsg({
@@ -1394,6 +1394,7 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
       ["seoDescription", article.seoDescription],
     ];
 
+    const hasBaseline = slug in baselineRef.current;
     const fieldPlan = new Map<string, { srcLocale: Locale; forceField: boolean }>();
     for (const [key, field] of localizedEntries) {
       const srcLocale = pickSourceLocale(field, locale, allLocales, !overwrite);
@@ -1401,7 +1402,7 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
       const src = field?.[srcLocale]?.trim();
       if (!src) continue;
       const targetLocales = allLocales.filter((loc) => loc !== srcLocale);
-      const baseline = baselineMap[`${key}:${srcLocale}`];
+      const baseline = hasBaseline ? (baselineMap[`${key}:${srcLocale}`] ?? "") : undefined;
       const isEdited = srcLocale === locale && baseline !== undefined && src !== baseline;
       const hasMissing = targetLocales.some((tl) => !field?.[tl]?.trim());
       if (overwrite || isEdited || hasMissing) {
@@ -1430,7 +1431,7 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
         const checkProp = (prop: "heading" | "body" | "caption" | "alt", srcVal: string, getTargetVal: (tb: ArticleBlock | undefined) => string) => {
           if (!srcVal) return;
           const baseKey = `block:${bodySrcLocale}:${i}:${prop}`;
-          const baseline = baselineMap[baseKey];
+          const baseline = hasBaseline ? (baselineMap[baseKey] ?? "") : undefined;
           const isEdited = bodySrcLocale === locale && baseline !== undefined && srcVal !== baseline;
           const hasMissing = bodyTargets.some((tl) => {
             const tb = (article.body[tl] ?? []).map(normalizeArticleBlock)[i];
@@ -1530,77 +1531,80 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
         return current;
       };
 
-      change((current) => {
-        const nextBody = { ...current.body };
-        if (bodySrcLocale) {
-          const curSourceBody = (current.body[bodySrcLocale] ?? []).map(normalizeArticleBlock);
-          if (curSourceBody.length > 0) {
-            const tr = (
-              tl: Locale,
-              idx: number,
-              prop: "heading" | "body" | "caption" | "alt",
-              srcText: string | undefined,
-              existingText: string | undefined,
-            ) => {
-              const cleanSrc = srcText?.trim() || "";
-              const cleanExisting = existingText?.trim() || "";
-              const force = Boolean(blockPlans[idx]?.[prop]);
-              if (!force && cleanExisting) return cleanExisting;
-              if (!cleanSrc) return "";
-              const translated = translationsBySource[bodySrcLocale]?.[tl]?.[cleanSrc];
-              if (translated) {
-                nextBaseline[`block:${tl}:${idx}:${prop}`] = translated.trim();
-                nextBaseline[`block:${bodySrcLocale}:${idx}:${prop}`] = cleanSrc;
-                filledCount += 1;
-                return translated;
-              }
-              return cleanExisting || cleanSrc;
-            };
+      const nextBody = { ...article.body };
+      if (bodySrcLocale) {
+        const curSourceBody = (article.body[bodySrcLocale] ?? []).map(normalizeArticleBlock);
+        if (curSourceBody.length > 0) {
+          const tr = (
+            tl: Locale,
+            idx: number,
+            prop: "heading" | "body" | "caption" | "alt",
+            srcText: string | undefined,
+            existingText: string | undefined,
+          ) => {
+            const cleanSrc = srcText?.trim() || "";
+            const cleanExisting = existingText?.trim() || "";
+            const force = Boolean(blockPlans[idx]?.[prop]);
+            if (!force && cleanExisting) return cleanExisting;
+            if (!cleanSrc) return "";
+            const translated = translationsBySource[bodySrcLocale]?.[tl]?.[cleanSrc];
+            if (translated) {
+              nextBaseline[`block:${tl}:${idx}:${prop}`] = translated.trim();
+              nextBaseline[`block:${bodySrcLocale}:${idx}:${prop}`] = cleanSrc;
+              filledCount += 1;
+              return translated;
+            }
+            return cleanExisting;
+          };
 
-            for (const tl of allLocales) {
-              if (tl === bodySrcLocale) continue;
-              const currentBlocks = (current.body[tl] ?? []).map(normalizeArticleBlock);
-              nextBody[tl] = curSourceBody.map((block, i): ArticleBlock => {
-                const existing = currentBlocks[i];
-                if (block.type === "text") {
-                  const ex = existing?.type === "text" ? existing : undefined;
-                  return {
-                    type: "text",
-                    heading: tr(tl, i, "heading", block.heading, ex?.heading),
-                    body: tr(tl, i, "body", block.body, ex?.body),
-                  };
-                }
-                if (block.type === "image") {
-                  const ex = existing?.type === "image" ? existing : undefined;
-                  return {
-                    type: "image",
-                    image: block.image,
-                    caption: tr(tl, i, "caption", block.caption, ex?.caption),
-                    alt: tr(tl, i, "alt", block.alt, ex?.alt),
-                  };
-                }
-                const ex = existing?.type === "split" ? existing : undefined;
+          for (const tl of allLocales) {
+            if (tl === bodySrcLocale) continue;
+            const currentBlocks = (article.body[tl] ?? []).map(normalizeArticleBlock);
+            const mappedBlocks = curSourceBody.map((block, i): ArticleBlock | null => {
+              const existing = currentBlocks[i];
+              if (block.type === "text") {
+                const ex = existing?.type === "text" ? existing : undefined;
+                const heading = tr(tl, i, "heading", block.heading, ex?.heading);
+                const blockBody = tr(tl, i, "body", block.body, ex?.body);
+                if (!ex && !blockBody) return null;
+                return { type: "text", heading, body: blockBody };
+              }
+              if (block.type === "image") {
+                const ex = existing?.type === "image" ? existing : undefined;
                 return {
-                  type: "split",
-                  heading: tr(tl, i, "heading", block.heading, ex?.heading),
-                  body: tr(tl, i, "body", block.body, ex?.body),
+                  type: "image",
                   image: block.image,
+                  caption: tr(tl, i, "caption", block.caption, ex?.caption),
                   alt: tr(tl, i, "alt", block.alt, ex?.alt),
-                  mediaSide: block.mediaSide,
                 };
-              });
+              }
+              const ex = existing?.type === "split" ? existing : undefined;
+              const heading = tr(tl, i, "heading", block.heading, ex?.heading);
+              const blockBody = tr(tl, i, "body", block.body, ex?.body);
+              if (!ex && !blockBody && block.body.trim()) return null;
+              return {
+                type: "split",
+                heading,
+                body: blockBody,
+                image: block.image,
+                alt: tr(tl, i, "alt", block.alt, ex?.alt),
+                mediaSide: block.mediaSide,
+              };
+            }).filter((b): b is ArticleBlock => b !== null);
+            if (mappedBlocks.length > 0 || currentBlocks.length > 0) {
+              nextBody[tl] = mappedBlocks;
             }
           }
         }
+      }
 
-        return {
-          title: fill("title", current.title),
-          summary: fill("summary", current.summary),
-          imageAlt: fill("imageAlt", current.imageAlt),
-          seoTitle: fill("seoTitle", current.seoTitle),
-          seoDescription: fill("seoDescription", current.seoDescription),
-          body: nextBody,
-        };
+      change({
+        title: fill("title", article.title),
+        summary: fill("summary", article.summary),
+        imageAlt: fill("imageAlt", article.imageAlt),
+        seoTitle: fill("seoTitle", article.seoTitle),
+        seoDescription: fill("seoDescription", article.seoDescription),
+        body: nextBody,
       });
 
       baselineRef.current[slug] = nextBaseline;

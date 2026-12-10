@@ -4,6 +4,20 @@ import { languageNames, type Locale } from "@/i18n/config";
 import { getSessionAdmin } from "@/lib/auth";
 
 const VALID_LOCALES = new Set<string>(Object.keys(languageNames));
+const translationCache = new Map<string, string>();
+const MAX_CACHE_ENTRIES = 2000;
+
+function cacheGet(key: string): string | undefined {
+  return translationCache.get(key);
+}
+
+function cacheSet(key: string, value: string) {
+  if (translationCache.size >= MAX_CACHE_ENTRIES) {
+    const oldest = translationCache.keys().next().value;
+    if (oldest) translationCache.delete(oldest);
+  }
+  translationCache.set(key, value);
+}
 
 const DOMAIN_GLOSSARY: Record<string, Partial<Record<Locale, string>>> = {
   origin: { en: "Origin", ar: "بلد المنشأ", fr: "Origine", de: "Herkunft", it: "Origine", ru: "Происхождение", es: "Origen" },
@@ -18,7 +32,9 @@ const DOMAIN_GLOSSARY: Record<string, Partial<Record<Locale, string>>> = {
   "private label": { en: "Private label", ar: "علامة خاصة (Private Label)", fr: "Marque privée", de: "Private Label", it: "Private Label", ru: "СТМ (Private Label)", es: "Marca privada" },
 };
 
-async function translateViaGoogle(text: string, sl: string, tl: string): Promise<string | null> {
+type ProviderResult = { text: string | null; rateLimited?: boolean };
+
+async function translateViaGoogle(text: string, sl: string, tl: string): Promise<ProviderResult> {
   const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t`;
   const res = await fetch(url, {
     method: "POST",
@@ -28,48 +44,109 @@ async function translateViaGoogle(text: string, sl: string, tl: string): Promise
       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
     },
     body: `q=${encodeURIComponent(text)}`,
+    signal: AbortSignal.timeout(8000),
   });
-  if (!res.ok) return null;
+  if (res.status === 429) return { text: null, rateLimited: true };
+  if (!res.ok) return { text: null };
   const data = (await res.json()) as unknown;
-  if (!Array.isArray(data) || !Array.isArray(data[0])) return null;
+  if (!Array.isArray(data) || !Array.isArray(data[0])) return { text: null };
   const translated = (data[0] as unknown[])
     .map((part) => (Array.isArray(part) && typeof part[0] === "string" ? part[0] : ""))
     .join("")
     .trim()
     .replace(/^[•·\-–]\s*/, "");
-  return translated || null;
+  return { text: translated || null };
 }
 
-async function translateViaMyMemory(text: string, sl: string, tl: string): Promise<string | null> {
-  if (text.length > 480) return null;
+async function translateViaMyMemory(text: string, sl: string, tl: string): Promise<ProviderResult> {
+  if (text.length > 480) return { text: null };
   const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(`${sl}|${tl}`)}&de=${encodeURIComponent(siteEmail)}`;
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) return null;
+  const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+  if (res.status === 429) return { text: null, rateLimited: true };
+  if (!res.ok) return { text: null };
   const data = (await res.json()) as { responseStatus?: number; responseData?: { translatedText?: string } };
-  if (data.responseStatus && data.responseStatus !== 200) return null;
+  if (data.responseStatus === 429) return { text: null, rateLimited: true };
+  if (data.responseStatus && data.responseStatus !== 200) return { text: null };
   let translated = data.responseData?.translatedText?.trim() || "";
-  if (!translated || /QUERY LENGTH LIMIT EXCEEDED|MYMEMORY WARNING/i.test(translated)) return null;
+  if (!translated || /QUERY LENGTH LIMIT EXCEEDED|MYMEMORY WARNING/i.test(translated)) {
+    return { text: null, rateLimited: /MYMEMORY WARNING/i.test(translated) };
+  }
   if (!/[,،]/.test(text) && /[,،]/.test(translated)) {
     translated = translated.split(/[,،]/)[0]?.trim() || translated;
   }
-  return translated.replace(/^[•·\-–]\s*/, "");
+  return { text: translated.replace(/^[•·\-–]\s*/, "") };
 }
 
-async function translateSegment(segment: string, sl: string, tl: Locale): Promise<string | null> {
+async function translateBatchViaGemini(
+  texts: string[],
+  sl: string,
+  targets: Locale[],
+): Promise<Record<string, Record<string, string>> | null> {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) return null;
+
+  const targetList = targets.map((t) => `${t} (${languageNames[t]})`).join(", ");
+  const prompt = [
+    `Translate each item in the JSON array from ${sl} into all of these target languages: ${targetList}.`,
+    `Return ONLY valid JSON matching this shape: { "<targetLocale>": { "<exact original text>": "<translated text>" } }.`,
+    `Preserve formatting, line breaks, and middle-dot separators (·). Do not add commentary.`,
+    `Input texts: ${JSON.stringify(texts)}`,
+  ].join("\n");
+
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: "application/json", temperature: 0.1 },
+      }),
+      signal: AbortSignal.timeout(20000),
+    },
+  );
+  if (!res.ok) return null;
+  const data = (await res.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
+  const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!raw) return null;
+  const parsed = JSON.parse(raw) as Record<string, Record<string, string>>;
+  return parsed && typeof parsed === "object" ? parsed : null;
+}
+
+async function translateSegment(
+  segment: string,
+  sl: string,
+  tl: Locale,
+  state: { rateLimited: boolean },
+): Promise<string | null> {
   const glossaryHit = DOMAIN_GLOSSARY[segment.toLowerCase()]?.[tl];
   if (glossaryHit) return glossaryHit;
 
+  const cacheKey = `${sl}->${tl}:${segment}`;
+  const cached = cacheGet(cacheKey);
+  if (cached) return cached;
+
   try {
     const primary = await translateViaGoogle(segment, sl, tl);
-    if (primary) return primary;
+    if (primary.rateLimited) state.rateLimited = true;
+    if (primary.text) {
+      cacheSet(cacheKey, primary.text);
+      return primary.text;
+    }
   } catch {
     // Fall through to secondary provider.
   }
   try {
-    return await translateViaMyMemory(segment, sl, tl);
+    const secondary = await translateViaMyMemory(segment, sl, tl);
+    if (secondary.rateLimited) state.rateLimited = true;
+    if (secondary.text) {
+      cacheSet(cacheKey, secondary.text);
+      return secondary.text;
+    }
   } catch {
     return null;
   }
+  return null;
 }
 
 function splitIntoChunks(text: string, maxLen = 420): string[] {
@@ -88,23 +165,35 @@ function splitIntoChunks(text: string, maxLen = 420): string[] {
   return chunks;
 }
 
-async function translateSingle(text: string, sl: string, tl: Locale): Promise<string | null> {
+async function translateSingle(
+  text: string,
+  sl: string,
+  tl: Locale,
+  state: { rateLimited: boolean },
+): Promise<string | null> {
+  const cacheKey = `${sl}->${tl}:${text}`;
+  const cached = cacheGet(cacheKey);
+  if (cached) return cached;
+
+  let result: string | null = null;
   if (text.includes("·")) {
     const parts = text.split("·").map((p) => p.trim()).filter(Boolean);
-    const out = await Promise.all(parts.map((part) => translateSegment(part, sl, tl)));
-    if (out.every(Boolean)) return out.join(" · ");
-  }
-  if (text.includes("\n")) {
+    const out = await Promise.all(parts.map((part) => translateSegment(part, sl, tl, state)));
+    if (out.every(Boolean)) result = out.join(" · ");
+  } else if (text.includes("\n")) {
     const lines = text.split(/\r?\n/).map((p) => p.trim()).filter(Boolean);
-    const out = await Promise.all(lines.map((line) => translateSingle(line, sl, tl)));
-    if (out.every(Boolean)) return out.join("\n");
-  }
-  if (text.length > 420) {
+    const out = await Promise.all(lines.map((line) => translateSingle(line, sl, tl, state)));
+    if (out.every(Boolean)) result = out.join("\n");
+  } else if (text.length > 420) {
     const chunks = splitIntoChunks(text, 420);
-    const out = await Promise.all(chunks.map((chunk) => translateSegment(chunk, sl, tl)));
-    if (out.every(Boolean)) return out.join(" ");
+    const out = await Promise.all(chunks.map((chunk) => translateSegment(chunk, sl, tl, state)));
+    if (out.every(Boolean)) result = out.join(" ");
+  } else {
+    result = await translateSegment(text, sl, tl, state);
   }
-  return translateSegment(text, sl, tl);
+
+  if (result) cacheSet(cacheKey, result);
+  return result;
 }
 
 export async function POST(request: Request) {
@@ -133,27 +222,63 @@ export async function POST(request: Request) {
     }
 
     const translations: Record<string, Record<string, string>> = {};
+    for (const tl of targets) translations[tl] = {};
+
+    try {
+      const geminiResult = await translateBatchViaGemini(uniqueTexts, sourceLocale, targets);
+      if (geminiResult) {
+        for (const tl of targets) {
+          for (const text of uniqueTexts) {
+            const val = geminiResult[tl]?.[text]?.trim();
+            if (val) {
+              translations[tl][text] = val;
+              cacheSet(`${sourceLocale}->${tl}:${text}`, val);
+            }
+          }
+        }
+      }
+    } catch {
+      // Fall back to Google / MyMemory for any missing entries.
+    }
+
     const tasks: Array<{ tl: Locale; text: string }> = [];
     for (const tl of targets) {
-      translations[tl] = {};
       for (const text of uniqueTexts) {
-        tasks.push({ tl, text });
+        if (!translations[tl][text]) {
+          tasks.push({ tl, text });
+        }
       }
     }
 
-    const CONCURRENCY = 5;
+    const state = { rateLimited: false };
+    let translatedCount = Object.values(translations).reduce((sum, map) => sum + Object.keys(map).length, 0);
+
+    const CONCURRENCY = 2;
     for (let i = 0; i < tasks.length; i += CONCURRENCY) {
       const batch = tasks.slice(i, i + CONCURRENCY);
       const results = await Promise.all(
         batch.map(async ({ tl, text }) => ({
           tl,
           text,
-          out: await translateSingle(text, sourceLocale, tl),
+          out: await translateSingle(text, sourceLocale, tl, state),
         })),
       );
       for (const { tl, text, out } of results) {
-        if (out) translations[tl][text] = out;
+        if (out) {
+          translations[tl][text] = out;
+          translatedCount += 1;
+        }
       }
+      if (i + CONCURRENCY < tasks.length) {
+        await new Promise((r) => setTimeout(r, 100));
+      }
+    }
+
+    if (translatedCount === 0 && state.rateLimited) {
+      return NextResponse.json(
+        { error: "تم تجاوز حد الترجمة المجانية مؤقتاً (429). انتظر قليلاً ثم أعد المحاولة." },
+        { status: 503 },
+      );
     }
 
     return NextResponse.json({ translations });
