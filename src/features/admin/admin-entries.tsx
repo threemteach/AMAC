@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { isArticleBlockComplete, normalizeArticleBlock, type ArticleBlock, type CmsArticle, type CmsProduct, type LocalizedText } from "@/types/cms";
 import { languageNames, type Locale } from "@/i18n/config";
@@ -494,49 +494,106 @@ function SpecificationRows({ product, locale, uiLang, change }: {
 
 type ProductSectionTab = "basic" | "media" | "specs" | "nutrition";
 
+function collectProductFields(product: CmsProduct): Array<{ key: string; field: LocalizedText }> {
+  const specRows = buildInitialSpecRows(product);
+  return [
+    { key: "title", field: product.title },
+    { key: "description", field: product.description },
+    ...(product.featured ? [{ key: "featuredDescription", field: product.featuredDescription }] : []),
+    { key: "packagingOptions", field: product.packagingOptions ?? {} },
+    { key: "exportImportance", field: product.exportImportance ?? {} },
+    { key: "nutritionBasis", field: product.nutritionBasis ?? {} },
+    { key: "nutritionNote", field: product.nutritionNote ?? {} },
+    { key: "seoTitle", field: product.seoTitle },
+    { key: "seoDescription", field: product.seoDescription },
+    ...product.cuts.map((c, i) => ({ key: `cut:${c.id || i}:label`, field: c.label })),
+    ...specRows.flatMap((r, i) => [
+      { key: `spec:${r.id || i}:label`, field: r.label },
+      { key: `spec:${r.id || i}:value`, field: r.value },
+    ]),
+    ...(product.nutritionRows ?? []).flatMap((r, i) => [
+      { key: `nut:${r.id || i}:label`, field: r.label },
+      { key: `nut:${r.id || i}:amount`, field: r.amount },
+      { key: `nut:${r.id || i}:dailyValue`, field: r.dailyValue ?? {} },
+    ]),
+    ...product.attributes.flatMap((a, i) => [
+      { key: `attr:${a.id || i}:label`, field: a.label },
+      ...a.values.map((v, j) => ({ key: `attr:${a.id || i}:val:${v.id || j}`, field: v.label })),
+    ]),
+  ];
+}
+
+function pickSourceLocale(
+  field: LocalizedText | undefined,
+  preferred: Locale,
+  allLocales: Locale[],
+  allowFallback: boolean,
+): Locale | null {
+  if (field?.[preferred]?.trim()) return preferred;
+  if (!allowFallback) return null;
+  const order: Locale[] = ["en", "ar", ...allLocales];
+  for (const loc of order) {
+    if (field?.[loc]?.trim()) return loc;
+  }
+  return null;
+}
+
 export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRemove, onMove, onLocaleChange, onBusy }: EntryProps<CmsProduct>) {
   const [selected, select] = useState<string | null>(null);
   const [sectionTab, setSectionTab] = useState<ProductSectionTab>("basic");
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [translating, setTranslating] = useState(false);
   const [translateMsg, setTranslateMsg] = useState<{ text: string; isError?: boolean } | null>(null);
+  const baselineRef = useRef<Record<string, Record<string, string>>>({});
   const product = selected ? entries.find((entry) => entry.slug === selected) : undefined;
   const change = (patch: EntryPatch<CmsProduct>) => product && onChange(product.slug, patch);
   const t = adminUiCopy[uiLang].records;
+
+  useEffect(() => {
+    setTranslateMsg(null);
+  }, [product?.slug]);
+
+  useEffect(() => {
+    if (!product || baselineRef.current[product.slug]) return;
+    const allLocales = Object.keys(languageNames) as Locale[];
+    const snapshot: Record<string, string> = {};
+    for (const { key, field } of collectProductFields(product)) {
+      for (const loc of allLocales) {
+        snapshot[`${key}:${loc}`] = field?.[loc]?.trim() || "";
+      }
+    }
+    baselineRef.current[product.slug] = snapshot;
+  }, [product]);
 
   async function autoTranslateProduct(overwrite = false) {
     if (!product || translating) return;
     setTranslateMsg(null);
     const allLocales = Object.keys(languageNames) as Locale[];
-    const targetLocales = allLocales.filter((loc) => loc !== locale);
-    const specRows = buildInitialSpecRows(product);
+    const slug = product.slug;
+    const baselineMap = baselineRef.current[slug] ?? {};
 
-    const fields: LocalizedText[] = [
-      product.title,
-      product.description,
-      ...(product.featured ? [product.featuredDescription] : []),
-      product.packagingOptions ?? {},
-      product.exportImportance ?? {},
-      product.nutritionBasis ?? {},
-      product.nutritionNote ?? {},
-      product.seoTitle,
-      product.seoDescription,
-      ...product.cuts.map((c) => c.label),
-      ...specRows.flatMap((r) => [r.label, r.value]),
-      ...(product.nutritionRows ?? []).flatMap((r) => [r.label, r.amount, r.dailyValue ?? {}]),
-      ...product.attributes.flatMap((a) => [a.label, ...a.values.map((v) => v.label)]),
-    ];
+    const textsBySource = new Map<Locale, Set<string>>();
+    const fieldPlan = new Map<string, { srcLocale: Locale; forceField: boolean }>();
 
-    const missingTexts = new Set<string>();
-    for (const field of fields) {
-      const src = field?.[locale]?.trim();
+    for (const { key, field } of collectProductFields(product)) {
+      const srcLocale = pickSourceLocale(field, locale, allLocales, !overwrite);
+      if (!srcLocale) continue;
+      const src = field?.[srcLocale]?.trim();
       if (!src) continue;
-      if (overwrite || targetLocales.some((tl) => !field?.[tl]?.trim())) {
-        missingTexts.add(src);
+
+      const targetLocales = allLocales.filter((loc) => loc !== srcLocale);
+      const baseline = baselineMap[`${key}:${srcLocale}`];
+      const isEdited = srcLocale === locale && baseline !== undefined && src !== baseline;
+      const hasMissing = targetLocales.some((tl) => !field?.[tl]?.trim());
+
+      if (overwrite || isEdited || hasMissing) {
+        if (!textsBySource.has(srcLocale)) textsBySource.set(srcLocale, new Set());
+        textsBySource.get(srcLocale)!.add(src);
+        fieldPlan.set(key, { srcLocale, forceField: overwrite || isEdited });
       }
     }
 
-    if (missingTexts.size === 0) {
+    if (fieldPlan.size === 0) {
       setTranslateMsg({
         text: uiLang === "en"
           ? "All filled fields already have translations in every language."
@@ -547,68 +604,110 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
 
     setTranslating(true);
     try {
-      const res = await fetch("/api/admin/translate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          sourceLocale: locale,
-          targetLocales,
-          texts: [...missingTexts],
-        }),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || "Translation failed.");
+      const translationsBySource: Partial<Record<Locale, Record<string, Record<string, string>>>> = {};
+      const CHUNK_SIZE = 40;
+
+      for (const [srcLocale, textSet] of textsBySource.entries()) {
+        const allTexts = [...textSet];
+        const targetLocales = allLocales.filter((loc) => loc !== srcLocale);
+        const merged: Record<string, Record<string, string>> = {};
+
+        for (let i = 0; i < allTexts.length; i += CHUNK_SIZE) {
+          const batch = allTexts.slice(i, i + CHUNK_SIZE);
+          const res = await fetch("/api/admin/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              sourceLocale: srcLocale,
+              targetLocales,
+              texts: batch,
+            }),
+          });
+          if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            throw new Error(data.error || "Translation failed.");
+          }
+          const { translations } = (await res.json()) as { translations: Record<string, Record<string, string>> };
+          for (const tl of targetLocales) {
+            if (!merged[tl]) merged[tl] = {};
+            Object.assign(merged[tl], translations[tl] ?? {});
+          }
+        }
+
+        translationsBySource[srcLocale] = merged;
       }
-      const { translations } = (await res.json()) as { translations: Record<string, Record<string, string>> };
 
       let filledCount = 0;
-      const fill = (field: LocalizedText | undefined): LocalizedText => {
+      const nextBaseline = { ...(baselineRef.current[slug] ?? {}) };
+
+      const fill = (key: string, field: LocalizedText | undefined): LocalizedText => {
         const current = { ...(field ?? {}) };
-        const src = current[locale]?.trim();
+        const plan = fieldPlan.get(key);
+        if (!plan) return current;
+        const { srcLocale, forceField } = plan;
+        const src = current[srcLocale]?.trim();
         if (!src) return current;
-        for (const tl of targetLocales) {
-          if (overwrite || !current[tl]?.trim()) {
-            const translated = translations[tl]?.[src];
+
+        let fieldUpdated = false;
+        for (const tl of allLocales) {
+          if (tl === srcLocale) continue;
+          if (forceField || !current[tl]?.trim()) {
+            const translated = translationsBySource[srcLocale]?.[tl]?.[src];
             if (translated) {
               current[tl] = translated;
+              nextBaseline[`${key}:${tl}`] = translated.trim();
               filledCount += 1;
+              fieldUpdated = true;
             }
           }
+        }
+        if (fieldUpdated) {
+          nextBaseline[`${key}:${srcLocale}`] = src;
         }
         return current;
       };
 
-      change({
-        title: fill(product.title),
-        description: fill(product.description),
-        featuredDescription: product.featured ? fill(product.featuredDescription) : product.featuredDescription,
-        packagingOptions: fill(product.packagingOptions),
-        seoTitle: fill(product.seoTitle),
-        seoDescription: fill(product.seoDescription),
-        cuts: product.cuts.map((c) => ({ ...c, label: fill(c.label) })),
-        specRows: specRows.map((r) => ({ ...r, label: fill(r.label), value: fill(r.value) })),
-        exportImportance: fill(product.exportImportance),
-        nutritionBasis: fill(product.nutritionBasis),
-        nutritionNote: fill(product.nutritionNote),
-        nutritionRows: (product.nutritionRows ?? []).map((r) => ({
-          ...r,
-          label: fill(r.label),
-          amount: fill(r.amount),
-          dailyValue: fill(r.dailyValue),
-        })),
-        attributes: product.attributes.map((a) => ({
-          ...a,
-          label: fill(a.label),
-          values: a.values.map((v) => ({ ...v, label: fill(v.label) })),
-        })),
+      change((current) => {
+        const currentSpecRows = buildInitialSpecRows(current);
+        return {
+          title: fill("title", current.title),
+          description: fill("description", current.description),
+          featuredDescription: current.featured
+            ? fill("featuredDescription", current.featuredDescription)
+            : current.featuredDescription,
+          packagingOptions: fill("packagingOptions", current.packagingOptions),
+          seoTitle: fill("seoTitle", current.seoTitle),
+          seoDescription: fill("seoDescription", current.seoDescription),
+          cuts: current.cuts.map((c, i) => ({ ...c, label: fill(`cut:${c.id || i}:label`, c.label) })),
+          specRows: currentSpecRows.map((r, i) => ({
+            ...r,
+            label: fill(`spec:${r.id || i}:label`, r.label),
+            value: fill(`spec:${r.id || i}:value`, r.value),
+          })),
+          exportImportance: fill("exportImportance", current.exportImportance),
+          nutritionBasis: fill("nutritionBasis", current.nutritionBasis),
+          nutritionNote: fill("nutritionNote", current.nutritionNote),
+          nutritionRows: (current.nutritionRows ?? []).map((r, i) => ({
+            ...r,
+            label: fill(`nut:${r.id || i}:label`, r.label),
+            amount: fill(`nut:${r.id || i}:amount`, r.amount),
+            dailyValue: fill(`nut:${r.id || i}:dailyValue`, r.dailyValue),
+          })),
+          attributes: current.attributes.map((a, i) => ({
+            ...a,
+            label: fill(`attr:${a.id || i}:label`, a.label),
+            values: a.values.map((v, j) => ({ ...v, label: fill(`attr:${a.id || i}:val:${v.id || j}`, v.label) })),
+          })),
+        };
       });
+
+      baselineRef.current[slug] = nextBaseline;
 
       setTranslateMsg({
         text: filledCount > 0
           ? (uiLang === "en"
-              ? `Translated ${filledCount} empty fields into missing languages. Review and click Save.`
-              : `تمت ترجمة ${filledCount} خانة فارغة لباقي اللغات — يمكنك المراجعة والتعديل ثم الضغط على حفظ.`)
+              ? `Updated ${filledCount} translations across languages. Review and click Save.`
+              : `تم تحديث ${filledCount} ترجمة عبر اللغات — يمكنك المراجعة والتعديل ثم الضغط على حفظ.`)
           : (uiLang === "en"
               ? "Translation service did not return new results. Please try again."
               : "تعذّر جلب ترجمات جديدة الآن. حاول مرة أخرى."),
@@ -685,7 +784,10 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
             <button type="button" className={styles.outline} disabled={translating} onClick={() => autoTranslateProduct(false)}>
               {translating
                 ? (uiLang === "en" ? "Translating…" : "جاري الترجمة…")
-                : (uiLang === "en" ? "Auto-Translate Missing" : "ترجمة الفارغة فقط")}
+                : (uiLang === "en" ? "Translate New & Edited" : "ترجمة الفارغة والمعدّلة")}
+            </button>
+            <button type="button" className={styles.outline} disabled={translating} onClick={() => autoTranslateProduct(true)}>
+              {uiLang === "en" ? "Re-translate All" : "إعادة ترجمة الكل"}
             </button>
             <a
               href={`/products/${product.category}/${product.slug}`}
