@@ -91,6 +91,12 @@
   border-radius: 50%;
   background: #fdfff9;
   color: var(--footer-background);
+  transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.social:hover {
+  background: var(--color-lime);
+  transform: translateY(-2px);
 }
 
 .mark {
@@ -128,6 +134,11 @@
   width: 2px;
   height: 2px;
   background: currentColor;
+}
+
+.social[data-network="tiktok"] .mark {
+  display: grid;
+  place-items: center;
 }
 
 .social[data-network="linkedin"] .mark {
