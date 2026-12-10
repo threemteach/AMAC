@@ -98,19 +98,4 @@ export async function ensureInitialData() {
       });
     }
   }
-
-  const certCount = await prisma.certificate.count();
-  if (certCount === 0) {
-    for (let i = 0; i < defaults.certificates.length; i++) {
-      const cert = defaults.certificates[i];
-      await prisma.certificate.create({
-        data: {
-          name: cert.name,
-          image: cert.image,
-          shape: cert.shape,
-          sortOrder: i,
-        },
-      });
-    }
-  }
 }

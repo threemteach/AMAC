@@ -11,6 +11,8 @@ const logoRepeats = 8;
 
 export function QualityConfidence({ locale }: { locale: Locale }) {
   const { qualityConfidence } = getHomeContent(locale);
+  const standards = qualityConfidence.standards.filter((standard) => Boolean(standard.image));
+  const repeats = Math.max(logoRepeats, Math.ceil(16 / Math.max(standards.length, 1)));
   return (
     <section
       id="quality-confidence"
@@ -23,20 +25,20 @@ export function QualityConfidence({ locale }: { locale: Locale }) {
       </h2>
       <p className={styles.description}>{qualityConfidence.description}</p>
 
-      {qualityConfidence.standards.length > 0 && <div className={styles.marquee} data-reveal>
+      {standards.length > 0 && <div className={styles.marquee} data-reveal>
         <div
           className={styles.track}
-          style={{ "--logo-repeats": logoRepeats } as CSSProperties}
+          style={{ "--logo-repeats": repeats } as CSSProperties}
         >
-          {Array.from({ length: logoRepeats }, (_, repeat) => (
+          {Array.from({ length: repeats }, (_, repeat) => (
             <ul
               className={styles.logos}
               key={repeat}
               aria-label={localeLabels[locale].standards}
               aria-hidden={repeat > 0}
             >
-              {qualityConfidence.standards.map((standard) => (
-                <li className={standard.shape === "seal" ? styles.seal : styles.wordmark} key={standard.name}>
+              {standards.map((standard, index) => (
+                <li className={standard.shape === "seal" ? styles.seal : styles.wordmark} key={`${standard.name}-${index}`}>
                   <Image
                     className={styles.logo}
                     src={standard.image}

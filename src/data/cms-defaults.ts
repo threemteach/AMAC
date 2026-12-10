@@ -62,9 +62,7 @@ export function getCmsDefaults(): CmsContent {
       hero: "/image.png", story: "/images/our-story-field.png",
       fruits: "/images/frozen-fruits.jpg", vegetables: "/images/frozen-vegetables.jpg", factory: "/images/frozen-fruits.jpg",
     },
-    certificates: home.qualityConfidence.standards.map(({ name, image, shape }) => ({
-      name, image, shape: shape === "seal" ? "seal" : "wordmark",
-    })),
+    certificates: [],
     contacts: {
       general: process.env.AMAC_GENERAL_EMAIL?.trim() || siteEmail, export: process.env.AMAC_EXPORT_EMAIL?.trim() || exportEmail, business: siteEmail,
       social: {
