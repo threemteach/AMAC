@@ -5,7 +5,7 @@ import type { CmsContent } from "@/types/cms";
 import type { CopyField } from "@/data/cms-options";
 import { contactCopy } from "@/data/contact";
 import { getBaseHomeContent } from "@/data/home-localized";
-import { siteEmail } from "@/config/site";
+import { exportEmail, siteEmail } from "@/config/site";
 import { seoCopy } from "@/data/seo";
 import { getBaseJournal } from "@/data/journal";
 import { languageNames, type Locale } from "@/i18n/config";
@@ -66,7 +66,7 @@ export function getCmsDefaults(): CmsContent {
       name, image, shape: shape === "seal" ? "seal" : "wordmark",
     })),
     contacts: {
-      general: process.env.AMAC_GENERAL_EMAIL?.trim() || siteEmail, export: process.env.AMAC_EXPORT_EMAIL?.trim() || siteEmail, business: siteEmail,
+      general: process.env.AMAC_GENERAL_EMAIL?.trim() || siteEmail, export: process.env.AMAC_EXPORT_EMAIL?.trim() || exportEmail, business: siteEmail,
       social: { Facebook: { url: "", email: "" }, Instagram: { url: "", email: "" }, LinkedIn: { url: "", email: "" } },
     },
     copy,

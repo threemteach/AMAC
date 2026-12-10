@@ -35,7 +35,6 @@ export function JournalPage({ locale, id }: { locale: Locale; id?: JournalArticl
             <Link data-text-link className={styles.back} href={journalPath(locale)}>
               <ArrowIcon direction="right" rtl={locale !== "ar"} /> {copy.back}
             </Link>
-            <p className={styles.eyebrow}>{copy.tag}</p>
             <h1 data-reveal>{article.title}</h1>
             <div className={styles.articlePhoto} data-reveal>
               <Image src={article.image} alt={article.imageAlt} fill sizes="(max-width: 850px) 92vw, 790px" preload />

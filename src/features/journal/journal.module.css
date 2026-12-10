@@ -9,8 +9,7 @@
   text-align: center;
 }
 
-.eyebrow,
-.tag {
+.eyebrow {
   margin: 0;
   color: #4f6649;
   font: 600 clamp(9px, 0.78vw, 12px)/1.4 var(--font-dm-sans);
