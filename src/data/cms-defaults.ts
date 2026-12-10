@@ -5,7 +5,7 @@ import type { CmsContent } from "@/types/cms";
 import type { CopyField } from "@/data/cms-options";
 import { contactCopy } from "@/data/contact";
 import { getBaseHomeContent } from "@/data/home-localized";
-import { exportEmail, siteEmail, siteSocialLinks } from "@/config/site";
+import { exportEmail, normalizeEmailTypo, siteEmail, siteSocialLinks } from "@/config/site";
 import { seoCopy } from "@/data/seo";
 import { getBaseJournal } from "@/data/journal";
 import { languageNames, type Locale } from "@/i18n/config";
@@ -64,7 +64,7 @@ export function getCmsDefaults(): CmsContent {
     },
     certificates: [],
     contacts: {
-      general: process.env.AMAC_GENERAL_EMAIL?.trim() || siteEmail, export: process.env.AMAC_EXPORT_EMAIL?.trim() || exportEmail, business: siteEmail,
+      general: process.env.AMAC_GENERAL_EMAIL?.trim() || siteEmail, export: normalizeEmailTypo(process.env.AMAC_EXPORT_EMAIL) || exportEmail, business: siteEmail,
       social: {
         Facebook: { url: siteSocialLinks.Facebook, email: "" },
         Instagram: { url: siteSocialLinks.Instagram, email: "" },

@@ -1,4 +1,4 @@
-import { exportEmail, siteEmail } from "@/config/site";
+import { exportEmail, normalizeEmailTypo, siteEmail } from "@/config/site";
 import type { CmsContent, LocalizedText } from "@/types/cms";
 import type { Locale } from "@/types/locale";
 
@@ -22,5 +22,5 @@ export function enquiryRecipient(kind: "general" | "export" | "product") {
   const contacts = getCms()?.contacts;
   const configured = kind === "general" ? contacts?.general : contacts?.export;
   const fallback = kind === "general" ? process.env.AMAC_GENERAL_EMAIL : process.env.AMAC_EXPORT_EMAIL;
-  return configured?.trim() || fallback?.trim() || (kind === "general" ? siteEmail : exportEmail);
+  return normalizeEmailTypo(configured) || normalizeEmailTypo(fallback) || (kind === "general" ? siteEmail : exportEmail);
 }

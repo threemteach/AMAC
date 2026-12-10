@@ -38,7 +38,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             <p className={styles.location}>{contentText(cms?.copy.footerLocation, locale, footerContent.location)}</p>
           </div>
 
-          <div className={styles.column}>
+          <div className={`${styles.column} ${styles.exploreColumn}`}>
             <h2>{footerContent.exploreHeading}</h2>
             <ul data-text-links className={styles.list}>
               <li><Link href={productsPath(locale)}>{productsLabel}</Link></li>
@@ -49,20 +49,19 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             </ul>
           </div>
 
-          <div className={styles.column}>
+          <div className={`${styles.column} ${styles.connectColumn}`}>
             <h2>{footerContent.contactHeading}</h2>
             <ul data-text-links className={styles.contacts}>
               <li><Link href={enquiryPath(locale, "general")}>{generalLabel}</Link>
-                {generalEmail && <a className={styles.address} href={"mailto:" + generalEmail}>{generalEmail}</a>}
+                {generalEmail && <a className={styles.address} dir="ltr" href={"mailto:" + generalEmail}>{generalEmail}</a>}
               </li>
               <li><Link href={enquiryPath(locale, "export")}>{exportLabel}</Link>
-                {exportEmail && <a className={styles.address} href={"mailto:" + exportEmail}>{exportEmail}</a>}
+                {exportEmail && <a className={styles.address} dir="ltr" href={"mailto:" + exportEmail}>{exportEmail}</a>}
               </li>
-              {contacts?.business && <li><a className={styles.address} href={"mailto:" + contacts.business}>{contacts.business}</a></li>}
             </ul>
           </div>
 
-          <div className={styles.column}>
+          <div className={`${styles.column} ${styles.socialColumn}`}>
             <h2>{footerContent.socialHeading}</h2>
             <ul className={styles.socials}>
               {footerContent.socials.map(({ name, mark }) => {
@@ -94,8 +93,8 @@ export function SiteFooter({ locale }: { locale: Locale }) {
 
         <div className={styles.bottom}>
           <p>{footerContent.copyright}</p>
-          <SiteCredit locale={locale} className={styles.credit} />
           <p>{contentText(cms?.copy.footerTagline, locale, footerContent.tagline)}</p>
+          <SiteCredit locale={locale} className={styles.credit} />
         </div>
       </div>
     </footer>

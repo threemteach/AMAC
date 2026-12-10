@@ -3,6 +3,11 @@ export const siteEmail = "info@amacgroup-eg.com";
 export const sitePhone = "+201025701310";
 export const siteFacebook = "https://www.facebook.com/amacgroup.eg";
 export const exportEmail = "exportation@amacgroup-eg.com";
+
+export function normalizeEmailTypo(value?: string | null) {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed.replace(/^exportaion@/i, "exportation@") : "";
+}
 export const siteWhatsAppNumber = "+20 10 00264168";
 export const siteWhatsAppDigits = "201000264168";
 export const siteSocialLinks = {

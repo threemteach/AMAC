@@ -81,10 +81,14 @@ const translatedFooters: Record<AdditionalLocale, FooterCopy> = {
   },
 };
 
-export const creditLabels: Record<Locale, string> = {
-  en: "Designed and developed by", ar: "تصميم وتنفيذ",
-  fr: "Conception et développement par", de: "Design und Entwicklung von",
-  it: "Design e sviluppo a cura di", ru: "Дизайн и разработка", es: "Diseño y desarrollo por",
+export const creditLabels: Record<Locale, [string, string]> = {
+  en: ["Designed &", "developed by"],
+  ar: ["تصميم", "وتطوير"],
+  fr: ["Conception &", "développement par"],
+  de: ["Design &", "Entwicklung von"],
+  it: ["Design &", "sviluppo a cura di"],
+  ru: ["Дизайн и", "разработка"],
+  es: ["Diseño y", "desarrollo por"],
 };
 
 export function getFooterContent(locale: Locale): typeof footerContent {
