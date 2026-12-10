@@ -1323,8 +1323,9 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [translating, setTranslating] = useState(false);
   const [translateMsg, setTranslateMsg] = useState<{ text: string; isError?: boolean } | null>(null);
+  const baselineRef = useRef<Record<string, Record<string, string>>>({});
   const article = selected ? entries.find((entry) => entry.slug === selected) : undefined;
-  const change = (patch: Partial<CmsArticle>) => article && onChange(article.slug, patch);
+  const change = (patch: EntryPatch<CmsArticle>) => article && onChange(article.slug, patch);
   const rawBody = article?.body[locale] ?? [];
   const body = rawBody.map(normalizeArticleBlock);
   const editBody = (next: ArticleBlock[]) => article && change({ body: { ...article.body, [locale]: next } });
@@ -1339,56 +1340,123 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
     editBody(body.map((item, i) => (i === index ? nextBlock : item)));
   const t = adminUiCopy[uiLang].records;
 
+  useEffect(() => {
+    setTranslateMsg(null);
+  }, [article?.slug]);
+
+  useEffect(() => {
+    if (!article || baselineRef.current[article.slug]) return;
+    const allLocales = Object.keys(languageNames) as Locale[];
+    const snapshot: Record<string, string> = {};
+    const localizedEntries: Array<[string, LocalizedText]> = [
+      ["title", article.title],
+      ["summary", article.summary],
+      ["imageAlt", article.imageAlt],
+      ["seoTitle", article.seoTitle],
+      ["seoDescription", article.seoDescription],
+    ];
+    for (const [key, field] of localizedEntries) {
+      for (const loc of allLocales) {
+        snapshot[`${key}:${loc}`] = field?.[loc]?.trim() || "";
+      }
+    }
+    for (const loc of allLocales) {
+      const blocks = (article.body[loc] ?? []).map(normalizeArticleBlock);
+      blocks.forEach((b, i) => {
+        snapshot[`block:${loc}:${i}:type`] = b.type;
+        snapshot[`block:${loc}:${i}:heading`] = b.type === "text" || b.type === "split" ? b.heading.trim() : "";
+        snapshot[`block:${loc}:${i}:body`] = b.type === "text" || b.type === "split" ? b.body.trim() : "";
+        snapshot[`block:${loc}:${i}:caption`] = b.type === "image" ? (b.caption?.trim() || "") : "";
+        snapshot[`block:${loc}:${i}:alt`] = b.type === "image" || b.type === "split" ? (b.alt?.trim() || "") : "";
+      });
+    }
+    baselineRef.current[article.slug] = snapshot;
+  }, [article]);
+
   async function autoTranslateArticle(overwrite = false) {
     if (!article || translating) return;
     setTranslateMsg(null);
     const allLocales = Object.keys(languageNames) as Locale[];
-    const targetLocales = allLocales.filter((loc) => loc !== locale);
+    const slug = article.slug;
+    const baselineMap = baselineRef.current[slug] ?? {};
 
-    const fields: LocalizedText[] = [
-      article.title,
-      article.summary,
-      article.imageAlt,
-      article.seoTitle,
-      article.seoDescription,
+    const textsBySource = new Map<Locale, Set<string>>();
+    const addText = (srcLocale: Locale, value: string) => {
+      if (!textsBySource.has(srcLocale)) textsBySource.set(srcLocale, new Set());
+      textsBySource.get(srcLocale)!.add(value);
+    };
+
+    const localizedEntries: Array<[string, LocalizedText]> = [
+      ["title", article.title],
+      ["summary", article.summary],
+      ["imageAlt", article.imageAlt],
+      ["seoTitle", article.seoTitle],
+      ["seoDescription", article.seoDescription],
     ];
 
-    const missingTexts = new Set<string>();
-    for (const field of fields) {
-      const src = field?.[locale]?.trim();
+    const fieldPlan = new Map<string, { srcLocale: Locale; forceField: boolean }>();
+    for (const [key, field] of localizedEntries) {
+      const srcLocale = pickSourceLocale(field, locale, allLocales, !overwrite);
+      if (!srcLocale) continue;
+      const src = field?.[srcLocale]?.trim();
       if (!src) continue;
-      if (overwrite || targetLocales.some((tl) => !field?.[tl]?.trim())) {
-        missingTexts.add(src);
+      const targetLocales = allLocales.filter((loc) => loc !== srcLocale);
+      const baseline = baselineMap[`${key}:${srcLocale}`];
+      const isEdited = srcLocale === locale && baseline !== undefined && src !== baseline;
+      const hasMissing = targetLocales.some((tl) => !field?.[tl]?.trim());
+      if (overwrite || isEdited || hasMissing) {
+        addText(srcLocale, src);
+        fieldPlan.set(key, { srcLocale, forceField: overwrite || isEdited });
       }
     }
 
-    for (let i = 0; i < body.length; i++) {
-      const block = body[i];
-      for (const tl of targetLocales) {
-        const targetBlocks = (article.body[tl] ?? []).map(normalizeArticleBlock);
-        const tb = targetBlocks[i];
+    let bodySrcLocale: Locale | null = body.length > 0 ? locale : null;
+    if (!bodySrcLocale && !overwrite) {
+      for (const candidate of ["en", "ar", ...allLocales] as Locale[]) {
+        if ((article.body[candidate] ?? []).length > 0) {
+          bodySrcLocale = candidate;
+          break;
+        }
+      }
+    }
+    const sourceBody = bodySrcLocale ? (article.body[bodySrcLocale] ?? []).map(normalizeArticleBlock) : [];
+    const blockPlans: Array<{ heading?: boolean; body?: boolean; caption?: boolean; alt?: boolean }> = [];
+
+    if (bodySrcLocale && sourceBody.length > 0) {
+      const bodyTargets = allLocales.filter((loc) => loc !== bodySrcLocale);
+      for (let i = 0; i < sourceBody.length; i++) {
+        const block = sourceBody[i];
+        const plan: { heading?: boolean; body?: boolean; caption?: boolean; alt?: boolean } = {};
+        const checkProp = (prop: "heading" | "body" | "caption" | "alt", srcVal: string, getTargetVal: (tb: ArticleBlock | undefined) => string) => {
+          if (!srcVal) return;
+          const baseKey = `block:${bodySrcLocale}:${i}:${prop}`;
+          const baseline = baselineMap[baseKey];
+          const isEdited = bodySrcLocale === locale && baseline !== undefined && srcVal !== baseline;
+          const hasMissing = bodyTargets.some((tl) => {
+            const tb = (article.body[tl] ?? []).map(normalizeArticleBlock)[i];
+            return !tb || tb.type !== block.type || !getTargetVal(tb);
+          });
+          if (overwrite || isEdited || hasMissing) {
+            addText(bodySrcLocale!, srcVal);
+            plan[prop] = overwrite || isEdited;
+          }
+        };
+
         if (block.type === "text" || block.type === "split") {
-          const sh = block.heading.trim();
-          const sb = block.body.trim();
-          const th = tb && (tb.type === "text" || tb.type === "split") ? tb.heading.trim() : "";
-          const tbText = tb && (tb.type === "text" || tb.type === "split") ? tb.body.trim() : "";
-          if (sh && (overwrite || !th)) missingTexts.add(sh);
-          if (sb && (overwrite || !tbText)) missingTexts.add(sb);
+          checkProp("heading", block.heading.trim(), (tb) => (tb && (tb.type === "text" || tb.type === "split") ? tb.heading.trim() : ""));
+          checkProp("body", block.body.trim(), (tb) => (tb && (tb.type === "text" || tb.type === "split") ? tb.body.trim() : ""));
         }
         if (block.type === "image") {
-          const sc = block.caption?.trim() || "";
-          const tc = tb?.type === "image" ? tb.caption?.trim() || "" : "";
-          if (sc && (overwrite || !tc)) missingTexts.add(sc);
+          checkProp("caption", block.caption?.trim() || "", (tb) => (tb?.type === "image" ? tb.caption?.trim() || "" : ""));
         }
         if (block.type === "image" || block.type === "split") {
-          const sa = block.alt?.trim() || "";
-          const ta = tb && (tb.type === "image" || tb.type === "split") ? tb.alt?.trim() || "" : "";
-          if (sa && (overwrite || !ta)) missingTexts.add(sa);
+          checkProp("alt", block.alt?.trim() || "", (tb) => (tb && (tb.type === "image" || tb.type === "split") ? tb.alt?.trim() || "" : ""));
         }
+        blockPlans[i] = plan;
       }
     }
 
-    if (missingTexts.size === 0) {
+    if (textsBySource.size === 0) {
       setTranslateMsg({
         text: uiLang === "en"
           ? "All filled fields already have translations in every language."
@@ -1399,97 +1467,149 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
 
     setTranslating(true);
     try {
-      const res = await fetch("/api/admin/translate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          sourceLocale: locale,
-          targetLocales,
-          texts: [...missingTexts],
-        }),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || "Translation failed.");
+      const translationsBySource: Partial<Record<Locale, Record<string, Record<string, string>>>> = {};
+      const CHUNK_SIZE = 40;
+
+      for (const [srcLocale, textSet] of textsBySource.entries()) {
+        const allTexts = [...textSet];
+        const targetLocales = allLocales.filter((loc) => loc !== srcLocale);
+        const merged: Record<string, Record<string, string>> = {};
+
+        for (let i = 0; i < allTexts.length; i += CHUNK_SIZE) {
+          const batch = allTexts.slice(i, i + CHUNK_SIZE);
+          const res = await fetch("/api/admin/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              sourceLocale: srcLocale,
+              targetLocales,
+              texts: batch,
+            }),
+          });
+          if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            throw new Error(data.error || "Translation failed.");
+          }
+          const { translations } = (await res.json()) as { translations: Record<string, Record<string, string>> };
+          for (const tl of targetLocales) {
+            if (!merged[tl]) merged[tl] = {};
+            Object.assign(merged[tl], translations[tl] ?? {});
+          }
+        }
+
+        translationsBySource[srcLocale] = merged;
       }
-      const { translations } = (await res.json()) as { translations: Record<string, Record<string, string>> };
 
       let filledCount = 0;
-      const fill = (field: LocalizedText | undefined): LocalizedText => {
+      const nextBaseline = { ...(baselineRef.current[slug] ?? {}) };
+
+      const fill = (key: string, field: LocalizedText | undefined): LocalizedText => {
         const current = { ...(field ?? {}) };
-        const src = current[locale]?.trim();
+        const plan = fieldPlan.get(key);
+        if (!plan) return current;
+        const { srcLocale, forceField } = plan;
+        const src = current[srcLocale]?.trim();
         if (!src) return current;
-        for (const tl of targetLocales) {
-          if (overwrite || !current[tl]?.trim()) {
-            const translated = translations[tl]?.[src];
+
+        let updated = false;
+        for (const tl of allLocales) {
+          if (tl === srcLocale) continue;
+          if (forceField || !current[tl]?.trim()) {
+            const translated = translationsBySource[srcLocale]?.[tl]?.[src];
             if (translated) {
               current[tl] = translated;
+              nextBaseline[`${key}:${tl}`] = translated.trim();
               filledCount += 1;
+              updated = true;
             }
           }
+        }
+        if (updated) {
+          nextBaseline[`${key}:${srcLocale}`] = src;
         }
         return current;
       };
 
-      const tr = (tl: Locale, srcText: string | undefined, existingText: string | undefined) => {
-        const cleanSrc = srcText?.trim();
-        const cleanExisting = existingText?.trim();
-        if (!overwrite && cleanExisting) return cleanExisting;
-        if (!cleanSrc) return "";
-        const translated = translations[tl]?.[cleanSrc];
-        if (translated) {
-          filledCount += 1;
-          return translated;
-        }
-        return cleanExisting || cleanSrc;
-      };
-
-      const nextBody = { ...article.body };
-      if (body.length > 0) {
-        for (const tl of targetLocales) {
-          const currentBlocks = (article.body[tl] ?? []).map(normalizeArticleBlock);
-          nextBody[tl] = body.map((block, i): ArticleBlock => {
-            const existing = currentBlocks[i];
-            if (block.type === "text") {
-              const ex = existing?.type === "text" ? existing : undefined;
-              return { type: "text", heading: tr(tl, block.heading, ex?.heading), body: tr(tl, block.body, ex?.body) };
-            }
-            if (block.type === "image") {
-              const ex = existing?.type === "image" ? existing : undefined;
-              return {
-                type: "image",
-                image: block.image,
-                caption: tr(tl, block.caption, ex?.caption),
-                alt: tr(tl, block.alt, ex?.alt),
-              };
-            }
-            const ex = existing?.type === "split" ? existing : undefined;
-            return {
-              type: "split",
-              heading: tr(tl, block.heading, ex?.heading),
-              body: tr(tl, block.body, ex?.body),
-              image: block.image,
-              alt: tr(tl, block.alt, ex?.alt),
-              mediaSide: block.mediaSide,
+      change((current) => {
+        const nextBody = { ...current.body };
+        if (bodySrcLocale) {
+          const curSourceBody = (current.body[bodySrcLocale] ?? []).map(normalizeArticleBlock);
+          if (curSourceBody.length > 0) {
+            const tr = (
+              tl: Locale,
+              idx: number,
+              prop: "heading" | "body" | "caption" | "alt",
+              srcText: string | undefined,
+              existingText: string | undefined,
+            ) => {
+              const cleanSrc = srcText?.trim() || "";
+              const cleanExisting = existingText?.trim() || "";
+              const force = Boolean(blockPlans[idx]?.[prop]);
+              if (!force && cleanExisting) return cleanExisting;
+              if (!cleanSrc) return "";
+              const translated = translationsBySource[bodySrcLocale]?.[tl]?.[cleanSrc];
+              if (translated) {
+                nextBaseline[`block:${tl}:${idx}:${prop}`] = translated.trim();
+                nextBaseline[`block:${bodySrcLocale}:${idx}:${prop}`] = cleanSrc;
+                filledCount += 1;
+                return translated;
+              }
+              return cleanExisting || cleanSrc;
             };
-          });
-        }
-      }
 
-      change({
-        title: fill(article.title),
-        summary: fill(article.summary),
-        imageAlt: fill(article.imageAlt),
-        seoTitle: fill(article.seoTitle),
-        seoDescription: fill(article.seoDescription),
-        body: nextBody,
+            for (const tl of allLocales) {
+              if (tl === bodySrcLocale) continue;
+              const currentBlocks = (current.body[tl] ?? []).map(normalizeArticleBlock);
+              nextBody[tl] = curSourceBody.map((block, i): ArticleBlock => {
+                const existing = currentBlocks[i];
+                if (block.type === "text") {
+                  const ex = existing?.type === "text" ? existing : undefined;
+                  return {
+                    type: "text",
+                    heading: tr(tl, i, "heading", block.heading, ex?.heading),
+                    body: tr(tl, i, "body", block.body, ex?.body),
+                  };
+                }
+                if (block.type === "image") {
+                  const ex = existing?.type === "image" ? existing : undefined;
+                  return {
+                    type: "image",
+                    image: block.image,
+                    caption: tr(tl, i, "caption", block.caption, ex?.caption),
+                    alt: tr(tl, i, "alt", block.alt, ex?.alt),
+                  };
+                }
+                const ex = existing?.type === "split" ? existing : undefined;
+                return {
+                  type: "split",
+                  heading: tr(tl, i, "heading", block.heading, ex?.heading),
+                  body: tr(tl, i, "body", block.body, ex?.body),
+                  image: block.image,
+                  alt: tr(tl, i, "alt", block.alt, ex?.alt),
+                  mediaSide: block.mediaSide,
+                };
+              });
+            }
+          }
+        }
+
+        return {
+          title: fill("title", current.title),
+          summary: fill("summary", current.summary),
+          imageAlt: fill("imageAlt", current.imageAlt),
+          seoTitle: fill("seoTitle", current.seoTitle),
+          seoDescription: fill("seoDescription", current.seoDescription),
+          body: nextBody,
+        };
       });
+
+      baselineRef.current[slug] = nextBaseline;
 
       setTranslateMsg({
         text: filledCount > 0
           ? (uiLang === "en"
-              ? `Translated ${filledCount} empty fields into missing languages. Review and click Save.`
-              : `تمت ترجمة ${filledCount} خانة فارغة لباقي اللغات — يمكنك المراجعة والتعديل ثم الضغط على حفظ.`)
+              ? `Updated ${filledCount} translations across languages. Review and click Save.`
+              : `تم تحديث ${filledCount} ترجمة عبر اللغات — يمكنك المراجعة والتعديل ثم الضغط على حفظ.`)
           : (uiLang === "en"
               ? "Translation service did not return new results. Please try again."
               : "تعذّر جلب ترجمات جديدة الآن. حاول مرة أخرى."),
@@ -1599,7 +1719,10 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
             <button type="button" className={styles.outline} disabled={translating} onClick={() => autoTranslateArticle(false)}>
               {translating
                 ? (uiLang === "en" ? "Translating…" : "جاري الترجمة…")
-                : (uiLang === "en" ? "Auto-Translate Missing" : "ترجمة الفارغة فقط")}
+                : (uiLang === "en" ? "Translate New & Edited" : "ترجمة الفارغة والمعدّلة")}
+            </button>
+            <button type="button" className={styles.outline} disabled={translating} onClick={() => autoTranslateArticle(true)}>
+              {uiLang === "en" ? "Re-translate All" : "إعادة ترجمة الكل"}
             </button>
             {article.published && (
               <a
