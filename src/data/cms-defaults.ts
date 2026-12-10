@@ -59,7 +59,7 @@ export function getCmsDefaults(): CmsContent {
   return {
     revision: 0,
     media: {
-      hero: "/images/farm.png", story: "/images/our-story-field.png",
+      hero: "/image.png", story: "/images/our-story-field.png",
       fruits: "/images/frozen-fruits.jpg", vegetables: "/images/frozen-vegetables.jpg", factory: "/images/frozen-fruits.jpg",
     },
     certificates: home.qualityConfidence.standards.map(({ name, image, shape }) => ({

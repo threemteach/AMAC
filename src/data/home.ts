@@ -1,4 +1,4 @@
-import farmImage from "../../public/images/farm.png";
+import heroImage from "../../public/image.png";
 import fruitsImage from "../../public/images/frozen-fruits.jpg";
 import vegetablesImage from "../../public/images/frozen-vegetables.jpg";
 import strawberriesImage from "../../public/images/frozen-strawberries.png";
@@ -20,7 +20,7 @@ export const homeContent = {
     quoteLabel: "Request a quote",
   },
   hero: {
-    image: farmImage,
+    image: heroImage,
     eyebrow: "Egyptian roots. Global reach.",
     heading: ["Nature’s finest. Preserved.", "For the world."],
     description: [
