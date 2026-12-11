@@ -93,24 +93,28 @@ async function translateBatchViaGemini(
     `Input texts: ${JSON.stringify(texts)}`,
   ].join("\n");
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.1 },
-      }),
-      signal: AbortSignal.timeout(20000),
-    },
-  );
-  if (!res.ok) return null;
-  const data = (await res.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
-  const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!raw) return null;
-  const parsed = JSON.parse(raw) as Record<string, Record<string, string>>;
-  return parsed && typeof parsed === "object" ? parsed : null;
+  for (const model of ["gemini-2.5-flash", "gemini-2.0-flash"]) {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.1 },
+        }),
+        signal: AbortSignal.timeout(20000),
+      },
+    );
+    if (!res.ok) continue;
+    const data = (await res.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
+    const raw = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    if (!raw) continue;
+    const cleaned = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+    const parsed = JSON.parse(cleaned) as Record<string, Record<string, string>>;
+    if (parsed && typeof parsed === "object") return parsed;
+  }
+  return null;
 }
 
 async function translateSegment(
@@ -224,6 +228,7 @@ export async function POST(request: Request) {
     const translations: Record<string, Record<string, string>> = {};
     for (const tl of targets) translations[tl] = {};
 
+    let usedGemini = false;
     try {
       const geminiResult = await translateBatchViaGemini(uniqueTexts, sourceLocale, targets);
       if (geminiResult) {
@@ -233,6 +238,7 @@ export async function POST(request: Request) {
             if (val) {
               translations[tl][text] = val;
               cacheSet(`${sourceLocale}->${tl}:${text}`, val);
+              usedGemini = true;
             }
           }
         }
@@ -281,7 +287,10 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json({ translations });
+    return NextResponse.json({
+      translations,
+      provider: usedGemini ? "gemini" : translatedCount > 0 ? "fallback" : "none",
+    });
   } catch (error) {
     console.error("[translate POST] Error:", error);
     return NextResponse.json({ error: "Translation service failed. Please try again." }, { status: 500 });
