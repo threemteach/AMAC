@@ -81,9 +81,9 @@ async function translateBatchViaGemini(
   texts: string[],
   sl: string,
   targets: Locale[],
-): Promise<Record<string, Record<string, string>> | null> {
+): Promise<{ result: Record<string, Record<string, string>> | null; error?: string }> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return null;
+  if (!apiKey) return { result: null, error: "GEMINI_API_KEY is not set on server" };
 
   const targetList = targets.map((t) => `${t} (${languageNames[t]})`).join(", ");
   const prompt = [
@@ -93,6 +93,7 @@ async function translateBatchViaGemini(
     `Input texts: ${JSON.stringify(texts)}`,
   ].join("\n");
 
+  let lastError = "";
   for (const model of ["gemini-2.5-flash", "gemini-2.0-flash"]) {
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -106,15 +107,22 @@ async function translateBatchViaGemini(
         signal: AbortSignal.timeout(20000),
       },
     );
-    if (!res.ok) continue;
+    if (!res.ok) {
+      const errJson = await res.json().catch(() => null) as { error?: { message?: string } } | null;
+      lastError = `${model}: HTTP ${res.status}${errJson?.error?.message ? ` - ${errJson.error.message}` : ""}`;
+      continue;
+    }
     const data = (await res.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
     const raw = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-    if (!raw) continue;
+    if (!raw) {
+      lastError = `${model}: Empty response`;
+      continue;
+    }
     const cleaned = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
     const parsed = JSON.parse(cleaned) as Record<string, Record<string, string>>;
-    if (parsed && typeof parsed === "object") return parsed;
+    if (parsed && typeof parsed === "object") return { result: parsed };
   }
-  return null;
+  return { result: null, error: lastError || "Gemini failed" };
 }
 
 async function translateSegment(
@@ -229,35 +237,42 @@ export async function POST(request: Request) {
     for (const tl of targets) translations[tl] = {};
 
     let usedGemini = false;
+    let geminiError = "";
+    let externalCount = 0;
     try {
-      const geminiResult = await translateBatchViaGemini(uniqueTexts, sourceLocale, targets);
-      if (geminiResult) {
+      const gemini = await translateBatchViaGemini(uniqueTexts, sourceLocale, targets);
+      if (gemini.error) geminiError = gemini.error;
+      if (gemini.result) {
         for (const tl of targets) {
           for (const text of uniqueTexts) {
-            const val = geminiResult[tl]?.[text]?.trim();
+            const val = gemini.result[tl]?.[text]?.trim();
             if (val) {
               translations[tl][text] = val;
               cacheSet(`${sourceLocale}->${tl}:${text}`, val);
               usedGemini = true;
+              externalCount += 1;
             }
           }
         }
       }
-    } catch {
-      // Fall back to Google / MyMemory for any missing entries.
+    } catch (err) {
+      geminiError = err instanceof Error ? err.message : "Gemini error";
     }
 
     const tasks: Array<{ tl: Locale; text: string }> = [];
+    let hasNonGlossaryTasks = false;
     for (const tl of targets) {
       for (const text of uniqueTexts) {
         if (!translations[tl][text]) {
           tasks.push({ tl, text });
+          if (!DOMAIN_GLOSSARY[text.toLowerCase()]?.[tl]) {
+            hasNonGlossaryTasks = true;
+          }
         }
       }
     }
 
     const state = { rateLimited: false };
-    let translatedCount = Object.values(translations).reduce((sum, map) => sum + Object.keys(map).length, 0);
 
     const CONCURRENCY = 2;
     for (let i = 0; i < tasks.length; i += CONCURRENCY) {
@@ -266,13 +281,14 @@ export async function POST(request: Request) {
         batch.map(async ({ tl, text }) => ({
           tl,
           text,
+          isGlossary: Boolean(DOMAIN_GLOSSARY[text.toLowerCase()]?.[tl]),
           out: await translateSingle(text, sourceLocale, tl, state),
         })),
       );
-      for (const { tl, text, out } of results) {
+      for (const { tl, text, isGlossary, out } of results) {
         if (out) {
           translations[tl][text] = out;
-          translatedCount += 1;
+          if (!isGlossary) externalCount += 1;
         }
       }
       if (i + CONCURRENCY < tasks.length) {
@@ -280,16 +296,18 @@ export async function POST(request: Request) {
       }
     }
 
-    if (translatedCount === 0 && state.rateLimited) {
+    if (externalCount === 0 && hasNonGlossaryTasks) {
       return NextResponse.json(
-        { error: "تم تجاوز حد الترجمة المجانية مؤقتاً (429). انتظر قليلاً ثم أعد المحاولة." },
+        {
+          error: `تعذّرت الترجمة التلقائية للنصوص الجديدة (${geminiError || (state.rateLimited ? "تم تجاوز حد الترجمة المجانية مؤقتاً 429" : "فشلت كل خدمات الترجمة")}).`,
+        },
         { status: 503 },
       );
     }
 
     return NextResponse.json({
       translations,
-      provider: usedGemini ? "gemini" : translatedCount > 0 ? "fallback" : "none",
+      provider: usedGemini ? "gemini" : externalCount > 0 ? "fallback" : "glossary",
     });
   } catch (error) {
     console.error("[translate POST] Error:", error);
