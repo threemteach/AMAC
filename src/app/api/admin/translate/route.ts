@@ -104,7 +104,7 @@ async function translateBatchViaGemini(
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: { responseMimeType: "application/json", temperature: 0.1 },
         }),
-        signal: AbortSignal.timeout(20000),
+        signal: AbortSignal.timeout(55000),
       },
     );
     if (!res.ok) {

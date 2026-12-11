@@ -606,7 +606,7 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
     setTranslating(true);
     try {
       const translationsBySource: Partial<Record<Locale, Record<string, Record<string, string>>>> = {};
-      const CHUNK_SIZE = 40;
+      const CHUNK_SIZE = 10;
 
       for (const [srcLocale, textSet] of textsBySource.entries()) {
         const allTexts = [...textSet];
@@ -1469,7 +1469,7 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
     setTranslating(true);
     try {
       const translationsBySource: Partial<Record<Locale, Record<string, Record<string, string>>>> = {};
-      const CHUNK_SIZE = 40;
+      const CHUNK_SIZE = 10;
 
       for (const [srcLocale, textSet] of textsBySource.entries()) {
         const allTexts = [...textSet];
