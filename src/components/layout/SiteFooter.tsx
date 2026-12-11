@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { siteSocialLinks } from "@/config/site";
 import { productsPath } from "@/i18n/config";
 import { enquiryPath } from "@/i18n/config";
 import { contentText, enquiryRecipient, getCms, lines } from "@/services/content.service";
@@ -37,7 +38,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             <p className={styles.location}>{contentText(cms?.copy.footerLocation, locale, footerContent.location)}</p>
           </div>
 
-          <div className={styles.column}>
+          <div className={`${styles.column} ${styles.exploreColumn}`}>
             <h2>{footerContent.exploreHeading}</h2>
             <ul data-text-links className={styles.list}>
               <li><Link href={productsPath(locale)}>{productsLabel}</Link></li>
@@ -48,32 +49,42 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             </ul>
           </div>
 
-          <div className={styles.column}>
+          <div className={`${styles.column} ${styles.connectColumn}`}>
             <h2>{footerContent.contactHeading}</h2>
             <ul data-text-links className={styles.contacts}>
               <li><Link href={enquiryPath(locale, "general")}>{generalLabel}</Link>
-                {generalEmail && <a className={styles.address} href={"mailto:" + generalEmail}>{generalEmail}</a>}
+                {generalEmail && <a className={styles.address} dir="ltr" href={"mailto:" + generalEmail}>{generalEmail}</a>}
               </li>
               <li><Link href={enquiryPath(locale, "export")}>{exportLabel}</Link>
-                {exportEmail && <a className={styles.address} href={"mailto:" + exportEmail}>{exportEmail}</a>}
+                {exportEmail && <a className={styles.address} dir="ltr" href={"mailto:" + exportEmail}>{exportEmail}</a>}
               </li>
-              {contacts?.business && <li><a className={styles.address} href={"mailto:" + contacts.business}>{contacts.business}</a></li>}
             </ul>
           </div>
 
-          <div className={styles.column}>
+          <div className={`${styles.column} ${styles.socialColumn}`}>
             <h2>{footerContent.socialHeading}</h2>
             <ul className={styles.socials}>
               {footerContent.socials.map(({ name, mark }) => {
                 const social = contacts?.social[name as keyof typeof contacts.social];
-                const badge = <><span className={styles.srOnly}>{name}</span><span aria-hidden="true" className={styles.mark}>{mark}</span></>;
-                const href = social?.url || (social?.email && "mailto:" + social.email);
-                const attributes = { className: styles.social, "data-network": name.toLowerCase() };
+                const fallbackUrl = siteSocialLinks[name as keyof typeof siteSocialLinks];
+                const icon = name === "TikTok" ? (
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.02-.07Z" />
+                  </svg>
+                ) : mark;
+                const badge = <><span className={styles.srOnly}>{name}</span><span aria-hidden="true" className={styles.mark}>{icon}</span></>;
+                const href = social?.url || fallbackUrl || (social?.email && "mailto:" + social.email);
+                const isExternal = Boolean(href && href.startsWith("http"));
+                const attributes = {
+                  className: styles.social,
+                  "data-network": name.toLowerCase(),
+                  ...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {}),
+                };
                 return <li key={name}>{href ? <a href={href} {...attributes}>{badge}</a> : <span {...attributes}>{badge}</span>}</li>;
               })}
             </ul>
             {contacts && <ul data-text-links className={styles.list}>
-              {Object.entries(contacts.social).flatMap(([name, social]) => social.email && social.url ? [
+              {Object.entries(contacts.social).flatMap(([name, social]) => social?.email && social?.url ? [
                 <li key={name}><a className={styles.address} href={"mailto:" + social.email}>{social.email}</a></li>,
               ] : [])}
             </ul>}
@@ -82,8 +93,8 @@ export function SiteFooter({ locale }: { locale: Locale }) {
 
         <div className={styles.bottom}>
           <p>{footerContent.copyright}</p>
-          <SiteCredit locale={locale} className={styles.credit} />
           <p>{contentText(cms?.copy.footerTagline, locale, footerContent.tagline)}</p>
+          <SiteCredit locale={locale} className={styles.credit} />
         </div>
       </div>
     </footer>

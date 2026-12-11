@@ -7,7 +7,7 @@ type ArticleCopy = { title: string; sections: [string, string][] };
 export type JournalCopy = {
   title: string; intro: string; heading: string;
   all: string; company: string; season: string; sort: string; featured: string;
-  tag: string; summary: string; read: string; more: string; back: string;
+  summary: string; read: string; more: string; back: string;
   articles: [ArticleCopy, ArticleCopy, ArticleCopy];
 };
 
@@ -21,7 +21,6 @@ const journalCopy: Record<Locale, JournalCopy> = {
     season: "Season",
     sort: "Sort articles",
     featured: "Featured",
-    tag: "Product notes / Demo editorial",
     summary: "A closer look at products and supply.",
     read: "Read the article",
     more: "Load more articles",
@@ -77,7 +76,6 @@ const journalCopy: Record<Locale, JournalCopy> = {
     season: "الموسم",
     sort: "ترتيب المقالات",
     featured: "مختارات",
-    tag: "ملاحظات عن المنتجات / محتوى تجريبي",
     summary: "نظرة أقرب على المنتجات والتوريد.",
     read: "اقرأ المقال",
     more: "عرض المزيد من المقالات",
@@ -133,7 +131,6 @@ const journalCopy: Record<Locale, JournalCopy> = {
     season: "Saison",
     sort: "Trier les articles",
     featured: "À la une",
-    tag: "Notes produits / Éditorial de démonstration",
     summary: "Un regard sur les produits et l’approvisionnement.",
     read: "Lire l’article",
     more: "Charger plus d’articles",
@@ -189,7 +186,6 @@ const journalCopy: Record<Locale, JournalCopy> = {
     season: "Saison",
     sort: "Artikel sortieren",
     featured: "Empfohlen",
-    tag: "Produktnotizen / Beispielredaktion",
     summary: "Ein genauerer Blick auf Produkte und Beschaffung.",
     read: "Artikel lesen",
     more: "Weitere Artikel laden",
@@ -245,7 +241,6 @@ const journalCopy: Record<Locale, JournalCopy> = {
     season: "Stagione",
     sort: "Ordina gli articoli",
     featured: "In evidenza",
-    tag: "Note sui prodotti / Articolo dimostrativo",
     summary: "Uno sguardo ai prodotti e all’approvvigionamento.",
     read: "Leggi l’articolo",
     more: "Carica altri articoli",
@@ -301,7 +296,6 @@ const journalCopy: Record<Locale, JournalCopy> = {
     season: "Сезон",
     sort: "Сортировать статьи",
     featured: "Рекомендуемые",
-    tag: "Заметки о продукции / Пример статьи",
     summary: "Подробнее о продукции и поставках.",
     read: "Читать статью",
     more: "Загрузить ещё статьи",
@@ -357,7 +351,6 @@ const journalCopy: Record<Locale, JournalCopy> = {
     season: "Temporada",
     sort: "Ordenar artículos",
     featured: "Destacados",
-    tag: "Notas de producto / Editorial de muestra",
     summary: "Una mirada a los productos y al suministro.",
     read: "Leer el artículo",
     more: "Cargar más artículos",

@@ -11,7 +11,7 @@ const translatedName = localized.refine((value) => Boolean(value.en), "An Englis
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(75);
 const image = z.union([
   z.literal(""),
-  z.string().regex(/^\/images\/[\w./-]+\.(?:webp|png|jpe?g|avif)$/i).refine((path) => !path.split("/").includes("..")),
+  z.string().regex(/^\/(?:[\w-]+\/)*[\w.-]+\.(?:webp|png|jpe?g|avif|svg)$/i).refine((path) => !path.split("/").includes("..")),
   z.string().regex(/^\/(?:api\/)?media\/(?:(?:products|articles|certificates)\/)?[a-f0-9]{64}\.webp$/),
   z.string().startsWith("blob:"),
   z.string().startsWith("data:image/"),
@@ -104,7 +104,10 @@ export const cmsSchema = z.object({
   contacts: z.object({
     general: email, export: email, business: email,
     social: z.object({
-      Facebook: z.object({ url, email }), Instagram: z.object({ url, email }), LinkedIn: z.object({ url, email }),
+      Facebook: z.object({ url, email }),
+      Instagram: z.object({ url, email }),
+      TikTok: z.object({ url, email }).optional(),
+      LinkedIn: z.object({ url, email }),
     }),
   }),
   copy: z.partialRecord(z.enum(Object.keys(copyFields) as (keyof typeof copyFields)[]), localized),

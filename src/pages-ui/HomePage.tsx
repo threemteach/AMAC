@@ -2,7 +2,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { MotionReveal } from "@/components/ui/MotionReveal";
 import { StructuredData } from "@/components/ui/StructuredData";
-import { absoluteSiteUrl, siteEmail, siteFacebook, siteLogo, siteName, sitePhone } from "@/config/site";
+import { absoluteSiteUrl, siteEmail, siteFacebook, siteLogo, siteName, sitePhone, siteSocialLinks } from "@/config/site";
 import { getCatalog } from "@/data/catalog";
 import { seoCopy } from "@/data/seo";
 import { ConsideredJourney } from "@/features/home/considered-journey";
@@ -24,7 +24,8 @@ export function HomePage({ locale }: { locale: Locale }) {
   const socialUrls = [
     ...new Set([
       siteFacebook,
-      ...(contacts ? Object.values(contacts.social).map((entry) => entry.url?.trim()).filter(Boolean) : []),
+      ...Object.values(siteSocialLinks),
+      ...(contacts ? Object.values(contacts.social).map((entry) => entry?.url?.trim()).filter(Boolean) : []),
     ]),
   ];
   const catalog = getCatalog("en").products.slice(0, 8);

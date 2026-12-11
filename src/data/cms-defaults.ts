@@ -5,7 +5,7 @@ import type { CmsContent } from "@/types/cms";
 import type { CopyField } from "@/data/cms-options";
 import { contactCopy } from "@/data/contact";
 import { getBaseHomeContent } from "@/data/home-localized";
-import { siteEmail, siteFacebook } from "@/config/site";
+import { exportEmail, normalizeEmailTypo, siteEmail, siteSocialLinks } from "@/config/site";
 import { seoCopy } from "@/data/seo";
 import { getBaseJournal } from "@/data/journal";
 import { languageNames, type Locale } from "@/i18n/config";
@@ -59,15 +59,18 @@ export function getCmsDefaults(): CmsContent {
   return {
     revision: 0,
     media: {
-      hero: "/images/farm.png", story: "/images/our-story-field.png",
+      hero: "/image.png", story: "/images/our-story-field.png",
       fruits: "/images/frozen-fruits.jpg", vegetables: "/images/frozen-vegetables.jpg", factory: "/images/frozen-fruits.jpg",
     },
-    certificates: home.qualityConfidence.standards.map(({ name, image, shape }) => ({
-      name, image, shape: shape === "seal" ? "seal" : "wordmark",
-    })),
+    certificates: [],
     contacts: {
-      general: process.env.AMAC_GENERAL_EMAIL?.trim() || siteEmail, export: process.env.AMAC_EXPORT_EMAIL?.trim() || siteEmail, business: siteEmail,
-      social: { Facebook: { url: siteFacebook, email: "" }, Instagram: { url: "", email: "" }, LinkedIn: { url: "", email: "" } },
+      general: process.env.AMAC_GENERAL_EMAIL?.trim() || siteEmail, export: normalizeEmailTypo(process.env.AMAC_EXPORT_EMAIL) || exportEmail, business: siteEmail,
+      social: {
+        Facebook: { url: siteSocialLinks.Facebook, email: "" },
+        Instagram: { url: siteSocialLinks.Instagram, email: "" },
+        TikTok: { url: siteSocialLinks.TikTok, email: "" },
+        LinkedIn: { url: siteSocialLinks.LinkedIn, email: "" },
+      },
     },
     copy,
     blocks: {

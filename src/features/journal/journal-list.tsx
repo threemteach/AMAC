@@ -46,7 +46,6 @@ export function JournalList({ locale, journal }: { locale: Locale; journal: Retu
                 <Image src={article.image} alt={article.imageAlt} fill sizes="(max-width: 600px) 92vw, (max-width: 920px) 44vw, 410px" />
               </div>
               <div className={styles.cardBody}>
-                <p className={styles.tag}>{copy.tag}</p>
                 <h3>{article.title}</h3>
                 <p className={styles.summary}>{article.summary || copy.summary}</p>
                 <span data-frost-button className={styles.read}>

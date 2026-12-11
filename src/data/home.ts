@@ -1,4 +1,4 @@
-import farmImage from "../../public/images/farm.png";
+import heroImage from "../../public/image.png";
 import fruitsImage from "../../public/images/frozen-fruits.jpg";
 import vegetablesImage from "../../public/images/frozen-vegetables.jpg";
 import strawberriesImage from "../../public/images/frozen-strawberries.png";
@@ -20,7 +20,7 @@ export const homeContent = {
     quoteLabel: "Request a quote",
   },
   hero: {
-    image: farmImage,
+    image: heroImage,
     eyebrow: "Egyptian roots. Global reach.",
     heading: ["Nature’s finest. Preserved.", "For the world."],
     description: [
@@ -112,11 +112,7 @@ export const homeContent = {
       "Food safety and quality documentation matter when sourcing across borders. Ask our team for the certificates applicable to your order.",
     standardsNote: "Common industry standards · For reference",
     actionLabel: "Request documentation",
-    standards: [
-      { name: "ISO 9001:2015", image: "/images/iso-9001.png", shape: "seal" },
-      { name: "FDA", image: "/images/fda.png", shape: "wordmark" },
-      { name: "ISO 22000:2018", image: "/images/iso-22000.png", shape: "seal" },
-    ],
+    standards: [] as { name: string; image: string; shape: "seal" | "wordmark" }[],
   },
   story: {
     eyebrow: "Our story",
