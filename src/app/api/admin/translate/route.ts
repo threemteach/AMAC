@@ -93,8 +93,8 @@ async function translateBatchViaGemini(
     `Input texts: ${JSON.stringify(texts)}`,
   ].join("\n");
 
-  let lastError = "";
-  for (const model of ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.0-flash"]) {
+  const errors: string[] = [];
+  for (const model of ["gemini-3.8-flash", "gemini-2.5-flash"]) {
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
@@ -109,20 +109,20 @@ async function translateBatchViaGemini(
     );
     if (!res.ok) {
       const errJson = await res.json().catch(() => null) as { error?: { message?: string } } | null;
-      lastError = `${model}: HTTP ${res.status}${errJson?.error?.message ? ` - ${errJson.error.message}` : ""}`;
+      errors.push(`${model}: HTTP ${res.status}${errJson?.error?.message ? ` - ${errJson.error.message}` : ""}`);
       continue;
     }
     const data = (await res.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
     const raw = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
     if (!raw) {
-      lastError = `${model}: Empty response`;
+      errors.push(`${model}: Empty response`);
       continue;
     }
     const cleaned = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
     const parsed = JSON.parse(cleaned) as Record<string, Record<string, string>>;
     if (parsed && typeof parsed === "object") return { result: parsed };
   }
-  return { result: null, error: lastError || "Gemini failed" };
+  return { result: null, error: errors.join(" | ") || "Gemini failed" };
 }
 
 async function translateSegment(
