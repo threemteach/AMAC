@@ -17,7 +17,7 @@ export const siteSocialLinks = {
   LinkedIn: "https://www.linkedin.com/in/amacgroup-eg/",
 } as const;
 export const siteLogo = "/images/amac-logo.png";
-export const siteShareImage = "/images/farm.png?v=2";
+export const siteShareImage = "/images/hero-desktop.jpg";
 
 export function getSiteOrigin() {
   return new URL(process.env.AMAC_SITE_URL?.trim() || "https://amacgroup-eg.com").origin;

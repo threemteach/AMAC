@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import heroMobileImage from "../../../public/images/hero-mobile.jpg";
 import { aboutPath, productsPath, type Locale } from "@/i18n/config";
 import { getHomeContent } from "@/data/home-localized";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
@@ -10,10 +10,16 @@ import styles from "./home-hero.module.css";
 
 export function HomeHero({ locale }: { locale: Locale }) {
   const { hero } = getHomeContent(locale);
+  const isDefaultHero = typeof hero.image !== "string";
+  const desktopSrc = typeof hero.image === "string" ? hero.image : hero.image.src;
+
   return (
     <section className={`${styles.hero} ${bricolage.variable}`} aria-labelledby="home-heading">
       <div className={styles.backdrop}>
-        <Image id="home-farm-image" src={hero.image} alt="" fill preload sizes="100vw" />
+        <picture className={styles.picture}>
+          {isDefaultHero && <source media="(max-width: 600px)" srcSet={heroMobileImage.src} />}
+          <img id="home-farm-image" src={desktopSrc} alt="" fetchPriority="high" decoding="async" />
+        </picture>
       </div>
       <div className={styles.content} data-reveal>
         <p className={styles.eyebrow}>{hero.eyebrow}</p>

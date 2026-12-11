@@ -1,4 +1,4 @@
-import heroImage from "../../public/image.png";
+import heroImage from "../../public/images/hero-desktop.jpg";
 import fruitsImage from "../../public/images/frozen-fruits.jpg";
 import vegetablesImage from "../../public/images/frozen-vegetables.jpg";
 import strawberriesImage from "../../public/images/frozen-strawberries.png";
