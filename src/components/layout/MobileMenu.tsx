@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { localeLabels, type Locale } from "@/i18n/config";
 import { SiteCredit } from "@/components/layout/SiteCredit";
@@ -11,8 +12,6 @@ export function MobileMenu({ children, locale }: { children: ReactNode; locale: 
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
-  const sidebar = useRef<HTMLDialogElement>(null);
-  const skipFocusReturn = useRef(false);
   const closeTimer = useRef<number | null>(null);
   const panelId = useId();
 
@@ -25,9 +24,9 @@ export function MobileMenu({ children, locale }: { children: ReactNode; locale: 
 
   function closeDrawer(restoreFocus: boolean) {
     clearCloseTimer();
-    skipFocusReturn.current = !restoreFocus;
-    if (sidebar.current?.open) {
-      sidebar.current.close();
+    setOpen(false);
+    if (restoreFocus) {
+      window.requestAnimationFrame(() => button.current?.focus());
     }
   }
 
@@ -45,6 +44,18 @@ export function MobileMenu({ children, locale }: { children: ReactNode; locale: 
   }, []);
 
   useEffect(() => {
+    if (!open) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeDrawer(true);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  useEffect(() => {
     closeDrawer(false);
   }, [pathname]);
 
@@ -60,55 +71,51 @@ export function MobileMenu({ children, locale }: { children: ReactNode; locale: 
         aria-controls={panelId}
         onClick={() => {
           clearCloseTimer();
-          skipFocusReturn.current = false;
-          sidebar.current?.showModal();
           setOpen(true);
         }}
       >
         <span className={styles.menuIcon} aria-hidden="true" />
       </button>
-      <dialog
-        ref={sidebar}
-        id={panelId}
-        className={styles.sidebar}
-        aria-label={labels.sidebar}
-        onClose={() => {
-          clearCloseTimer();
-          setOpen(false);
-          const shouldRestoreFocus = !skipFocusReturn.current;
-          skipFocusReturn.current = false;
-          if (shouldRestoreFocus) {
-            button.current?.focus();
-          }
-        }}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) {
-            closeDrawer(true);
-            return;
-          }
-          // Defer closing after link taps so iOS Safari commits navigation before hiding the dialog.
-          if (event.target instanceof Element && event.target.closest("a[href]")) {
-            clearCloseTimer();
-            skipFocusReturn.current = true;
-            closeTimer.current = window.setTimeout(() => {
-              closeDrawer(false);
-            }, 180);
-          }
-        }}
-      >
-        <div className={styles.sidebarContent}>
-          <button
-            type="button"
-            className={styles.closeMenu}
-            aria-label={labels.close}
-            onClick={() => closeDrawer(true)}
-          >
-            <span className={styles.closeIcon} aria-hidden="true" />
-          </button>
-          {children}
-          <SiteCredit locale={locale} className={styles.sidebarCredit} />
-        </div>
-      </dialog>
+      {open &&
+        createPortal(
+          <>
+            <div
+              className={styles.sidebarBackdrop}
+              aria-hidden="true"
+              onClick={() => closeDrawer(true)}
+            />
+            <aside
+              id={panelId}
+              role="dialog"
+              aria-modal="true"
+              aria-label={labels.sidebar}
+              data-open="true"
+              className={styles.sidebar}
+              onClick={(event) => {
+                if (event.target instanceof Element && event.target.closest("a[href]")) {
+                  clearCloseTimer();
+                  closeTimer.current = window.setTimeout(() => {
+                    closeDrawer(false);
+                  }, 200);
+                }
+              }}
+            >
+              <div className={styles.sidebarContent}>
+                <button
+                  type="button"
+                  className={styles.closeMenu}
+                  aria-label={labels.close}
+                  onClick={() => closeDrawer(true)}
+                >
+                  <span className={styles.closeIcon} aria-hidden="true" />
+                </button>
+                {children}
+                <SiteCredit locale={locale} className={styles.sidebarCredit} />
+              </div>
+            </aside>
+          </>,
+          document.body,
+        )}
     </div>
   );
 }

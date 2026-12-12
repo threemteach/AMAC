@@ -287,9 +287,19 @@
     top: 5px;
   }
 
+  .sidebarBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 998;
+    background: rgb(10 27 17 / 52%);
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+
   .sidebar {
     position: fixed;
     inset: 0 auto 0 0;
+    z-index: 999;
     width: min(82vw, 300px);
     max-width: none;
     height: 100%;
@@ -299,22 +309,19 @@
     padding: 0;
     overflow: auto;
     overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     pointer-events: auto;
-    cursor: pointer;
     border: 0;
     background: var(--color-lime);
     color: var(--color-forest);
+    font-family: var(--font-dm-sans);
   }
 
-  .sidebar[open] {
+  .sidebar[data-open="true"] {
     animation: slide-in 230ms ease-out;
   }
 
-  .sidebar::backdrop {
-    background: rgb(10 27 17 / 52%);
-  }
-
-  :global(html):has(.sidebar[open]) {
+  :global(html):has(.sidebar[data-open="true"]) {
     overflow: hidden;
   }
 
@@ -455,7 +462,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sidebar[open] {
+  .sidebar[data-open="true"] {
     animation: none;
   }
 }
