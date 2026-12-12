@@ -29,6 +29,14 @@ export function Field({ label, labelAction, value, onChange, multiline, dir, typ
   );
 }
 
+function formatProviderTag(provider?: string): string {
+  if (provider === "gemini") return "Gemini";
+  if (provider === "google") return "Google";
+  if (provider === "mymemory") return "MyMemory";
+  if (provider === "mixed") return "AI + Fallback";
+  return "";
+}
+
 export function TranslateIconButton({
   text,
   locale,
@@ -40,6 +48,7 @@ export function TranslateIconButton({
 }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<"idle" | "done" | "error">("idle");
+  const [statusNote, setStatusNote] = useState("");
   const src = text.trim();
   if (!src) return null;
 
@@ -48,6 +57,7 @@ export function TranslateIconButton({
     if (busy) return;
     setBusy(true);
     setStatus("idle");
+    setStatusNote("");
     try {
       const targetLocales = (Object.keys(languageNames) as Locale[]).filter((l) => l !== locale);
       const res = await fetch("/api/admin/translate", {
@@ -55,47 +65,60 @@ export function TranslateIconButton({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sourceLocale: locale, targetLocales, texts: [src] }),
       });
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        provider?: string;
+        translations?: Record<string, Record<string, string>>;
+      };
       if (!res.ok) {
         setStatus("error");
-        setTimeout(() => setStatus("idle"), 2500);
+        setStatusNote(data.error || (locale === "ar" ? "تعذّر الترجمة" : "Failed"));
+        setTimeout(() => setStatus("idle"), 4000);
         return;
       }
-      const { translations } = (await res.json()) as { translations: Record<string, Record<string, string>> };
       const mapped: Record<string, string> = {};
       for (const tl of targetLocales) {
-        const translated = translations[tl]?.[src];
+        const translated = data.translations?.[tl]?.[src];
         if (translated) mapped[tl] = translated;
       }
       if (Object.keys(mapped).length === 0) {
         setStatus("error");
-        setTimeout(() => setStatus("idle"), 2500);
+        setStatusNote(locale === "ar" ? "لم تعد ترجمة" : "No translation");
+        setTimeout(() => setStatus("idle"), 3500);
         return;
       }
       onTranslated(mapped);
       setStatus("done");
-      setTimeout(() => setStatus("idle"), 1800);
+      setStatusNote(formatProviderTag(data.provider));
+      setTimeout(() => setStatus("idle"), 2400);
     } catch {
       setStatus("error");
-      setTimeout(() => setStatus("idle"), 2500);
+      setStatusNote(locale === "ar" ? "خطأ اتصال" : "Network error");
+      setTimeout(() => setStatus("idle"), 3500);
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <button
-      type="button"
-      className={styles.fieldTranslateBtn}
-      disabled={busy}
-      title={
-        status === "error"
-          ? (locale === "ar" ? "تعذّر جلب الترجمة الآن" : "Translation unavailable right now")
-          : (locale === "ar" ? "ترجمة هذا الحقل لباقي اللغات" : "Translate this field to all languages")
-      }
-      onClick={handleClick}
-    >
-      {busy ? "…" : status === "done" ? <CheckIcon /> : status === "error" ? "!" : <GlobeIcon />}
-    </button>
+    <span className={styles.fieldTranslateWrap}>
+      <button
+        type="button"
+        className={styles.fieldTranslateBtn}
+        data-state={status}
+        disabled={busy}
+        title={
+          status === "error"
+            ? statusNote
+            : (locale === "ar" ? "ترجمة هذا الحقل لباقي اللغات (يستبدل القديم)" : "Translate this field to all other languages")
+        }
+        onClick={handleClick}
+      >
+        {busy ? "…" : status === "done" ? <CheckIcon /> : status === "error" ? "!" : <GlobeIcon />}
+      </button>
+      {status === "done" && statusNote && <span className={styles.fieldTranslateOk}>{statusNote}</span>}
+      {status === "error" && statusNote && <span className={styles.fieldTranslateErr} role="alert" title={statusNote}>{statusNote}</span>}
+    </span>
   );
 }
 

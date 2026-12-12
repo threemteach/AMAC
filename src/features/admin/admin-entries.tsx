@@ -1,9 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { isArticleBlockComplete, normalizeArticleBlock, type ArticleBlock, type CmsArticle, type CmsProduct, type LocalizedText } from "@/types/cms";
 import { languageNames, type Locale } from "@/i18n/config";
+import {
+  applyArticleTranslationResults,
+  applyLocalizedTranslations,
+  buildArticleMissingTasks,
+  collectProductTextEntries,
+  pickSourceLocale,
+} from "@/lib/translation-helpers";
 import { adminUiCopy, type AdminUiLang } from "./admin-i18n";
 import { SearchIcon } from "./admin-icons";
 import { CheckField, Field, ImageField, LocalizedField, SelectField, TranslateIconButton } from "./admin-fields";
@@ -494,48 +501,61 @@ function SpecificationRows({ product, locale, uiLang, change }: {
 
 type ProductSectionTab = "basic" | "media" | "specs" | "nutrition";
 
-function collectProductFields(product: CmsProduct): Array<{ key: string; field: LocalizedText }> {
-  const specRows = buildInitialSpecRows(product);
-  return [
-    { key: "title", field: product.title },
-    { key: "description", field: product.description },
-    ...(product.featured ? [{ key: "featuredDescription", field: product.featuredDescription }] : []),
-    { key: "packagingOptions", field: product.packagingOptions ?? {} },
-    { key: "exportImportance", field: product.exportImportance ?? {} },
-    { key: "nutritionBasis", field: product.nutritionBasis ?? {} },
-    { key: "nutritionNote", field: product.nutritionNote ?? {} },
-    { key: "seoTitle", field: product.seoTitle },
-    { key: "seoDescription", field: product.seoDescription },
-    ...product.cuts.map((c, i) => ({ key: `cut:${c.id || i}:label`, field: c.label })),
-    ...specRows.flatMap((r, i) => [
-      { key: `spec:${r.id || i}:label`, field: r.label },
-      { key: `spec:${r.id || i}:value`, field: r.value },
-    ]),
-    ...(product.nutritionRows ?? []).flatMap((r, i) => [
-      { key: `nut:${r.id || i}:label`, field: r.label },
-      { key: `nut:${r.id || i}:amount`, field: r.amount },
-      { key: `nut:${r.id || i}:dailyValue`, field: r.dailyValue ?? {} },
-    ]),
-    ...product.attributes.flatMap((a, i) => [
-      { key: `attr:${a.id || i}:label`, field: a.label },
-      ...a.values.map((v, j) => ({ key: `attr:${a.id || i}:val:${v.id || j}`, field: v.label })),
-    ]),
-  ];
-}
-
-function pickSourceLocale(
-  field: LocalizedText | undefined,
-  preferred: Locale,
+async function runBatchTranslations(
+  textsBySource: Map<Locale, Set<string>>,
   allLocales: Locale[],
-  allowFallback: boolean,
-): Locale | null {
-  if (field?.[preferred]?.trim()) return preferred;
-  if (!allowFallback) return null;
-  const order: Locale[] = ["en", "ar", ...allLocales];
-  for (const loc of order) {
-    if (field?.[loc]?.trim()) return loc;
+): Promise<{
+  translationsBySource: Partial<Record<Locale, Record<string, Record<string, string>>>>;
+  providerLabel: string;
+}> {
+  const translationsBySource: Partial<Record<Locale, Record<string, Record<string, string>>>> = {};
+  const providers = new Set<string>();
+  const CHUNK_SIZE = 10;
+
+  for (const [srcLocale, textSet] of textsBySource.entries()) {
+    const allTexts = [...textSet];
+    const targetLocales = allLocales.filter((loc) => loc !== srcLocale);
+    const merged: Record<string, Record<string, string>> = {};
+
+    for (let i = 0; i < allTexts.length; i += CHUNK_SIZE) {
+      const batch = allTexts.slice(i, i + CHUNK_SIZE);
+      const res = await fetch("/api/admin/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sourceLocale: srcLocale,
+          targetLocales,
+          texts: batch,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Translation failed.");
+      }
+      const data = (await res.json()) as {
+        translations: Record<string, Record<string, string>>;
+        providersUsed?: string[];
+      };
+      for (const p of data.providersUsed ?? []) {
+        if (p !== "glossary") providers.add(p);
+      }
+      for (const tl of targetLocales) {
+        if (!merged[tl]) merged[tl] = {};
+        Object.assign(merged[tl], data.translations?.[tl] ?? {});
+      }
+    }
+
+    translationsBySource[srcLocale] = merged;
   }
-  return null;
+
+  const labelMap: Record<string, string> = {
+    gemini: "Gemini",
+    google: "Google",
+    mymemory: "MyMemory",
+  };
+  const externalNames = [...providers].map((p) => labelMap[p] || p);
+  const providerLabel = externalNames.join(" + ");
+  return { translationsBySource, providerLabel };
 }
 
 export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRemove, onMove, onLocaleChange, onBusy }: EntryProps<CmsProduct>) {
@@ -544,7 +564,6 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [translating, setTranslating] = useState(false);
   const [translateMsg, setTranslateMsg] = useState<{ text: string; isError?: boolean } | null>(null);
-  const baselineRef = useRef<Record<string, Record<string, string>>>({});
   const product = selected ? entries.find((entry) => entry.slug === selected) : undefined;
   const change = (patch: EntryPatch<CmsProduct>) => product && onChange(product.slug, patch);
   const t = adminUiCopy[uiLang].records;
@@ -553,122 +572,63 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
     setTranslateMsg(null);
   }, [product?.slug]);
 
-  useEffect(() => {
-    if (!product || baselineRef.current[product.slug]) return;
-    const allLocales = Object.keys(languageNames) as Locale[];
-    const snapshot: Record<string, string> = {};
-    for (const { key, field } of collectProductFields(product)) {
-      for (const loc of allLocales) {
-        snapshot[`${key}:${loc}`] = field?.[loc]?.trim() || "";
-      }
-    }
-    baselineRef.current[product.slug] = snapshot;
-  }, [product]);
-
   async function autoTranslateProduct(overwrite = false) {
     if (!product || translating) return;
     setTranslateMsg(null);
     const allLocales = Object.keys(languageNames) as Locale[];
-    const slug = product.slug;
-    const baselineMap = baselineRef.current[slug] ?? {};
+    const currentSpecRows = buildInitialSpecRows(product);
 
     const textsBySource = new Map<Locale, Set<string>>();
-    const fieldPlan = new Map<string, { srcLocale: Locale; forceField: boolean }>();
+    const fieldSources = new Map<string, Locale>();
 
-    const hasBaseline = slug in baselineRef.current;
-    for (const { key, field } of collectProductFields(product)) {
+    for (const { key, field } of collectProductTextEntries(product, currentSpecRows)) {
       const srcLocale = pickSourceLocale(field, locale, allLocales, !overwrite);
       if (!srcLocale) continue;
       const src = field?.[srcLocale]?.trim();
       if (!src) continue;
 
       const targetLocales = allLocales.filter((loc) => loc !== srcLocale);
-      const baseline = hasBaseline ? (baselineMap[`${key}:${srcLocale}`] ?? "") : undefined;
-      const isEdited = srcLocale === locale && baseline !== undefined && src !== baseline;
       const hasMissing = targetLocales.some((tl) => !field?.[tl]?.trim());
 
-      if (overwrite || isEdited || hasMissing) {
+      if (overwrite || hasMissing) {
         if (!textsBySource.has(srcLocale)) textsBySource.set(srcLocale, new Set());
         textsBySource.get(srcLocale)!.add(src);
-        fieldPlan.set(key, { srcLocale, forceField: overwrite || isEdited });
+        fieldSources.set(key, srcLocale);
       }
     }
 
-    if (fieldPlan.size === 0) {
+    if (fieldSources.size === 0) {
       setTranslateMsg({
         text: uiLang === "en"
-          ? "All filled fields already have translations in every language."
-          : "كل الحقول المكتوبة مترجمة بالفعل في جميع اللغات.",
+          ? (overwrite
+              ? `No fields filled in ${languageNames[locale]} to translate from.`
+              : "All filled fields already have translations in every language.")
+          : (overwrite
+              ? `لا توجد حقول مكتوبة في (${languageNames[locale]}) لإعادة الترجمة منها.`
+              : "كل الحقول المكتوبة مترجمة بالفعل في جميع اللغات — استخدم أيقونة 🌐 أو إعادة ترجمة الكل لتحديث أي نص."),
       });
       return;
     }
 
     setTranslating(true);
     try {
-      const translationsBySource: Partial<Record<Locale, Record<string, Record<string, string>>>> = {};
-      const CHUNK_SIZE = 10;
+      const { translationsBySource, providerLabel } = await runBatchTranslations(textsBySource, allLocales);
 
-      for (const [srcLocale, textSet] of textsBySource.entries()) {
-        const allTexts = [...textSet];
-        const targetLocales = allLocales.filter((loc) => loc !== srcLocale);
-        const merged: Record<string, Record<string, string>> = {};
-
-        for (let i = 0; i < allTexts.length; i += CHUNK_SIZE) {
-          const batch = allTexts.slice(i, i + CHUNK_SIZE);
-          const res = await fetch("/api/admin/translate", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              sourceLocale: srcLocale,
-              targetLocales,
-              texts: batch,
-            }),
-          });
-          if (!res.ok) {
-            const data = await res.json().catch(() => ({}));
-            throw new Error(data.error || "Translation failed.");
-          }
-          const { translations } = (await res.json()) as { translations: Record<string, Record<string, string>> };
-          for (const tl of targetLocales) {
-            if (!merged[tl]) merged[tl] = {};
-            Object.assign(merged[tl], translations[tl] ?? {});
-          }
-        }
-
-        translationsBySource[srcLocale] = merged;
-      }
-
-      let filledCount = 0;
-      const nextBaseline = { ...(baselineRef.current[slug] ?? {}) };
-
+      let changedCount = 0;
       const fill = (key: string, field: LocalizedText | undefined): LocalizedText => {
-        const current = { ...(field ?? {}) };
-        const plan = fieldPlan.get(key);
-        if (!plan) return current;
-        const { srcLocale, forceField } = plan;
-        const src = current[srcLocale]?.trim();
-        if (!src) return current;
-
-        let fieldUpdated = false;
-        for (const tl of allLocales) {
-          if (tl === srcLocale) continue;
-          if (forceField || !current[tl]?.trim()) {
-            const translated = translationsBySource[srcLocale]?.[tl]?.[src];
-            if (translated) {
-              current[tl] = translated;
-              nextBaseline[`${key}:${tl}`] = translated.trim();
-              filledCount += 1;
-              fieldUpdated = true;
-            }
-          }
-        }
-        if (fieldUpdated) {
-          nextBaseline[`${key}:${srcLocale}`] = src;
-        }
-        return current;
+        const srcLocale = fieldSources.get(key);
+        if (!srcLocale) return { ...(field ?? {}) };
+        const { next, changedCount: c } = applyLocalizedTranslations(
+          field,
+          srcLocale,
+          allLocales,
+          overwrite,
+          translationsBySource[srcLocale],
+        );
+        changedCount += c;
+        return next;
       };
 
-      const currentSpecRows = buildInitialSpecRows(product);
       const patch: Partial<CmsProduct> = {
         title: fill("title", product.title),
         description: fill("description", product.description),
@@ -700,18 +660,20 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
         })),
       };
 
-      change(patch);
-      baselineRef.current[slug] = nextBaseline;
+      if (changedCount > 0) {
+        change(patch);
+      }
 
+      const viaEn = providerLabel ? ` via ${providerLabel}` : "";
+      const viaAr = providerLabel ? ` (عبر ${providerLabel})` : "";
       setTranslateMsg({
-        text: filledCount > 0
+        text: changedCount > 0
           ? (uiLang === "en"
-              ? `Updated ${filledCount} translations across languages. Review and click Save.`
-              : `تم تحديث ${filledCount} ترجمة عبر اللغات — يمكنك المراجعة والتعديل ثم الضغط على حفظ.`)
+              ? `Updated ${changedCount} fields across languages${viaEn}. Review and click Save.`
+              : `تم تحديث ${changedCount} خانة عبر اللغات${viaAr} — يمكنك المراجعة ثم الضغط على حفظ التعديلات.`)
           : (uiLang === "en"
-              ? "Translation service did not return new results. Please try again."
-              : "تعذّر جلب ترجمات جديدة الآن. حاول مرة أخرى."),
-        isError: filledCount === 0,
+              ? "All translations already match — no fields changed."
+              : "كل الترجمات محدّثة ومطابقة بالفعل ولم يتغير أي حقل."),
       });
     } catch (err) {
       setTranslateMsg({
@@ -781,12 +743,32 @@ export function ProductsEditor({ entries, locale, uiLang, onAdd, onChange, onRem
           <div className={styles.fieldActions}>
             <CheckField label={t.published} value={product.published} onChange={(published) => change({ published })} />
             <CheckField label={uiLang === "en" ? "Featured on Home" : "يظهر في الرئيسية"} value={product.featured} onChange={(featured) => change({ featured })} />
-            <button type="button" className={styles.outline} disabled={translating} onClick={() => autoTranslateProduct(false)}>
+            <button
+              type="button"
+              className={styles.outline}
+              disabled={translating}
+              title={
+                uiLang === "en"
+                  ? "Fills only empty translations in other languages without overwriting existing edits."
+                  : "يملأ الخانات الفارغة في باقي اللغات فقط دون المساس بأي نص مكتوب أو معدّل يدوياً."
+              }
+              onClick={() => autoTranslateProduct(false)}
+            >
               {translating
                 ? (uiLang === "en" ? "Translating…" : "جاري الترجمة…")
-                : (uiLang === "en" ? "Translate New & Edited" : "ترجمة الفارغة والمعدّلة")}
+                : (uiLang === "en" ? "Translate Empty Only" : "ترجمة الفارغة فقط")}
             </button>
-            <button type="button" className={styles.outline} disabled={translating} onClick={() => autoTranslateProduct(true)}>
+            <button
+              type="button"
+              className={styles.outline}
+              disabled={translating}
+              title={
+                uiLang === "en"
+                  ? `Re-translates all fields from ${languageNames[locale]} and replaces translations in other languages.`
+                  : `يعيد ترجمة كل الحقول من (${languageNames[locale]}) ويستبدل الترجمات السابقة في باقي اللغات.`
+              }
+              onClick={() => autoTranslateProduct(true)}
+            >
               {uiLang === "en" ? "Re-translate All" : "إعادة ترجمة الكل"}
             </button>
             <a
@@ -1323,7 +1305,6 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [translating, setTranslating] = useState(false);
   const [translateMsg, setTranslateMsg] = useState<{ text: string; isError?: boolean } | null>(null);
-  const baselineRef = useRef<Record<string, Record<string, string>>>({});
   const article = selected ? entries.find((entry) => entry.slug === selected) : undefined;
   const change = (patch: EntryPatch<CmsArticle>) => article && onChange(article.slug, patch);
   const rawBody = article?.body[locale] ?? [];
@@ -1344,280 +1325,56 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
     setTranslateMsg(null);
   }, [article?.slug]);
 
-  useEffect(() => {
-    if (!article || baselineRef.current[article.slug]) return;
-    const allLocales = Object.keys(languageNames) as Locale[];
-    const snapshot: Record<string, string> = {};
-    const localizedEntries: Array<[string, LocalizedText]> = [
-      ["title", article.title],
-      ["summary", article.summary],
-      ["imageAlt", article.imageAlt],
-      ["seoTitle", article.seoTitle],
-      ["seoDescription", article.seoDescription],
-    ];
-    for (const [key, field] of localizedEntries) {
-      for (const loc of allLocales) {
-        snapshot[`${key}:${loc}`] = field?.[loc]?.trim() || "";
-      }
-    }
-    for (const loc of allLocales) {
-      const blocks = (article.body[loc] ?? []).map(normalizeArticleBlock);
-      blocks.forEach((b, i) => {
-        snapshot[`block:${loc}:${i}:type`] = b.type;
-        snapshot[`block:${loc}:${i}:heading`] = b.type === "text" || b.type === "split" ? b.heading.trim() : "";
-        snapshot[`block:${loc}:${i}:body`] = b.type === "text" || b.type === "split" ? b.body.trim() : "";
-        snapshot[`block:${loc}:${i}:caption`] = b.type === "image" ? (b.caption?.trim() || "") : "";
-        snapshot[`block:${loc}:${i}:alt`] = b.type === "image" || b.type === "split" ? (b.alt?.trim() || "") : "";
-      });
-    }
-    baselineRef.current[article.slug] = snapshot;
-  }, [article]);
-
   async function autoTranslateArticle(overwrite = false) {
     if (!article || translating) return;
     setTranslateMsg(null);
     const allLocales = Object.keys(languageNames) as Locale[];
-    const slug = article.slug;
-    const baselineMap = baselineRef.current[slug] ?? {};
-
-    const textsBySource = new Map<Locale, Set<string>>();
-    const addText = (srcLocale: Locale, value: string) => {
-      if (!textsBySource.has(srcLocale)) textsBySource.set(srcLocale, new Set());
-      textsBySource.get(srcLocale)!.add(value);
-    };
-
-    const localizedEntries: Array<[string, LocalizedText]> = [
-      ["title", article.title],
-      ["summary", article.summary],
-      ["imageAlt", article.imageAlt],
-      ["seoTitle", article.seoTitle],
-      ["seoDescription", article.seoDescription],
-    ];
-
-    const hasBaseline = slug in baselineRef.current;
-    const fieldPlan = new Map<string, { srcLocale: Locale; forceField: boolean }>();
-    for (const [key, field] of localizedEntries) {
-      const srcLocale = pickSourceLocale(field, locale, allLocales, !overwrite);
-      if (!srcLocale) continue;
-      const src = field?.[srcLocale]?.trim();
-      if (!src) continue;
-      const targetLocales = allLocales.filter((loc) => loc !== srcLocale);
-      const baseline = hasBaseline ? (baselineMap[`${key}:${srcLocale}`] ?? "") : undefined;
-      const isEdited = srcLocale === locale && baseline !== undefined && src !== baseline;
-      const hasMissing = targetLocales.some((tl) => !field?.[tl]?.trim());
-      if (overwrite || isEdited || hasMissing) {
-        addText(srcLocale, src);
-        fieldPlan.set(key, { srcLocale, forceField: overwrite || isEdited });
-      }
-    }
-
-    let bodySrcLocale: Locale | null = body.length > 0 ? locale : null;
-    if (!bodySrcLocale && !overwrite) {
-      for (const candidate of ["en", "ar", ...allLocales] as Locale[]) {
-        if ((article.body[candidate] ?? []).length > 0) {
-          bodySrcLocale = candidate;
-          break;
-        }
-      }
-    }
-    const sourceBody = bodySrcLocale ? (article.body[bodySrcLocale] ?? []).map(normalizeArticleBlock) : [];
-    const blockPlans: Array<{ heading?: boolean; body?: boolean; caption?: boolean; alt?: boolean }> = [];
-
-    if (bodySrcLocale && sourceBody.length > 0) {
-      const bodyTargets = allLocales.filter((loc) => loc !== bodySrcLocale);
-      for (let i = 0; i < sourceBody.length; i++) {
-        const block = sourceBody[i];
-        const plan: { heading?: boolean; body?: boolean; caption?: boolean; alt?: boolean } = {};
-        const checkProp = (prop: "heading" | "body" | "caption" | "alt", srcVal: string, getTargetVal: (tb: ArticleBlock | undefined) => string) => {
-          if (!srcVal) return;
-          const baseKey = `block:${bodySrcLocale}:${i}:${prop}`;
-          const baseline = hasBaseline ? (baselineMap[baseKey] ?? "") : undefined;
-          const isEdited = bodySrcLocale === locale && baseline !== undefined && srcVal !== baseline;
-          const hasMissing = bodyTargets.some((tl) => {
-            const tb = (article.body[tl] ?? []).map(normalizeArticleBlock)[i];
-            return !tb || tb.type !== block.type || !getTargetVal(tb);
-          });
-          if (overwrite || isEdited || hasMissing) {
-            addText(bodySrcLocale!, srcVal);
-            plan[prop] = overwrite || isEdited;
-          }
-        };
-
-        if (block.type === "text" || block.type === "split") {
-          checkProp("heading", block.heading.trim(), (tb) => (tb && (tb.type === "text" || tb.type === "split") ? tb.heading.trim() : ""));
-          checkProp("body", block.body.trim(), (tb) => (tb && (tb.type === "text" || tb.type === "split") ? tb.body.trim() : ""));
-        }
-        if (block.type === "image") {
-          checkProp("caption", block.caption?.trim() || "", (tb) => (tb?.type === "image" ? tb.caption?.trim() || "" : ""));
-        }
-        if (block.type === "image" || block.type === "split") {
-          checkProp("alt", block.alt?.trim() || "", (tb) => (tb && (tb.type === "image" || tb.type === "split") ? tb.alt?.trim() || "" : ""));
-        }
-        blockPlans[i] = plan;
-      }
-    }
+    const { textsBySource, fieldSources, bodySrcLocale } = buildArticleMissingTasks(
+      article,
+      locale,
+      allLocales,
+      overwrite,
+    );
 
     if (textsBySource.size === 0) {
       setTranslateMsg({
         text: uiLang === "en"
-          ? "All filled fields already have translations in every language."
-          : "كل الحقول المكتوبة مترجمة بالفعل في جميع اللغات.",
+          ? (overwrite
+              ? `No fields filled in ${languageNames[locale]} to translate from.`
+              : "All filled fields already have translations in every language.")
+          : (overwrite
+              ? `لا توجد حقول مكتوبة في (${languageNames[locale]}) لإعادة الترجمة منها.`
+              : "كل الحقول المكتوبة مترجمة بالفعل في جميع اللغات — استخدم أيقونة 🌐 أو إعادة ترجمة الكل لتحديث أي نص."),
       });
       return;
     }
 
     setTranslating(true);
     try {
-      const translationsBySource: Partial<Record<Locale, Record<string, Record<string, string>>>> = {};
-      const CHUNK_SIZE = 10;
+      const { translationsBySource, providerLabel } = await runBatchTranslations(textsBySource, allLocales);
+      const { patch, changedCount } = applyArticleTranslationResults(
+        article,
+        allLocales,
+        overwrite,
+        fieldSources,
+        bodySrcLocale,
+        translationsBySource,
+      );
 
-      for (const [srcLocale, textSet] of textsBySource.entries()) {
-        const allTexts = [...textSet];
-        const targetLocales = allLocales.filter((loc) => loc !== srcLocale);
-        const merged: Record<string, Record<string, string>> = {};
-
-        for (let i = 0; i < allTexts.length; i += CHUNK_SIZE) {
-          const batch = allTexts.slice(i, i + CHUNK_SIZE);
-          const res = await fetch("/api/admin/translate", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              sourceLocale: srcLocale,
-              targetLocales,
-              texts: batch,
-            }),
-          });
-          if (!res.ok) {
-            const data = await res.json().catch(() => ({}));
-            throw new Error(data.error || "Translation failed.");
-          }
-          const { translations } = (await res.json()) as { translations: Record<string, Record<string, string>> };
-          for (const tl of targetLocales) {
-            if (!merged[tl]) merged[tl] = {};
-            Object.assign(merged[tl], translations[tl] ?? {});
-          }
-        }
-
-        translationsBySource[srcLocale] = merged;
+      if (changedCount > 0) {
+        change(patch);
       }
 
-      let filledCount = 0;
-      const nextBaseline = { ...(baselineRef.current[slug] ?? {}) };
-
-      const fill = (key: string, field: LocalizedText | undefined): LocalizedText => {
-        const current = { ...(field ?? {}) };
-        const plan = fieldPlan.get(key);
-        if (!plan) return current;
-        const { srcLocale, forceField } = plan;
-        const src = current[srcLocale]?.trim();
-        if (!src) return current;
-
-        let updated = false;
-        for (const tl of allLocales) {
-          if (tl === srcLocale) continue;
-          if (forceField || !current[tl]?.trim()) {
-            const translated = translationsBySource[srcLocale]?.[tl]?.[src];
-            if (translated) {
-              current[tl] = translated;
-              nextBaseline[`${key}:${tl}`] = translated.trim();
-              filledCount += 1;
-              updated = true;
-            }
-          }
-        }
-        if (updated) {
-          nextBaseline[`${key}:${srcLocale}`] = src;
-        }
-        return current;
-      };
-
-      const nextBody = { ...article.body };
-      if (bodySrcLocale) {
-        const curSourceBody = (article.body[bodySrcLocale] ?? []).map(normalizeArticleBlock);
-        if (curSourceBody.length > 0) {
-          const tr = (
-            tl: Locale,
-            idx: number,
-            prop: "heading" | "body" | "caption" | "alt",
-            srcText: string | undefined,
-            existingText: string | undefined,
-          ) => {
-            const cleanSrc = srcText?.trim() || "";
-            const cleanExisting = existingText?.trim() || "";
-            const force = Boolean(blockPlans[idx]?.[prop]);
-            if (!force && cleanExisting) return cleanExisting;
-            if (!cleanSrc) return "";
-            const translated = translationsBySource[bodySrcLocale]?.[tl]?.[cleanSrc];
-            if (translated) {
-              nextBaseline[`block:${tl}:${idx}:${prop}`] = translated.trim();
-              nextBaseline[`block:${bodySrcLocale}:${idx}:${prop}`] = cleanSrc;
-              filledCount += 1;
-              return translated;
-            }
-            return cleanExisting;
-          };
-
-          for (const tl of allLocales) {
-            if (tl === bodySrcLocale) continue;
-            const currentBlocks = (article.body[tl] ?? []).map(normalizeArticleBlock);
-            const mappedBlocks = curSourceBody.map((block, i): ArticleBlock | null => {
-              const existing = currentBlocks[i];
-              if (block.type === "text") {
-                const ex = existing?.type === "text" ? existing : undefined;
-                const heading = tr(tl, i, "heading", block.heading, ex?.heading);
-                const blockBody = tr(tl, i, "body", block.body, ex?.body);
-                if (!ex && !blockBody) return null;
-                return { type: "text", heading, body: blockBody };
-              }
-              if (block.type === "image") {
-                const ex = existing?.type === "image" ? existing : undefined;
-                return {
-                  type: "image",
-                  image: block.image,
-                  caption: tr(tl, i, "caption", block.caption, ex?.caption),
-                  alt: tr(tl, i, "alt", block.alt, ex?.alt),
-                };
-              }
-              const ex = existing?.type === "split" ? existing : undefined;
-              const heading = tr(tl, i, "heading", block.heading, ex?.heading);
-              const blockBody = tr(tl, i, "body", block.body, ex?.body);
-              if (!ex && !blockBody && block.body.trim()) return null;
-              return {
-                type: "split",
-                heading,
-                body: blockBody,
-                image: block.image,
-                alt: tr(tl, i, "alt", block.alt, ex?.alt),
-                mediaSide: block.mediaSide,
-              };
-            }).filter((b): b is ArticleBlock => b !== null);
-            if (mappedBlocks.length > 0 || currentBlocks.length > 0) {
-              nextBody[tl] = mappedBlocks;
-            }
-          }
-        }
-      }
-
-      change({
-        title: fill("title", article.title),
-        summary: fill("summary", article.summary),
-        imageAlt: fill("imageAlt", article.imageAlt),
-        seoTitle: fill("seoTitle", article.seoTitle),
-        seoDescription: fill("seoDescription", article.seoDescription),
-        body: nextBody,
-      });
-
-      baselineRef.current[slug] = nextBaseline;
-
+      const viaEn = providerLabel ? ` via ${providerLabel}` : "";
+      const viaAr = providerLabel ? ` (عبر ${providerLabel})` : "";
       setTranslateMsg({
-        text: filledCount > 0
+        text: changedCount > 0
           ? (uiLang === "en"
-              ? `Updated ${filledCount} translations across languages. Review and click Save.`
-              : `تم تحديث ${filledCount} ترجمة عبر اللغات — يمكنك المراجعة والتعديل ثم الضغط على حفظ.`)
+              ? `Updated ${changedCount} fields across languages${viaEn}. Review and click Save.`
+              : `تم تحديث ${changedCount} خانة عبر اللغات${viaAr} — يمكنك المراجعة ثم الضغط على حفظ التعديلات.`)
           : (uiLang === "en"
-              ? "Translation service did not return new results. Please try again."
-              : "تعذّر جلب ترجمات جديدة الآن. حاول مرة أخرى."),
-        isError: filledCount === 0,
+              ? "All translations already match — no fields changed."
+              : "كل الترجمات محدّثة ومطابقة بالفعل ولم يتغير أي حقل."),
       });
     } catch (err) {
       setTranslateMsg({
@@ -1720,12 +1477,32 @@ export function ArticlesEditor({ entries, locale, uiLang, onAdd, onChange, onRem
           </div>
           <div className={styles.fieldActions}>
             <CheckField label={t.published} value={article.published} onChange={(published) => change({ published })} />
-            <button type="button" className={styles.outline} disabled={translating} onClick={() => autoTranslateArticle(false)}>
+            <button
+              type="button"
+              className={styles.outline}
+              disabled={translating}
+              title={
+                uiLang === "en"
+                  ? "Fills only empty translations in other languages without overwriting existing edits."
+                  : "يملأ الخانات الفارغة في باقي اللغات فقط دون المساس بأي نص مكتوب أو معدّل يدوياً."
+              }
+              onClick={() => autoTranslateArticle(false)}
+            >
               {translating
                 ? (uiLang === "en" ? "Translating…" : "جاري الترجمة…")
-                : (uiLang === "en" ? "Translate New & Edited" : "ترجمة الفارغة والمعدّلة")}
+                : (uiLang === "en" ? "Translate Empty Only" : "ترجمة الفارغة فقط")}
             </button>
-            <button type="button" className={styles.outline} disabled={translating} onClick={() => autoTranslateArticle(true)}>
+            <button
+              type="button"
+              className={styles.outline}
+              disabled={translating}
+              title={
+                uiLang === "en"
+                  ? `Re-translates all fields from ${languageNames[locale]} and replaces translations in other languages.`
+                  : `يعيد ترجمة كل الحقول من (${languageNames[locale]}) ويستبدل الترجمات السابقة في باقي اللغات.`
+              }
+              onClick={() => autoTranslateArticle(true)}
+            >
               {uiLang === "en" ? "Re-translate All" : "إعادة ترجمة الكل"}
             </button>
             {article.published && (
