@@ -141,8 +141,14 @@ a:is([data-text-link], [data-text-links] a):dir(rtl) {
   background-position: right bottom;
 }
 
-a:is([data-text-link], [data-text-links] a):is(:hover, :focus-visible, [aria-current]) {
+a:is([data-text-link], [data-text-links] a):is(:focus-visible, [aria-current]) {
   background-size: 100% 1px;
+}
+
+@media (hover: hover) {
+  a:is([data-text-link], [data-text-links] a):hover {
+    background-size: 100% 1px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

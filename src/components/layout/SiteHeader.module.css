@@ -83,10 +83,20 @@
   height: 10px;
 }
 
-.navItemWithMenu:is(:hover, :focus-within) .subMenu {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
+@media (min-width: 768px) {
+  .navItemWithMenu:focus-within .subMenu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 768px) and (hover: hover) {
+  .navItemWithMenu:hover .subMenu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
 }
 
 .subMenu a {
@@ -289,6 +299,8 @@
     padding: 0;
     overflow: auto;
     overscroll-behavior: contain;
+    pointer-events: auto;
+    cursor: pointer;
     border: 0;
     background: var(--color-lime);
     color: var(--color-forest);
@@ -307,10 +319,14 @@
   }
 
   .sidebarContent {
+    position: relative;
+    z-index: 1;
     display: flex;
     min-height: 100%;
     padding: max(12px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
     flex-direction: column;
+    pointer-events: auto;
+    cursor: auto;
   }
 
   .closeMenu {
@@ -351,8 +367,22 @@
 
   .sidebar .navigation ul {
     flex-direction: column;
-    gap: 19px;
+    gap: 15px;
     font-size: 16px;
+  }
+
+  .sidebar .navigation a,
+  .sidebar .languageOptions a,
+  .sidebar .closeMenu,
+  .sidebar .language,
+  .sidebarCredit a {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .sidebar .navigation a {
+    display: inline-block;
+    padding-block: 4px;
   }
 
   .sidebar .subMenu {
@@ -377,7 +407,8 @@
   }
 
   .sidebar .subMenu a {
-    padding: 2px 0;
+    display: block;
+    padding: 6px 0;
     font-size: 14px;
     opacity: 0.9;
   }

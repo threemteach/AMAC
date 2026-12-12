@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import {
   aboutPath,
   categoryPath,
@@ -24,6 +24,31 @@ export function LanguagePicker({ locale, view, slug, category, enquiryKind, avai
 }) {
   const picker = useRef<HTMLDetailsElement>(null);
   const trigger = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    // Close only on outside interactions; onBlur closes <details> before iOS taps register on <a>.
+    function closeIfOutside(target: EventTarget | null) {
+      if (picker.current?.open && target instanceof Node && !picker.current.contains(target)) {
+        picker.current.open = false;
+      }
+    }
+
+    function handleClick(event: MouseEvent) {
+      closeIfOutside(event.target);
+    }
+
+    function handleFocusIn(event: FocusEvent) {
+      closeIfOutside(event.target);
+    }
+
+    document.addEventListener("click", handleClick);
+    document.addEventListener("focusin", handleFocusIn);
+    return () => {
+      document.removeEventListener("click", handleClick);
+      document.removeEventListener("focusin", handleFocusIn);
+    };
+  }, []);
+
   function link(language: Locale) {
     if (view === "home") return homePaths[language];
     if (view === "products") return category ? categoryPath(language, category) : productsPath(language);
@@ -37,9 +62,6 @@ export function LanguagePicker({ locale, view, slug, category, enquiryKind, avai
     <details
       ref={picker}
       className={styles.languagePicker}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-      }}
       onKeyDown={(event) => {
         if (event.key !== "Escape" || !picker.current?.open) return;
         event.preventDefault();
