@@ -10,11 +10,13 @@ export function splitIntoChunks(text: string, maxLen = 420): string[] {
   let remaining = text.trim();
   while (remaining.length > maxLen) {
     let cut = -1;
-    for (const sep of [". ", "! ", "? ", "؟ "]) {
+    for (const sep of [". ", "! ", "? ", "؟ ", "。", "！", "？"]) {
       const idx = remaining.lastIndexOf(sep, maxLen);
       if (idx > cut) cut = idx;
     }
-    if (cut < maxLen * 0.4) cut = remaining.lastIndexOf(" ", maxLen);
+    if (cut < maxLen * 0.4) {
+      cut = Math.max(remaining.lastIndexOf(" ", maxLen), remaining.lastIndexOf("，", maxLen));
+    }
     if (cut <= 0) cut = maxLen;
     else cut += 1;
     chunks.push(remaining.slice(0, cut).trim());

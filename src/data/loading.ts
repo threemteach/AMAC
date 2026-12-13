@@ -41,11 +41,11 @@ export const loadingCopy: Record<Locale, LoadingCopy> = {
     offline: "Sei offline. Puoi comunque continuare a esplorare la pagina.",
     failed: "Non è stato possibile caricare la foto dei campi.", continue: "Continua al sito", retry: "Riprova",
   },
-  es: {
-    title: "Cargando el sitio de AMAC Group", loading: "Cargando la página…",
-    slow: "La foto del campo está tardando un poco más.",
-    offline: "No tienes conexión. Puedes seguir explorando la página.",
-    failed: "No se ha podido cargar la foto del campo.", continue: "Continuar al sitio", retry: "Reintentar",
+  zh: {
+    title: "正在加载 AMAC Group", loading: "页面加载中…",
+    slow: "农场实景图加载稍慢，请耐心等待。",
+    offline: "当前处于离线状态，您仍可继续浏览页面。",
+    failed: "未能加载农田图片。", continue: "进入网站", retry: "重试",
   },
   ru: {
     title: "Загрузка сайта AMAC Group", loading: "Страница загружается…",

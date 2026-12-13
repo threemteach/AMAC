@@ -16,7 +16,7 @@ const quoteListLabels: Record<Locale, { add: string; added: string }> = {
   de: { add: "+ Zur Anfrageliste", added: "✓ In der Liste" },
   it: { add: "+ Aggiungi al preventivo", added: "✓ Nel preventivo" },
   ru: { add: "+ В список запроса", added: "✓ В списке" },
-  es: { add: "+ Añadir a cotización", added: "✓ En la lista" },
+  zh: { add: "+ 加入询价单", added: "✓ 已在询价单中" },
 };
 
 const insightCopy: Record<Locale, {
@@ -33,7 +33,7 @@ const insightCopy: Record<Locale, {
   de: { exportBtn: "Exportbedeutung & Verwendung", nutritionBtn: "Nährwerte (pro 100 g)", nutrientCol: "Nährstoff", amountCol: "Pro 100 g", dailyCol: "% RM*", defaultBasis: "Durchschnittswerte je 100 g" },
   it: { exportBtn: "Valore Export & Applicazioni", nutritionBtn: "Valori nutrizionali (100 g)", nutrientCol: "Nutriente", amountCol: "Per 100 g", dailyCol: "% AR*", defaultBasis: "Valori medi per 100 g di prodotto" },
   ru: { exportBtn: "Экспортная ценность и применение", nutritionBtn: "Пищевая ценность (на 100 г)", nutrientCol: "Нутриент", amountCol: "На 100 г", dailyCol: "% СН*", defaultBasis: "Средние значения на 100 г продукта" },
-  es: { exportBtn: "Valor de Exportación y Usos", nutritionBtn: "Valores nutricionales (100 g)", nutrientCol: "Nutriente", amountCol: "Por 100 g", dailyCol: "% IR*", defaultBasis: "Valores medios por 100 g" },
+  zh: { exportBtn: "出口价值与用途", nutritionBtn: "营养成分表（每 100 克）", nutrientCol: "营养成分", amountCol: "每 100 克", dailyCol: "参考值 %*", defaultBasis: "每 100 克产品平均营养值" },
 };
 
 const packingsHeading: Record<Locale, string> = {
@@ -43,7 +43,7 @@ const packingsHeading: Record<Locale, string> = {
   de: "Verfügbare Verpackungen",
   it: "Confezioni disponibili",
   ru: "Доступная фасовка",
-  es: "Envases disponibles",
+  zh: "可选包装规格",
 };
 
 export function ProductDetails({

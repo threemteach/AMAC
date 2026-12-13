@@ -4,7 +4,7 @@ import { fr } from "@/i18n/translations/fr";
 import { de } from "@/i18n/translations/de";
 import { it } from "@/i18n/translations/it";
 import { ru } from "@/i18n/translations/ru";
-import { es } from "@/i18n/translations/es";
+import { zh } from "@/i18n/translations/zh";
 
 type ProductCopy = Pick<(typeof en.featuredHarvest.products)[number], "name" | "category" | "description">;
 type StepCopy = Pick<(typeof en.journey.steps)[number], "stage" | "title" | "description">;
@@ -30,7 +30,7 @@ export type InternationalHomeCopy = {
   contactBanner: Omit<typeof en.contactBanner, "watermark">;
 };
 
-const translations = { fr, de, it, ru, es } satisfies Record<AdditionalLocale, InternationalHomeCopy>;
+const translations = { fr, de, it, ru, zh } satisfies Record<AdditionalLocale, InternationalHomeCopy>;
 
 export function getInternationalHome(locale: AdditionalLocale): typeof en {
   const copy = translations[locale];

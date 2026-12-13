@@ -342,60 +342,60 @@ const journalCopy: Record<Locale, JournalCopy> = {
       }
     ]
   },
-  es: {
-    title: "Ideas, perspectivas e ingredientes.",
-    intro: "Una mirada a los productos congelados y al diálogo que da inicio a una colaboración.",
-    heading: "De nuestra revista.",
-    all: "Ver todo",
-    company: "Artículos de la empresa",
-    season: "Temporada",
-    sort: "Ordenar artículos",
-    featured: "Destacados",
-    summary: "Una mirada a los productos y al suministro.",
-    read: "Leer el artículo",
-    more: "Cargar más artículos",
-    back: "Volver a la revista",
+  zh: {
+    title: "行业洞察与原料指南。",
+    intro: "深入了解速冻果蔬原料及开启稳固出口合作的专业沟通。",
+    heading: "企业期刊与资讯。",
+    all: "查看全部",
+    company: "企业动态",
+    season: "当季采收",
+    sort: "文章筛选",
+    featured: "精选推荐",
+    summary: "深入了解速冻产品与全球供应链。",
+    read: "阅读全文",
+    more: "加载更多文章",
+    back: "返回资讯列表",
     articles: [
       {
-        title: "Del campo al congelador: el recorrido de los productos congelados",
+        title: "从农田到冷库：速冻果蔬的出口之旅",
         sections: [
           [
-            "Todo empieza en el campo",
-            "La cosecha se selecciona, clasifica y prepara. El uso previsto ayuda a decidir qué cortes y formatos encajan mejor."
+            "一切始于田间源头",
+            "新鲜采收的原料经过严格筛选、分级与预处理。您的具体用途决定了最匹配的切型与加工规格。",
           ],
           [
-            "Planifica la siguiente etapa",
-            "Habla con antelación de la congelación, el envasado y la cadena de frío. Indica el formato, el volumen y el destino."
-          ]
-        ]
+            "提前规划冷链阶段",
+            "尽早确认速冻工艺、包装规格与全程冷链运输方案，并告知我们所需形式、采购量及目的港。",
+          ],
+        ],
       },
       {
-        title: "¿Qué es la congelación IQF y por qué importa?",
+        title: "什么是 IQF 单体速冻？为什么它至关重要",
         sections: [
           [
-            "Un formato para cada necesidad",
-            "Los formatos enteros, en mitades y en dados sirven para diferentes usos. Al hacer una consulta, indica el uso previsto y la forma que buscas."
+            "多种规格匹配不同需求",
+            "整颗、半切与切丁等不同规格服务于差异化的终端应用。询价时请说明预期用途与所需规格。",
           ],
           [
-            "Compara los detalles",
-            "Pregunta por los tamaños, el envasado y la documentación disponibles. Una especificación clara facilita el diálogo."
-          ]
-        ]
+            "核对产品核心参数",
+            "详询可供尺寸、包装形式及质量检测文件。清晰的产品参数能让出口对接更顺畅高效。",
+          ],
+        ],
       },
       {
-        title: "Qué buscar en un socio exportador de productos congelados",
+        title: "如何选择可靠的速冻食品出口合作伙伴",
         sections: [
           [
-            "Empieza por las especificaciones",
-            "Indica el producto, el corte, el tamaño, el envasado y el destino. Pregunta qué se puede confirmar para el pedido."
+            "以清晰规格为基础",
+            "明确产品名称、切型、尺寸、包装方式与目的市场，并核实每个订单批次的可确认交付条件。",
           ],
           [
-            "Acordad los detalles del envío",
-            "Comentad los plazos, las responsabilidades sobre la cadena de frío y la información que hace falta antes del envío."
-          ]
-        ]
-      }
-    ]
+            "明确物流与冷链分工",
+            "提前沟通交期安排、冷链温控责任划分以及发运前所需的全套出口随附单证。",
+          ],
+        ],
+      },
+    ],
   }
 };
 

@@ -3,18 +3,18 @@ import { languageNames, type Locale } from "@/i18n/config";
 import { scoreWord, tokenize } from "@/data/search-text";
 
 const aliases: Record<string, string[]> = {
-  AE: ["UAE", "Emirates", "الإمارات", "الامارات العربية", "Emiratos", "ОАЭ"],
+  AE: ["UAE", "Emirates", "الإمارات", "الامارات العربية", "阿联酋", "ОАЭ"],
   CD: ["DR Congo", "Congo Kinshasa", "الكونغو الديمقراطية"],
   CG: ["Republic of the Congo", "Congo Brazzaville"],
   CZ: ["Czech Republic", "جمهورية التشيك"],
-  GB: ["UK", "Britain", "Great Britain", "England", "بريطانيا", "انجلترا", "Великобритания"],
-  KR: ["South Korea", "كوريا الجنوبية"],
+  GB: ["UK", "Britain", "Great Britain", "England", "بريطانيا", "انجلترا", "英国", "Великобритания"],
+  KR: ["South Korea", "كوريا الجنوبية", "韩国"],
   KP: ["North Korea", "كوريا الشمالية"],
-  PS: ["Palestine", "فلسطين", "Palestina"],
-  SA: ["KSA", "Saudi", "السعودية"],
+  PS: ["Palestine", "فلسطين", "巴勒斯坦"],
+  SA: ["KSA", "Saudi", "السعودية", "沙特"],
   SZ: ["Swaziland"],
-  TR: ["Turkey", "Turkiye", "Türkiye"],
-  US: ["USA", "America", "امريكا", "أمريكا", "Estados Unidos", "США"],
+  TR: ["Turkey", "Turkiye", "Türkiye", "土耳其"],
+  US: ["USA", "America", "امريكا", "أمريكا", "美国", "США"],
   VN: ["Vietnam", "Viet Nam"],
   XK: ["Kosovo", "كوسوفو"],
 };

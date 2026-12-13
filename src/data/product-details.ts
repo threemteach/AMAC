@@ -11,7 +11,7 @@ export const enquiryText = {
   de: { close: "Schließen", message: "Anfragetext", copy: "Nachricht kopieren", copied: "Nachricht kopiert", manual: "Markieren und kopieren Sie die Nachricht, um sie zu teilen." },
   it: { close: "Chiudi", message: "Messaggio di richiesta", copy: "Copia il messaggio", copied: "Messaggio copiato", manual: "Seleziona e copia il messaggio per condividerlo." },
   ru: { close: "Закрыть", message: "Текст запроса", copy: "Скопировать сообщение", copied: "Сообщение скопировано", manual: "Выделите и скопируйте сообщение, чтобы поделиться им." },
-  es: { close: "Cerrar", message: "Mensaje de consulta", copy: "Copiar el mensaje", copied: "Mensaje copiado", manual: "Selecciona y copia el mensaje para compartirlo." },
+  zh: { close: "关闭", message: "询价内容", copy: "复制信息", copied: "已复制", manual: "请选择并复制下方内容进行分享。" },
 } satisfies Record<Locale, { close: string; message: string; copy: string; copied: string; manual: string }>;
 
 const extraSpecLabels: Record<Locale, {
@@ -70,13 +70,13 @@ const extraSpecLabels: Record<Locale, {
     availableForms: "Доступные формы",
     storageConditions: "Условия хранения",
   },
-  es: {
-    packWeight: "Peso del envase",
-    packagingType: "Tipo de envase",
-    packagingOptions: "Opciones de envasado",
-    qualityStandards: "Estándares de calidad",
-    availableForms: "Formatos disponibles",
-    storageConditions: "Condiciones de almacenamiento",
+  zh: {
+    packWeight: "包装重量",
+    packagingType: "包装类型",
+    packagingOptions: "包装规格选择",
+    qualityStandards: "质量标准",
+    availableForms: "可供切型",
+    storageConditions: "储存条件",
   },
 };
 
@@ -129,12 +129,12 @@ const defaultExtraSpecs: Record<Locale, {
     qualityStandards: "ISO 22000 · ISO 9001 · Регистрация FDA · GlobalG.A.P.",
     storageConditions: "Хранить при температуре -18 °C и ниже · Срок годности: 24 месяца",
   },
-  es: {
-    packWeight: "1 kg / 2,5 kg / 10 kg",
-    packagingType: "Cajas a granel y bolsas retail",
-    packagingOptions: "Caja de 10 kg · 4 × 2,5 kg · 10 × 1 kg · Marca privada",
-    qualityStandards: "ISO 22000 · ISO 9001 · Registrado FDA · GlobalG.A.P.",
-    storageConditions: "Conservar a -18 °C o inferior · Vida útil: 24 meses",
+  zh: {
+    packWeight: "1 kg / 2.5 kg / 10 kg",
+    packagingType: "大宗纸箱与零售包装袋",
+    packagingOptions: "10 kg 散装纸箱 · 4 × 2.5 kg 装 · 10 × 1 kg 零售袋 · 支持贴牌定制 (Private Label)",
+    qualityStandards: "ISO 22000 · ISO 9001 · FDA 注册 · GlobalG.A.P.",
+    storageConditions: "-18°C 及以下冷冻储存 · 保质期：24个月",
   },
 };
 

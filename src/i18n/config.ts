@@ -33,11 +33,11 @@ export {
 };
 
 export const homePaths = {
-  en: "/", ar: "/ar", fr: "/fr", de: "/de", it: "/it", ru: "/ru", es: "/es",
+  en: "/", ar: "/ar", fr: "/fr", de: "/de", it: "/it", ru: "/ru", zh: "/zh",
 } satisfies Record<Locale, string>;
 
 export const languageNames = {
-  en: "English", ar: "العربية", fr: "Français", de: "Deutsch", it: "Italiano", ru: "Русский", es: "Español",
+  en: "English", ar: "العربية", fr: "Français", de: "Deutsch", it: "Italiano", ru: "Русский", zh: "中文",
 } satisfies Record<Locale, string>;
 
 export const localeLabels = {
@@ -61,9 +61,9 @@ export const localeLabels = {
     brand: "AMAC Group", navigation: "Navigazione principale", menu: "Menu",
     sidebar: "Menu di navigazione", close: "Chiudi menu", standards: "Standard di settore riportati a titolo informativo", language: "Scegli la lingua",
   },
-  es: {
-    brand: "AMAC Group", navigation: "Navegación principal", menu: "Menú",
-    sidebar: "Menú de navegación", close: "Cerrar menú", standards: "Normas del sector a título informativo", language: "Elegir idioma",
+  zh: {
+    brand: "AMAC Group", navigation: "主导航", menu: "菜单",
+    sidebar: "导航菜单", close: "关闭菜单", standards: "行业参考标准", language: "选择语言",
   },
   ru: {
     brand: "AMAC Group", navigation: "Основная навигация", menu: "Меню",

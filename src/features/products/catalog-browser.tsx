@@ -16,7 +16,7 @@ import styles from "./catalog.module.css";
 type Filter = Category | "all";
 const paletteProperties = ["--product-surface", "--product-border", "--product-ink", "--product-accent", "--product-accent-text"];
 const allLabels: Record<Locale, string> = {
-  en: "All", ar: "الكل", fr: "Tous", de: "Alle", it: "Tutti", ru: "Все", es: "Todos",
+  en: "All", ar: "الكل", fr: "Tous", de: "Alle", it: "Tutti", ru: "Все", zh: "全部",
 };
 
 const categorySubtitles: Record<Locale, Record<Category, string>> = {
@@ -44,9 +44,9 @@ const categorySubtitles: Record<Locale, Record<Category, string>> = {
     fruits: "Спелые египетские фрукты, подвергнутые шоковой заморозке IQF на пике зрелости для сохранения вкуса и витаминов.",
     vegetables: "Свежие египетские овощи, бережно отсортированные и замороженные по технологии IQF для стабильного качества круглый год.",
   },
-  es: {
-    fruits: "Frutas egipcias maduradas al sol, ultracongeladas IQF en su punto óptimo para conservar dulzor, color y nutrientes.",
-    vegetables: "Verduras egipcias seleccionadas, escaldadas y ultracongeladas IQF para ofrecer una calidad constante todo el año.",
+  zh: {
+    fruits: "在阳光下充分成熟后采用 IQF 单体速冻工艺，完整锁住埃及水果的天然甜度、色泽与营养。",
+    vegetables: "精选农场直供埃及新鲜蔬菜，经严格分选、漂烫与 IQF 速冻，全年保持稳定出口品质。",
   },
 };
 

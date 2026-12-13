@@ -12,7 +12,7 @@ const pickerCopy: Record<Locale, [noResults: string, invalid: string]> = {
   de: ["Keine Länder gefunden.", "Wählen Sie ein Land aus der Liste."],
   it: ["Nessun paese trovato.", "Scegli un paese dall’elenco."],
   ru: ["Страны не найдены.", "Выберите страну из списка."],
-  es: ["No se encontraron países.", "Elige un país de la lista."],
+  zh: ["未找到国家或地区。", "请从列表中选择国家或地区。"],
 };
 
 export function CountryPicker({ locale, label, placeholder }: { locale: Locale; label: string; placeholder: string }) {

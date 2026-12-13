@@ -19,7 +19,7 @@ export const generalEnquiryPlaceholder: Record<Locale, string> = {
   fr: "Comment pouvons-nous vous aider ?",
   de: "Wie können wir Ihnen helfen?",
   it: "Come possiamo aiutarti?",
-  es: "¿Cómo podemos ayudarte?",
+  zh: "请问有什么可以帮您？",
   ru: "Чем мы можем вам помочь?",
 };
 
@@ -253,39 +253,39 @@ export const contactCopy: Record<Locale, ContactCopy> = {
       "Предпочтительные нарезка, размер, упаковка и пункт назначения…"
     ]
   },
-  es: {
-    title: "Crezcamos juntos.",
-    intro: "Cuéntanos sobre tu empresa y tus necesidades de producto.",
-    eyebrow: "Hablemos",
+  zh: {
+    title: "携手共赢，稳健成长。",
+    intro: "告诉我们您的业务情况与具体产品需求。",
+    eyebrow: "开启沟通",
     heading: [
-      "Tu próxima colaboración",
-      "empieza aquí."
+      "您的下一段稳固合作",
+      "由此开启。"
     ],
-    location: "Dónde estamos",
-    address: "Se añadirá la dirección completa de la oficina.",
-    email: "Escríbenos",
-    phone: "Llámanos",
-    phoneNote: "Se añadirá el teléfono de la empresa.",
-    locationDescription: "Raíces mediterráneas y una mirada internacional.",
-    formTitle: "Consulta de producto",
-    preview: "Enviar consulta",
+    location: "公司地址",
+    address: "详细办公地址待补充。",
+    email: "发送邮件咨询",
+    phone: "致电我们",
+    phoneNote: "公司联系电话待补充。",
+    locationDescription: "立足地中海门户，服务全球贸易伙伴。",
+    formTitle: "产品询价单",
+    preview: "提交询价",
     labels: [
-      "Nombre completo",
-      "Empresa",
-      "Correo profesional",
-      "País",
-      "Producto de interés",
-      "Volumen estimado",
-      "Cuéntanos qué necesitas"
+      "您的姓名",
+      "公司名称",
+      "工作邮箱",
+      "国家/地区",
+      "意向产品",
+      "预计采购量",
+      "详细需求说明"
     ],
     placeholders: [
-      "Tu nombre",
-      "Nombre de la empresa",
-      "tu@empresa.com",
-      "Tu país",
-      "Selecciona un producto",
-      "por ejemplo, 20 toneladas",
-      "Corte, calibre, envasado y destino deseados…"
+      "请输入您的姓名",
+      "请输入公司名称",
+      "you@company.com",
+      "请输入国家/地区",
+      "请选择产品",
+      "例如：20吨 / 1个高柜",
+      "期望的切型、规格、包装方式及目的港…"
     ]
   }
 };

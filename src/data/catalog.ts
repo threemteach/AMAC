@@ -34,16 +34,16 @@ const formats = {
   en: ["Florets", "Pieces", "Cut"], ar: ["زهيرات", "قطع", "مقطّعة"],
   fr: ["Fleurettes", "Morceaux", "Coupés"], de: ["Röschen", "Stücke", "Geschnitten"],
   it: ["Cimette", "Pezzi", "Tagliati"], ru: ["Соцветия", "Кусочки", "Нарезанные"],
-  es: ["Floretes", "Trozos", "Cortadas"],
+  zh: ["花球", "块状", "切段"],
 } satisfies Record<Locale, [string, string, string]>;
 
 export function getBaseProducts(locale: Locale): CatalogProduct[] {
   const home = getBaseHomeContent(locale);
   const harvest = home.featuredHarvest.products;
   const products: { id: ProductId; category: Category; image: string | StaticImageData; keywords?: string[] }[] = [
-    { id: "strawberries", category: "fruits", image: harvest[0].image, keywords: ["strawberry", "فريز", "فراولة", "فراوله", "fragola", "Erdbeere"] },
-    { id: "broccoli", category: "vegetables", image: "/images/catalog/broccoli.webp", keywords: ["brocoli", "بروكولي"] },
-    { id: "mango", category: "fruits", image: harvest[2].image, keywords: ["منجا", "مانغا", "манго"] },
+    { id: "strawberries", category: "fruits", image: harvest[0].image, keywords: ["strawberry", "فريز", "فراولة", "فراوله", "fragola", "Erdbeere", "草莓"] },
+    { id: "broccoli", category: "vegetables", image: "/images/catalog/broccoli.webp", keywords: ["brocoli", "بروكولي", "西兰花"] },
+    { id: "mango", category: "fruits", image: harvest[2].image, keywords: ["منجا", "مانغا", "манго", "芒果"] },
     { id: "green-beans", category: "vegetables", image: "/images/catalog/green-beans.webp" },
   ];
 

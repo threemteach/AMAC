@@ -62,12 +62,12 @@ export const catalogCopy: Record<Locale, CatalogCopy> = {
     noResults: "По вашему запросу ничего не найдено.", reset: "Сбросить фильтры", explore: "Подробнее о продукте",
     productTitles: ["Замороженная клубника", "Замороженная брокколи", "Замороженное манго", "Замороженная стручковая фасоль"],
   },
-  es: {
-    title: "Un mundo de posibilidades naturales.",
-    intro: "Explora nuestras categorías de frutas y verduras y encuentra el producto que necesitas.",
-    search: "Buscar frutas y verduras",
-    collection: "La colección", heading: "Descubre nuestra gama.", all: "Todos los productos",
-    noResults: "Ningún producto coincide con tu búsqueda.", reset: "Restablecer filtros", explore: "Descubrir el producto",
-    productTitles: ["Fresas congeladas", "Brócoli congelado", "Mango congelado", "Judías verdes congeladas"],
+  zh: {
+    title: "自然风味，无限可能。",
+    intro: "探索我们的速冻水果与蔬菜系列，找到契合您业务需求的产品。",
+    search: "搜索水果或蔬菜",
+    collection: "产品系列", heading: "探索全部产品。", all: "全部产品",
+    noResults: "未找到符合条件的产品。", reset: "重置筛选", explore: "查看产品详情",
+    productTitles: ["冷冻草莓", "冷冻西兰花", "冷冻芒果", "冷冻四季豆"],
   },
 };

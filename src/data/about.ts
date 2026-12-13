@@ -448,72 +448,39 @@ export const aboutCopy: Record<Locale, AboutCopy> = {
     contactDescription: "Станьте партнёром AMAC Group и откройте для себя качественные замороженные продукты.",
     partner: "Станьте нашим партнёром"
   },
-  es: {
-    title: "Con raíces en la naturaleza y compromiso con la calidad.",
-    intro: "AMAC GROUP es una empresa egipcia especializada en el procesamiento y exportación de frutas y verduras congeladas de alta calidad desde Egipto hacia los mercados internacionales.",
-    companyHeading: "Quiénes somos",
+  zh: {
+    title: "植根自然沃土，恪守品质承诺。",
+    intro: "AMAC GROUP 是一家专注于高品质速冻水果与蔬菜加工与出口的埃及企业，将源自埃及的优质产品销往全球各大市场。",
+    companyHeading: "关于我们",
     company: [
-      "Gracias a nuestra experiencia en la industria alimentaria y nuestra colaboración con fincas y plantas de procesamiento bajo supervisión técnica profesional, mantenemos la calidad en cada etapa — desde la selección de cultivos frescos hasta la ultracongelación individual (IQF), el envasado y el almacenamiento según estándares internacionales.",
-      "Nuestra variada gama incluye fresas congeladas, mangos, brócoli, coliflor, alcachofas, judías verdes, guisantes, maíz dulce, zanahorias y muchas otras frutas y verduras.",
-      "En AMAC GROUP creemos que la calidad, la fiabilidad y el compromiso son la base de relaciones comerciales duraderas, ofreciendo suministro flexible y envases adaptados a cada mercado.",
-      "Nuestra visión es consolidarnos como un socio de confianza en los mercados globales, llevando los mejores productos agrícolas egipcios al mundo."
+      "凭借丰富的食品加工行业经验，以及在专业技术监督下与优质农场和加工厂的紧密合作，我们在每一个环节都严守品质标准——从鲜果蔬原料甄选，到单体快速冷冻（IQF）、规范包装与国际标准冷链仓储。",
+      "我们的多元产品涵盖速冻草莓、芒果、西兰花、花椰菜、洋蓟、四季豆、青豆、甜玉米、胡萝卜及多种精选果蔬。",
+      "在 AMAC GROUP，我们坚信品质、诚信与履约是长期商业合作的基石，并针对不同目标市场提供灵活的供货与定制包装方案。",
+      "我们的愿景是成为全球市场信赖的合作伙伴，将最优质的埃及农产品带向世界。",
     ],
-    pillarsLabel: "Nuestros Pilares Estratégicos",
+    pillarsLabel: "核心战略支柱",
     pillars: [
-      ["Calidad Primero", "Mantener una alta calidad del producto mediante un control cuidadoso en cada etapa de procesamiento, congelación y envasado."],
-      ["Suministro Confiable", "Ofrecer una variada gama de productos y cantidades flexibles para satisfacer las necesidades de nuestros clientes."],
-      ["Alcance Global", "Construir alianzas comerciales duraderas y ampliar nuestra presencia en los mercados internacionales."]
+      ["品质为先", "在加工、速冻和包装的每一步严格把控，始终保持卓越产品品质。"],
+      ["稳定供应", "提供多样化产品品类与灵活供货量，充分满足客户采购需求。"],
+      ["全球布局", "建立长期稳固的商业合作关系，不断拓展国际市场版图。"],
     ],
-    valuesHeading: "Nuestros valores",
+    valuesHeading: "核心价值观",
     values: [
-      [
-        "Confianza e integridad",
-        "Construimos relaciones duraderas con transparencia y compromiso."
-      ],
-      [
-        "Calidad sin concesiones",
-        "Calidad en cada etapa, desde el origen hasta la entrega."
-      ],
-      [
-        "Sostenibilidad",
-        "Promovemos prácticas responsables para un futuro mejor."
-      ],
-      [
-        "Excelencia global",
-        "Respondemos a las necesidades cambiantes de los mercados internacionales."
-      ]
+      ["信任与诚信", "以透明沟通与忠实履约构筑持久合作关系。"],
+      ["严守品质", "从源头采收至终端交付，全程恪守品质底线。"],
+      ["可持续发展", "践行负责任的农业与生产规范，共创美好未来。"],
+      ["全球化服务", "敏锐响应国际市场不断演变的规格与需求。"],
     ],
-    processHeading: [
-      "Del campo",
-      "a los mercados mundiales"
-    ],
+    processHeading: ["从农场", "直达全球市场"],
     steps: [
-      [
-        "Selección cuidadosa",
-        "Seleccionar frutas y verduras de alta calidad."
-      ],
-      [
-        "Procesamiento avanzado",
-        "Preparar los productos con atención a la calidad y a la seguridad alimentaria."
-      ],
-      [
-        "Congelación de precisión",
-        "Conservar la frescura, el sabor y el valor nutricional."
-      ],
-      [
-        "Envasado profesional",
-        "Proteger la calidad en toda la cadena de suministro."
-      ],
-      [
-        "Exportación global",
-        "Llevar nuestros productos a los mercados internacionales."
-      ]
+      ["精心甄选", "优选高品质水果与蔬菜原料。"],
+      ["先进加工", "高度重视品质与食品安全完成前置处理。"],
+      ["精准速冻", "锁住鲜度、风味与天然营养价值。"],
+      ["专业包装", "保护产品在整个供应链中的品质稳定。"],
+      ["全球出口", "将优质埃及速冻产品送达世界市场。"],
     ],
-    contactHeading: [
-      "Crecer juntos.",
-      "Llevar la excelencia al mundo."
-    ],
-    contactDescription: "Colabora con AMAC Group y descubre productos congelados de calidad en los que puedes confiar.",
-    partner: "Colabora con nosotros"
+    contactHeading: ["携手共成长，", "将卓越品质带向世界。"],
+    contactDescription: "与 AMAC Group 携手合作，获取值得信赖的优质速冻果蔬产品。",
+    partner: "成为合作伙伴",
   }
 };

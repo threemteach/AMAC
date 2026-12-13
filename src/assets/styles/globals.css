@@ -73,7 +73,18 @@ html[lang="ru"] main > section {
   --font-myriad-pro: var(--font-inter);
 }
 
-html:where([lang="fr"], [lang="de"], [lang="it"], [lang="ru"], [lang="es"]) main {
+html[lang="zh"] {
+  --font-chinese: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", var(--font-inter), sans-serif;
+  --font-inter: var(--font-chinese);
+  --font-dm-sans: var(--font-chinese);
+}
+
+html[lang="zh"] main > section {
+  --font-bricolage: var(--font-chinese);
+  --font-myriad-pro: var(--font-chinese);
+}
+
+html:where([lang="fr"], [lang="de"], [lang="it"], [lang="ru"], [lang="zh"]) main {
   overflow-wrap: anywhere;
 }
 

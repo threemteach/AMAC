@@ -83,15 +83,15 @@ const clientReplyCopy: Record<Locale, {
     closing: "С уважением,",
     team: "Команда экспорта AMAC Group",
   },
-  es: {
-    subject: (ref) => `Hemos recibido tu solicitud (${ref}) — AMAC Group`,
-    greeting: (name) => `Hola ${name},`,
-    body: "Gracias por contactar con AMAC Group. Hemos recibido tu solicitud y nuestro equipo de exportación te responderá lo antes posible.",
-    refLabel: "Número de referencia",
-    productLabel: "Producto",
-    volumeLabel: "Volumen estimado",
-    closing: "Saludos cordiales,",
-    team: "Equipo de Exportación de AMAC Group",
+  zh: {
+    subject: (ref) => `我们已收到您的询价申请 (${ref}) — AMAC Group`,
+    greeting: (name) => `您好 ${name}，`,
+    body: "感谢您联系 AMAC Group。我们已收到您的询价请求，我们的出口团队将尽快与您取得联系。",
+    refLabel: "咨询编号",
+    productLabel: "产品",
+    volumeLabel: "预计采购量",
+    closing: "此致敬礼，",
+    team: "AMAC Group 出口团队",
   },
 };
 

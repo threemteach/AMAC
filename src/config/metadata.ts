@@ -11,7 +11,7 @@ import { ensureCmsLoaded } from "@/lib/cms-server";
 type PagePath = (locale: Locale) => string;
 const locales = Object.keys(homePaths) as Locale[];
 const socialLocales: Record<Locale, string> = {
-  en: "en_US", ar: "ar_EG", fr: "fr_FR", de: "de_DE", it: "it_IT", ru: "ru_RU", es: "es_ES",
+  en: "en_US", ar: "ar_EG", fr: "fr_FR", de: "de_DE", it: "it_IT", ru: "ru_RU", zh: "zh_CN",
 };
 
 function articleSnippet(text: string) {

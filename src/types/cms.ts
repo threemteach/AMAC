@@ -3,10 +3,25 @@ import { copyFields } from "@/data/cms-options";
 import { categoryIds } from "@/types/catalog";
 import { languageNames } from "@/i18n/config";
 
+const localeKeys = Object.keys(languageNames) as (keyof typeof languageNames)[];
+const localeKeySet = new Set<string>(localeKeys);
+
+function stripUnsupportedLocaleKeys(value: unknown): unknown {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  const clean: Record<string, unknown> = {};
+  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+    if (localeKeySet.has(key)) clean[key] = entry;
+  }
+  return clean;
+}
+
+const localeRecord = <T extends z.ZodTypeAny>(schema: T) =>
+  z.preprocess(stripUnsupportedLocaleKeys, z.partialRecord(z.enum(localeKeys), schema));
+
 const text = z.string().trim().max(12000);
 const short = z.string().trim().max(240);
 const required = short.min(1);
-const localized = z.partialRecord(z.enum(Object.keys(languageNames) as (keyof typeof languageNames)[]), text);
+const localized = localeRecord(text);
 const translatedName = localized.refine((value) => Boolean(value.en), "An English title is required.");
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(75);
 const image = z.union([
@@ -91,7 +106,7 @@ const product = z.object({
 const article = z.object({
   slug, category: z.enum(["season", "product", "company"]), published: z.boolean(),
   title: localized, summary: localized, image, imageAlt: localized,
-  body: z.partialRecord(z.enum(Object.keys(languageNames) as (keyof typeof languageNames)[]), articleSections),
+  body: localeRecord(articleSections),
   seoTitle: localized, seoDescription: localized,
 }).refine((value) => !value.published || (!!value.image && !!value.title.en && value.body.en?.length && value.body.en.every(isArticleBlockComplete)), {
   path: ["body"], message: "Published articles need a cover, title and complete sections in English.",
@@ -112,10 +127,10 @@ export const cmsSchema = z.object({
   }),
   copy: z.partialRecord(z.enum(Object.keys(copyFields) as (keyof typeof copyFields)[]), localized),
   blocks: z.object({
-    aboutValues: z.partialRecord(z.enum(Object.keys(languageNames) as (keyof typeof languageNames)[]), sections.length(4)),
-    aboutSteps: z.partialRecord(z.enum(Object.keys(languageNames) as (keyof typeof languageNames)[]), sections.length(5)),
-    journeySteps: z.partialRecord(z.enum(Object.keys(languageNames) as (keyof typeof languageNames)[]), sections.length(4)),
-    shippingMethods: z.partialRecord(z.enum(Object.keys(languageNames) as (keyof typeof languageNames)[]), sections.length(3)),
+    aboutValues: localeRecord(sections.length(4)),
+    aboutSteps: localeRecord(sections.length(5)),
+    journeySteps: localeRecord(sections.length(4)),
+    shippingMethods: localeRecord(sections.length(3)),
   }),
   seo: z.object({ title: localized, description: localized, keywords: localized }),
   products: z.array(product).max(200),

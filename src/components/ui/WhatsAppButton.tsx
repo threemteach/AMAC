@@ -31,9 +31,9 @@ const labels: Record<Locale, { aria: string; greeting: string }> = {
     aria: "Написать в AMAC Group в WhatsApp",
     greeting: "Здравствуйте, AMAC Group! Хочу узнать подробнее о вашей замороженной продукции.",
   },
-  es: {
-    aria: "Contactar a AMAC Group por WhatsApp",
-    greeting: "Hola AMAC Group, me gustaría consultar sobre sus productos congelados.",
+  zh: {
+    aria: "通过 WhatsApp 联系 AMAC Group",
+    greeting: "您好 AMAC Group，我想咨询贵公司的速冻果蔬产品。",
   },
 };
 

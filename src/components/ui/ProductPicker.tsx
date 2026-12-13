@@ -22,7 +22,7 @@ const emptyText: Record<Locale, string> = {
   de: "Keine Produkte gefunden.",
   it: "Nessun prodotto trovato.",
   ru: "Продукты не найдены.",
-  es: "No se encontraron productos.",
+  zh: "未找到相关产品。",
 };
 
 export function ProductPicker({

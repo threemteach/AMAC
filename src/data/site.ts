@@ -63,13 +63,13 @@ const translatedFooters: Record<AdditionalLocale, FooterCopy> = {
     socialHeading: "Segui AMAC", copyright: "© 2026 AMAC Group.",
     tagline: "Alessandria d’Egitto · Frutta e verdura surgelate",
   },
-  es: {
-    brandSummary: ["Cosechas egipcias.", "Un mundo de posibilidades."],
-    location: "Alejandría, Egipto",
-    exploreHeading: "Explorar", explore: ["Productos", "Nuestra historia", "Noticias", "Contacto"],
-    contactHeading: "Hablemos", contacts: ["Consultas generales", "Consultas de exportación"],
-    socialHeading: "Sigue a AMAC", copyright: "© 2026 AMAC Group.",
-    tagline: "Alejandría, Egipto · Frutas y verduras congeladas",
+  zh: {
+    brandSummary: ["源自埃及沃土，", "创造无限可能。"],
+    location: "埃及 · 亚历山大港",
+    exploreHeading: "快速导航", explore: ["产品中心", "品牌故事", "新闻资讯", "联系我们"],
+    contactHeading: "商务联系", contacts: ["常规咨询", "出口业务咨询"],
+    socialHeading: "关注 AMAC", copyright: "© 2026 AMAC Group.",
+    tagline: "埃及亚历山大港 · 速冻水果与蔬菜出口商",
   },
   ru: {
     brandSummary: ["Египетский урожай.", "Мир возможностей."],
@@ -88,7 +88,7 @@ export const creditLabels: Record<Locale, [string, string]> = {
   de: ["Design &", "Entwicklung von"],
   it: ["Design &", "sviluppo a cura di"],
   ru: ["Дизайн и", "разработка"],
-  es: ["Diseño y", "desarrollo por"],
+  zh: ["设计与", "技术开发"],
 };
 
 export function getFooterContent(locale: Locale): typeof footerContent {

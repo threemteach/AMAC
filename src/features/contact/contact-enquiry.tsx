@@ -35,7 +35,7 @@ const multiCopy: Record<Locale, { addAnother: string; missingProduct: string; pa
   de: { addAnother: "Weiteres Produkt hinzufügen…", missingProduct: "Bitte wählen Sie mindestens ein Produkt aus.", packingPlaceholder: "Verpackung", qtyPlaceholder: "Menge (z. B. 5 t / 500 Kartons)", productsHeading: "Ausgewählte Produkte", remove: "Entfernen" },
   it: { addAnother: "Aggiungi un altro prodotto…", missingProduct: "Seleziona almeno un prodotto.", packingPlaceholder: "Imballaggio", qtyPlaceholder: "Qtà (es. 5 t / 500 cartoni)", productsHeading: "Prodotti selezionati", remove: "Rimuovi" },
   ru: { addAnother: "Добавить ещё продукт…", missingProduct: "Выберите хотя бы один продукт.", packingPlaceholder: "Упаковка", qtyPlaceholder: "Кол-во (напр. 5 т / 500 кор.)", productsHeading: "Выбранные товары", remove: "Удалить" },
-  es: { addAnother: "Añadir otro producto…", missingProduct: "Selecciona al menos un producto.", packingPlaceholder: "Empaque", qtyPlaceholder: "Cant. (ej. 5 t / 500 cajas)", productsHeading: "Productos seleccionados", remove: "Quitar" },
+  zh: { addAnother: "添加更多产品…", missingProduct: "请至少选择一款产品。", packingPlaceholder: "包装规格", qtyPlaceholder: "数量（例如：5吨 / 500箱）", productsHeading: "已选产品", remove: "移除" },
 };
 
 const fields = [
@@ -55,7 +55,7 @@ const savedText: Record<Locale, string> = {
   de: "Anfrage gespeichert",
   it: "Richiesta salvata",
   ru: "Запрос сохранён",
-  es: "Solicitud guardada",
+  zh: "询价请求已保存",
 };
 
 const sendingText: Record<Locale, string> = {
@@ -65,7 +65,7 @@ const sendingText: Record<Locale, string> = {
   de: "Wird gesendet…",
   it: "Invio…",
   ru: "Отправка…",
-  es: "Enviando…",
+  zh: "正在发送…",
 };
 
 const errorText: Record<Locale, string> = {
@@ -75,7 +75,7 @@ const errorText: Record<Locale, string> = {
   de: "Ihre Anfrage konnte nicht gesendet werden. Bitte prüfen Sie Ihre Angaben.",
   it: "Impossibile inviare la richiesta. Controlla i dati e riprova.",
   ru: "Не удалось отправить запрос. Проверьте данные и повторите попытку.",
-  es: "No se pudo enviar tu solicitud. Revisa tus datos e inténtalo de nuevo.",
+  zh: "无法发送您的请求，请核对信息后重试。",
 };
 
 const confirmationNote: Record<Locale, string> = {
@@ -85,7 +85,7 @@ const confirmationNote: Record<Locale, string> = {
   de: "Unser Exportteam hat Ihre Anfrage erhalten und wird sich in Kürze per E-Mail bei Ihnen melden.",
   it: "Il nostro team export ha ricevuto la tua richiesta e ti risponderà via e-mail a breve.",
   ru: "Наша экспортная команда получила ваш запрос и скоро ответит по электронной почте.",
-  es: "Nuestro equipo de exportación ha recibido tu solicitud y responderá por correo en breve.",
+  zh: "我们的出口团队已收到您的需求，并将尽快通过邮件回复。",
 };
 
 export function ContactEnquiry({

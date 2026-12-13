@@ -11,7 +11,7 @@ const selectLabels: Record<Locale, string> = {
   de: "Produkt auswählen",
   it: "Scegli un prodotto",
   ru: "Выберите продукт",
-  es: "Elige un producto",
+  zh: "选择产品",
 };
 
 export function ProductSwitcher({

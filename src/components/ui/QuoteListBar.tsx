@@ -37,10 +37,10 @@ const barCopy: Record<Locale, { label: (count: number) => string; action: string
     action: "Запросить цену",
     clear: "Очистить",
   },
-  es: {
-    label: (n) => `${n} ${n === 1 ? "producto" : "productos"} en tu lista`,
-    action: "Solicitar cotización",
-    clear: "Vaciar",
+  zh: {
+    label: (n) => `询价清单已选 ${n} 款产品`,
+    action: "提交询价",
+    clear: "清空",
   },
 };
 

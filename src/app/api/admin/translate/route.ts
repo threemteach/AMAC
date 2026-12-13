@@ -25,22 +25,26 @@ function cacheSet(key: string, text: string, provider: TranslationProvider) {
 }
 
 const DOMAIN_GLOSSARY: Record<string, Partial<Record<Locale, string>>> = {
-  origin: { en: "Origin", ar: "بلد المنشأ", fr: "Origine", de: "Herkunft", it: "Origine", ru: "Происхождение", es: "Origen" },
-  availability: { en: "Availability", ar: "التوفر", fr: "Disponibilité", de: "Verfügbarkeit", it: "Disponibilità", ru: "Наличие", es: "Disponibilidad" },
-  "pack weight": { en: "Pack Weight", ar: "وزن العبوة", fr: "Poids du conditionnement", de: "Packungsgewicht", it: "Peso della confezione", ru: "Вес упаковки", es: "Peso del envase" },
-  "quality standards": { en: "Quality Standards", ar: "معايير الجودة", fr: "Normes de qualité", de: "Qualitätsstandards", it: "Standard di qualità", ru: "Стандарты качества", es: "Estándares de calidad" },
-  "storage conditions": { en: "Storage Conditions", ar: "شروط التخزين", fr: "Conditions de stockage", de: "Lagerbedingungen", it: "Condizioni di conservazione", ru: "Условия хранения", es: "Condiciones de almacenamiento" },
-  whole: { en: "Whole", ar: "حبة كاملة", fr: "Entières", de: "Ganz", it: "Intere", ru: "Целая", es: "Enteras" },
-  halves: { en: "Halves", ar: "أنصاف", fr: "Moitiés", de: "Halbiert", it: "A metà", ru: "Половинки", es: "Mitades" },
-  diced: { en: "Diced", ar: "مكعبات", fr: "En dés", de: "Gewürfelt", it: "A cubetti", ru: "Кубиками", es: "En dados" },
-  sliced: { en: "Sliced", ar: "شرائح", fr: "Tranchées", de: "In Scheiben", it: "A fette", ru: "Ломтики", es: "En rodajas" },
-  "private label": { en: "Private label", ar: "علامة خاصة (Private Label)", fr: "Marque privée", de: "Private Label", it: "Private Label", ru: "СТМ (Private Label)", es: "Marca privada" },
+  origin: { en: "Origin", ar: "بلد المنشأ", fr: "Origine", de: "Herkunft", it: "Origine", ru: "Происхождение", zh: "原产地" },
+  availability: { en: "Availability", ar: "التوفر", fr: "Disponibilité", de: "Verfügbarkeit", it: "Disponibilità", ru: "Наличие", zh: "供应情况" },
+  "pack weight": { en: "Pack Weight", ar: "وزن العبوة", fr: "Poids du conditionnement", de: "Packungsgewicht", it: "Peso della confezione", ru: "Вес упаковки", zh: "包装重量" },
+  "quality standards": { en: "Quality Standards", ar: "معايير الجودة", fr: "Normes de qualité", de: "Qualitätsstandards", it: "Standard di qualità", ru: "Стандарты качества", zh: "质量标准" },
+  "storage conditions": { en: "Storage Conditions", ar: "شروط التخزين", fr: "Conditions de stockage", de: "Lagerbedingungen", it: "Condizioni di conservazione", ru: "Условия хранения", zh: "储存条件" },
+  whole: { en: "Whole", ar: "حبة كاملة", fr: "Entières", de: "Ganz", it: "Intere", ru: "Целая", zh: "整颗" },
+  halves: { en: "Halves", ar: "أنصاف", fr: "Moitiés", de: "Halbiert", it: "A metà", ru: "Половинки", zh: "半切" },
+  diced: { en: "Diced", ar: "مكعبات", fr: "En dés", de: "Gewürfelt", it: "A cubetti", ru: "Кубиками", zh: "切丁" },
+  sliced: { en: "Sliced", ar: "شرائح", fr: "Tranchées", de: "In Scheiben", it: "A fette", ru: "Ломтики", zh: "切片" },
+  "private label": { en: "Private label", ar: "علامة خاصة (Private Label)", fr: "Marque privée", de: "Private Label", it: "Private Label", ru: "СТМ (Private Label)", zh: "贴牌定制 (Private Label)" },
 };
 
 type ProviderResult = { text: string | null; rateLimited?: boolean };
 
+function toProviderLocale(locale: string): string {
+  return locale === "zh" ? "zh-CN" : locale;
+}
+
 async function translateViaGoogle(text: string, sl: string, tl: string): Promise<ProviderResult> {
-  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t`;
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(toProviderLocale(sl))}&tl=${encodeURIComponent(toProviderLocale(tl))}&dt=t`;
   const res = await fetch(url, {
     method: "POST",
     cache: "no-store",
@@ -67,7 +71,7 @@ async function translateViaGoogle(text: string, sl: string, tl: string): Promise
 
 async function translateViaMyMemory(text: string, sl: string, tl: string): Promise<ProviderResult> {
   if (text.length > 480) return { text: null };
-  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(`${sl}|${tl}`)}&de=${encodeURIComponent(siteEmail)}`;
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(`${toProviderLocale(sl)}|${toProviderLocale(tl)}`)}&de=${encodeURIComponent(siteEmail)}`;
   const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) });
   if (res.status === 429) return { text: null, rateLimited: true };
   if (!res.ok) return { text: null };
