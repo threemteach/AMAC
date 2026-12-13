@@ -1,3 +1,4 @@
+import { sitePhone } from "@/config/site";
 import type { Locale } from "@/i18n/config";
 import { contentText, getCms } from "@/services/content.service";
 
@@ -52,10 +53,10 @@ export const contactCopy: Record<Locale, ContactCopy> = {
       "starts here."
     ],
     location: "Our Location",
-    address: "Full office address to be added.",
+    address: "Export Office & Cold-Chain Processing",
     email: "Email our team",
     phone: "Call us",
-    phoneNote: "Company phone number to be supplied.",
+    phoneNote: sitePhone,
     locationDescription: "A Mediterranean home. An international outlook.",
     formTitle: "Product enquiry",
     preview: "Send enquiry",
@@ -87,10 +88,10 @@ export const contactCopy: Record<Locale, ContactCopy> = {
       "تبدأ من هنا."
     ],
     location: "موقعنا",
-    address: "سيتم إضافة عنوان المكتب بالتفصيل.",
+    address: "مكتب التصدير وعمليات التجهيز والتبريد",
     email: "راسل فريقنا",
     phone: "اتصل بنا",
-    phoneNote: "سيتم إضافة رقم تليفون الشركة.",
+    phoneNote: sitePhone,
     locationDescription: "جذور على المتوسط ونظرة إلى العالم.",
     formTitle: "استفسار عن منتج",
     preview: "إرسال الطلب",
@@ -122,10 +123,10 @@ export const contactCopy: Record<Locale, ContactCopy> = {
       "commence ici."
     ],
     location: "Notre adresse",
-    address: "L’adresse complète du bureau sera ajoutée.",
+    address: "Bureau export & chaîne du froid",
     email: "Écrivez à notre équipe",
     phone: "Appelez-nous",
-    phoneNote: "Le numéro de l’entreprise sera ajouté.",
+    phoneNote: sitePhone,
     locationDescription: "Un ancrage méditerranéen. Une ouverture internationale.",
     formTitle: "Demande de produit",
     preview: "Envoyer la demande",
@@ -157,10 +158,10 @@ export const contactCopy: Record<Locale, ContactCopy> = {
       "beginnt hier."
     ],
     location: "Unser Standort",
-    address: "Die vollständige Büroadresse wird ergänzt.",
+    address: "Exportbüro & Kühlkettenverarbeitung",
     email: "Schreiben Sie uns",
     phone: "Rufen Sie uns an",
-    phoneNote: "Die Telefonnummer des Unternehmens wird ergänzt.",
+    phoneNote: sitePhone,
     locationDescription: "Am Mittelmeer zu Hause. International vernetzt.",
     formTitle: "Produktanfrage",
     preview: "Anfrage senden",
@@ -192,10 +193,10 @@ export const contactCopy: Record<Locale, ContactCopy> = {
       "inizia qui."
     ],
     location: "La nostra sede",
-    address: "L’indirizzo completo sarà aggiunto.",
+    address: "Ufficio export e catena del freddo",
     email: "Scrivi al nostro team",
     phone: "Chiamaci",
-    phoneNote: "Il numero dell’azienda sarà aggiunto.",
+    phoneNote: sitePhone,
     locationDescription: "Una casa sul Mediterraneo. Uno sguardo internazionale.",
     formTitle: "Richiesta di prodotto",
     preview: "Invia richiesta",
@@ -227,10 +228,10 @@ export const contactCopy: Record<Locale, ContactCopy> = {
       "начинается здесь."
     ],
     location: "Наш адрес",
-    address: "Полный адрес офиса будет добавлен.",
+    address: "Экспортный офис и холодильная логистика",
     email: "Напишите нам",
     phone: "Позвоните нам",
-    phoneNote: "Телефон компании будет добавлен.",
+    phoneNote: sitePhone,
     locationDescription: "Наш дом у Средиземного моря. Наш рынок — весь мир.",
     formTitle: "Запрос о продукте",
     preview: "Отправить запрос",
@@ -262,10 +263,10 @@ export const contactCopy: Record<Locale, ContactCopy> = {
       "由此开启。"
     ],
     location: "公司地址",
-    address: "详细办公地址待补充。",
+    address: "出口业务中心及冷链加工基地",
     email: "发送邮件咨询",
     phone: "致电我们",
-    phoneNote: "公司联系电话待补充。",
+    phoneNote: sitePhone,
     locationDescription: "立足地中海门户，服务全球贸易伙伴。",
     formTitle: "产品询价单",
     preview: "提交询价",
