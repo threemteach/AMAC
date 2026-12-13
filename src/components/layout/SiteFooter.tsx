@@ -65,7 +65,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               <li><Link href={enquiryPath(locale, "general")}>{generalLabel}</Link>
                 {generalEmail && <a className={styles.address} dir="ltr" href={"mailto:" + generalEmail}>{generalEmail}</a>}
               </li>
-              <li><Link href={enquiryPath(locale, "export")}>{exportLabel}</Link>
+              <li><Link href={enquiryPath(locale, "product")}>{exportLabel}</Link>
                 {exportEmail && <a className={styles.address} dir="ltr" href={"mailto:" + exportEmail}>{exportEmail}</a>}
               </li>
             </ul>

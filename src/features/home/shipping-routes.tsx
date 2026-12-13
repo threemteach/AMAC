@@ -22,7 +22,7 @@ export function ShippingRoutes({ locale }: { locale: Locale }) {
       <ShippingRoutesTrack methods={shippingRoutes.methods} />
 
       <p className={styles.note}>{shippingRoutes.note}</p>
-      <Link data-frost-button className={styles.action} href={enquiryPath(locale, "export")}>{shippingRoutes.actionLabel}</Link>
+      <Link data-frost-button className={styles.action} href={enquiryPath(locale, "product")}>{shippingRoutes.actionLabel}</Link>
     </section>
   );
 }

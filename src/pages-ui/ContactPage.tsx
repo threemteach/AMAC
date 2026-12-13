@@ -74,7 +74,7 @@ export function ContactPage({ locale, kind, productId }: { locale: Locale; kind:
                     {icon === "email" && (
                       <>
                         <p><Link href={enquiryPath(locale, "general")}>{generalLabel}</Link></p>
-                        <p><Link href={enquiryPath(locale, "export")}>{exportLabel}</Link></p>
+                        <p><Link href={enquiryPath(locale, "product")}>{exportLabel}</Link></p>
                       </>
                     )}
                   </div>
