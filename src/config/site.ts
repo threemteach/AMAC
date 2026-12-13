@@ -1,6 +1,6 @@
 export const siteName = "AMAC Group";
 export const siteEmail = "info@amacgroup-eg.com";
-export const sitePhone = "+201025701310";
+export const sitePhone = "+201000264168";
 export const siteFacebook = "https://www.facebook.com/amacgroup.eg";
 export const exportEmail = "exportation@amacgroup-eg.com";
 
