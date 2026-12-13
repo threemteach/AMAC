@@ -59,6 +59,9 @@ export function ProductDetails({
   const [selectedGalleryIndex, setSelectedGalleryIndex] = useState<number | null>(null);
   const [hasChangedCut, setHasChangedCut] = useState(false);
   const [openInsight, setOpenInsight] = useState<"export" | "nutrition" | null>(null);
+  const validNutritionRows = nutritionRows.filter(
+    (r) => r.label?.trim() && r.amount?.trim() && !/\bundefined\b|\bnull\b/i.test(r.amount),
+  );
   const quoteItems = useQuoteList();
   const cut = cuts[cutIndex];
   const format = cut.label;
@@ -271,9 +274,9 @@ export function ProductDetails({
         </aside>
       </section>
 
-      {(exportImportance.trim() || nutritionRows.length > 0) && (() => {
+      {(exportImportance.trim() || validNutritionRows.length > 0) && (() => {
         const insights = insightCopy[locale];
-        const hasDailyValue = nutritionRows.some((r) => r.dailyValue.trim());
+        const hasDailyValue = validNutritionRows.some((r) => r.dailyValue.trim());
         const chevron = (
           <svg className={styles.insightChevron} width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M4 6l4 4 4-4" />
@@ -293,7 +296,7 @@ export function ProductDetails({
                   {chevron}
                 </button>
               )}
-              {nutritionRows.length > 0 && (
+              {validNutritionRows.length > 0 && (
                 <button
                   type="button"
                   className={styles.insightToggle}
@@ -317,7 +320,7 @@ export function ProductDetails({
               </div>
             )}
 
-            {nutritionRows.length > 0 && (
+            {validNutritionRows.length > 0 && (
               <div className={styles.insightCollapse} data-open={openInsight === "nutrition"}>
                 <div className={styles.insightCollapseInner}>
                   <div className={styles.insightCard}>
@@ -335,7 +338,7 @@ export function ProductDetails({
                           </tr>
                         </thead>
                         <tbody>
-                          {nutritionRows.map((row) => (
+                          {validNutritionRows.map((row) => (
                             <tr key={row.id}>
                               <th scope="row">{row.label}</th>
                               <td>{row.amount}</td>

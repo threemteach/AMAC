@@ -10,6 +10,9 @@ import { invalidateCmsCache, loadCmsFromDb } from "@/lib/cms-server";
 import { deleteMediaFile, getPresetFolder, getUploadDir } from "@/lib/media-storage";
 import { prisma } from "@/lib/prisma";
 
+const ALLOWED_UPLOAD_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"]);
+const ALLOWED_SHARP_FORMATS = new Set(["jpeg", "png", "webp", "avif", "gif"]);
+
 export async function POST(request: Request) {
   const admin = await getSessionAdmin();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -23,11 +26,24 @@ export async function POST(request: Request) {
     if (!(file instanceof File)) {
       return NextResponse.json({ error: "No image file provided." }, { status: 400 });
     }
-    if (file.size > maxUploadBytes) {
-      return NextResponse.json({ error: "File exceeds 8 MB limit." }, { status: 400 });
+    if (file.type && !ALLOWED_UPLOAD_TYPES.has(file.type.toLowerCase())) {
+      return NextResponse.json({ error: "Unsupported image format." }, { status: 400 });
+    }
+    if (file.size === 0 || file.size > maxUploadBytes) {
+      return NextResponse.json({ error: "Image must be between 1 byte and 8 MB." }, { status: 400 });
     }
 
     const inputBuffer = Buffer.from(await file.arrayBuffer());
+    let srcMeta: { format?: string };
+    try {
+      srcMeta = await sharp(inputBuffer).metadata();
+    } catch {
+      return NextResponse.json({ error: "Invalid or corrupted image file." }, { status: 400 });
+    }
+    if (!srcMeta.format || !ALLOWED_SHARP_FORMATS.has(srcMeta.format)) {
+      return NextResponse.json({ error: "Unsupported image format." }, { status: 400 });
+    }
+
     const outputBuffer = await sharp(inputBuffer)
       .rotate()
       .resize(preset.width, preset.height, { fit: "inside", withoutEnlargement: true })

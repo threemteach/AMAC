@@ -36,7 +36,8 @@ function editDistance(left: string, right: string) {
 export function scoreWord(query: string, term: string) {
   if (term === query) return 0;
   if (term.startsWith(query)) return 1;
-  if (query.length >= 3 && term.includes(query)) return 2;
+  const hasCjk = /\p{Script=Han}/u.test(query);
+  if ((hasCjk || query.length >= 3) && term.includes(query)) return 2;
   if (query.length < 4) return Infinity;
 
   const tolerance = query.length >= 8 ? 2 : 1;

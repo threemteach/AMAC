@@ -10,6 +10,16 @@ import { getFooterContent } from "@/data/site";
 import { SiteCredit } from "@/components/layout/SiteCredit";
 import styles from "./SiteFooter.module.css";
 
+const termsLabels: Record<Locale, string> = {
+  en: "Terms & Standards",
+  ar: "الشروط والأحكام",
+  fr: "Conditions & Normes",
+  de: "Bedingungen & Standards",
+  it: "Termini e Standard",
+  ru: "Условия и стандарты",
+  zh: "条款与质量标准",
+};
+
 export function SiteFooter({ locale }: { locale: Locale }) {
   const footerContent = getFooterContent(locale);
   const cms = getCms();
@@ -45,7 +55,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               <li><Link href={aboutPath(locale)}>{storyLabel}</Link></li>
               <li><Link href={journalPath(locale)}>{journalLabel}</Link></li>
               <li><Link href={contactPath(locale)}>{contactLabel}</Link></li>
-              <li><Link href={termsPath(locale)}>{locale === "ar" ? "الشروط والأحكام" : "Terms & Standards"}</Link></li>
+              <li><Link href={termsPath(locale)}>{termsLabels[locale]}</Link></li>
             </ul>
           </div>
 

@@ -25,7 +25,16 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = (await request.json()) as Partial<CreateQuoteInput>;
+    let body: Partial<CreateQuoteInput>;
+    try {
+      const parsedBody = (await request.json()) as unknown;
+      if (!parsedBody || typeof parsedBody !== "object" || Array.isArray(parsedBody)) {
+        return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
+      }
+      body = parsedBody as Partial<CreateQuoteInput>;
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
+    }
     const name = cleanField(body.name, 180);
     const email = cleanField(body.email, 180);
     const company = cleanField(body.company, 180);
