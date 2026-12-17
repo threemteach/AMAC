@@ -2,7 +2,10 @@ import Image from "next/image";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { MotionReveal } from "@/components/ui/MotionReveal";
+import { StructuredData } from "@/components/ui/StructuredData";
 import { getAboutCopy } from "@/data/about";
+import { getBaseHomeContent } from "@/data/home-localized";
+import { seoCopy } from "@/data/seo";
 import styles from "@/features/about/about.module.css";
 import { CoreValues } from "@/features/about/core-values";
 import { StrategicPillars } from "@/features/about/strategic-pillars";
@@ -10,13 +13,20 @@ import { ContactBanner } from "@/features/home/contact-banner";
 import { bricolage } from "@/features/home/home-fonts";
 import { OurStory } from "@/features/home/our-story";
 import { QualityConfidence } from "@/features/home/quality-confidence";
-import type { Locale } from "@/i18n/config";
+import { aboutPath, type Locale } from "@/i18n/config";
+import { breadcrumbNode, webPageNode } from "@/lib/structured-data";
 
 export function AboutPage({ locale }: { locale: Locale }) {
   const copy = getAboutCopy(locale);
+  const [homeLabel, , aboutLabel] = getBaseHomeContent(locale).header.navigation;
+  const [seoTitle, seoDescription] = seoCopy[locale].about;
 
   return (
     <>
+      <StructuredData data={{ "@graph": [
+        webPageNode({ locale, path: aboutPath(locale), title: seoTitle, description: seoDescription, type: "AboutPage" }),
+        breadcrumbNode(locale, homeLabel, [{ name: aboutLabel, path: aboutPath(locale) }]),
+      ] }} />
       <SiteHeader locale={locale} view="about" />
       <main className={styles.page}>
         <section className={styles.hero} aria-labelledby="about-title">

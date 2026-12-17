@@ -1,10 +1,13 @@
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { MotionReveal } from "@/components/ui/MotionReveal";
+import { StructuredData } from "@/components/ui/StructuredData";
 import { siteEmail, sitePhone } from "@/config/site";
+import { getBaseHomeContent } from "@/data/home-localized";
 import styles from "@/features/about/about.module.css";
 import { bricolage } from "@/features/home/home-fonts";
-import type { Locale } from "@/i18n/config";
+import { termsPath, type Locale } from "@/i18n/config";
+import { breadcrumbNode, webPageNode } from "@/lib/structured-data";
 
 const termsCopy = {
   en: {
@@ -200,8 +203,13 @@ const termsCopy = {
 
 export function TermsPage({ locale }: { locale: Locale }) {
   const copy = termsCopy[locale];
+  const [homeLabel] = getBaseHomeContent(locale).header.navigation;
   return (
     <>
+      <StructuredData data={{ "@graph": [
+        webPageNode({ locale, path: termsPath(locale), title: copy.title, description: copy.intro }),
+        breadcrumbNode(locale, homeLabel, [{ name: copy.title, path: termsPath(locale) }]),
+      ] }} />
       <SiteHeader locale={locale} />
       <main className={styles.page}>
         <section className={styles.hero} aria-labelledby="terms-title">

@@ -13,6 +13,7 @@ import { ProductDetails } from "@/features/products/product-details";
 import styles from "@/features/products/product-details.module.css";
 import { ProductSwitcher } from "@/features/products/product-switcher";
 import { categoryPath, homePaths, productPath, productsPath, type Category, type Locale, type ProductId } from "@/i18n/config";
+import { breadcrumbNode, organizationId } from "@/lib/structured-data";
 import { getCms } from "@/services/content.service";
 import { fetchCatalog, fetchProductDetails } from "@/services/products.service";
 
@@ -30,13 +31,12 @@ export function ProductDetailsPage({ locale, id, category }: { locale: Locale; i
   const [homeLabel, productsLabel] = getBaseHomeContent(locale).header.navigation;
   const choices = catalog.products.map(({ id, title, category }) => ({ id, title, category }));
 
-  const breadcrumbItems = [
-    { "@type": "ListItem", position: 1, name: homeLabel, item: absoluteSiteUrl(homePaths[locale]) },
-    { "@type": "ListItem", position: 2, name: productsLabel, item: absoluteSiteUrl(productsPath(locale)) },
+  const crumbs = [
+    { name: productsLabel, path: productsPath(locale) },
     ...(categoryCard && activeCategory
-      ? [{ "@type": "ListItem", position: 3, name: categoryCard.title, item: absoluteSiteUrl(categoryPath(locale, activeCategory)) }]
+      ? [{ name: categoryCard.title, path: categoryPath(locale, activeCategory) }]
       : []),
-    { "@type": "ListItem", position: categoryCard && activeCategory ? 4 : 3, name: product.title, item: absoluteSiteUrl(productPath(locale, id, activeCategory)) },
+    { name: product.title, path: productPath(locale, id, activeCategory) },
   ];
 
   return (
@@ -48,13 +48,12 @@ export function ProductDetailsPage({ locale, id, category }: { locale: Locale; i
           description: product.copy.description,
           url: absoluteSiteUrl(productPath(locale, id, activeCategory)),
           image: absoluteSiteUrl(typeof catalogItem.image === "string" ? catalogItem.image : catalogItem.image.src),
+          brand: { "@id": organizationId() },
+          manufacturer: { "@id": organizationId() },
           category: categoryCard?.title,
           additionalProperty: facts.length ? facts.map(({ name, value }) => ({ "@type": "PropertyValue", name, value })) : undefined,
         },
-        {
-          "@type": "BreadcrumbList",
-          itemListElement: breadcrumbItems,
-        },
+        breadcrumbNode(locale, homeLabel, crumbs),
       ] }} />}
       <SiteHeader locale={locale} view="product" slug={id} category={activeCategory} />
       <main>

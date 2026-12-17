@@ -3,14 +3,18 @@ import Link from "next/link";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { MotionReveal } from "@/components/ui/MotionReveal";
+import { StructuredData } from "@/components/ui/StructuredData";
 import { generalEnquiryPlaceholder, getContactCopy } from "@/data/contact";
+import { getBaseHomeContent } from "@/data/home-localized";
 import { enquiryText } from "@/data/product-details";
+import { seoCopy } from "@/data/seo";
 import { getFooterContent } from "@/data/site";
 import { bricolage } from "@/features/home/home-fonts";
 import styles from "@/features/contact/contact.module.css";
 import { ContactEnquiry } from "@/features/contact/contact-enquiry";
 import { ContactBanner } from "@/features/home/contact-banner";
-import { enquiryPath, type EnquiryKind, type Locale } from "@/i18n/config";
+import { contactPath, enquiryPath, type EnquiryKind, type Locale } from "@/i18n/config";
+import { breadcrumbNode, webPageNode } from "@/lib/structured-data";
 import { contentText, enquiryRecipient, getCms } from "@/services/content.service";
 import { fetchCatalog, fetchProductDetails } from "@/services/products.service";
 
@@ -48,8 +52,15 @@ export function ContactPage({ locale, kind, productId }: { locale: Locale; kind:
     { icon: "phone", title: copy.phone, lines: [copy.phoneNote] },
   ];
 
+  const [homeLabel, , , , contactLabel] = getBaseHomeContent(locale).header.navigation;
+  const [seoTitle, seoDescription] = seoCopy[locale].contact;
+
   return (
     <>
+      <StructuredData data={{ "@graph": [
+        webPageNode({ locale, path: contactPath(locale), title: seoTitle, description: seoDescription, type: "ContactPage" }),
+        breadcrumbNode(locale, homeLabel, [{ name: contactLabel, path: contactPath(locale) }]),
+      ] }} />
       <SiteHeader locale={locale} view="contact" enquiryKind={kind} />
       <main className={styles.page}>
         <section className={styles.hero} aria-labelledby="contact-title">

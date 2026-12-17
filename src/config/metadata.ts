@@ -4,7 +4,7 @@ import { absoluteSiteUrl, getSiteOrigin, siteName, siteShareImage } from "@/conf
 import { getCatalog } from "@/data/catalog";
 import { getJournal } from "@/data/journal";
 import { getProductSearchCopy } from "@/data/product-seo";
-import { seoCopy } from "@/data/seo";
+import { legacyHomeTitles, seoCopy } from "@/data/seo";
 import { aboutPath, categoryPath, contactPath, homePaths, journalPath, productPath, productsPath, termsPath, type Category, type JournalArticle, type Locale, type ProductId } from "@/i18n/config";
 import { ensureCmsLoaded } from "@/lib/cms-server";
 
@@ -40,9 +40,15 @@ function pageMetadata({
 
   return {
     metadataBase: new URL(getSiteOrigin()),
+    applicationName: siteName,
     title,
     description,
     keywords: [...new Set(keywords.filter(Boolean))],
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+    },
     alternates: { canonical, languages },
     openGraph: {
       type: isArticle ? "article" : "website", url: canonical, siteName, title, description,
@@ -56,11 +62,13 @@ function pageMetadata({
 export async function getHomeMetadata(locale: Locale): Promise<Metadata> {
   const { seo, media } = await ensureCmsLoaded();
   const copy = seoCopy[locale];
+  const storedTitle = seo.title[locale]?.trim();
+  const title = !storedTitle || storedTitle === legacyHomeTitles[locale] ? copy.home[0] : storedTitle;
   return pageMetadata({
     locale, page: (lang) => homePaths[lang],
-    title: seo.title[locale]?.trim() || copy.home[0],
+    title,
     description: seo.description[locale]?.trim() || copy.home[1],
-    keywords: [...(seo.keywords[locale] ?? "").split(/[,،\n]/).map((term) => term.trim()), ...copy.keywords],
+    keywords: [siteName, ...(seo.keywords[locale] ?? "").split(/[,،\n]/).map((term) => term.trim()), ...copy.keywords],
     image: media.hero,
   });
 }

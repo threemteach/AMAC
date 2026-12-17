@@ -8,11 +8,13 @@ import { MotionReveal } from "@/components/ui/MotionReveal";
 import { StructuredData } from "@/components/ui/StructuredData";
 import { absoluteSiteUrl } from "@/config/site";
 import { getBaseHomeContent } from "@/data/home-localized";
+import { seoCopy } from "@/data/seo";
 import { ContactBanner } from "@/features/home/contact-banner";
 import { bricolage } from "@/features/home/home-fonts";
 import styles from "@/features/journal/journal.module.css";
 import { JournalList } from "@/features/journal/journal-list";
-import { homePaths, journalPath, type JournalArticle, type Locale } from "@/i18n/config";
+import { journalPath, type JournalArticle, type Locale } from "@/i18n/config";
+import { breadcrumbNode, organizationId, webPageNode } from "@/lib/structured-data";
 import { fetchJournal } from "@/services/journal.service";
 
 export function JournalPage({ locale, id }: { locale: Locale; id?: JournalArticle }) {
@@ -21,25 +23,31 @@ export function JournalPage({ locale, id }: { locale: Locale; id?: JournalArticl
   const article = articles.find((entry) => entry.id === id);
   if (id && !article) notFound();
   const [homeLabel, , , journalLabel] = getBaseHomeContent(locale).header.navigation;
+  const [seoTitle, seoDescription] = seoCopy[locale].journal;
+
+  const schemaGraph = article
+    ? [
+        {
+          "@type": "Article",
+          headline: article.title,
+          inLanguage: locale,
+          image: absoluteSiteUrl(article.image),
+          mainEntityOfPage: absoluteSiteUrl(journalPath(locale, article.id)),
+          publisher: { "@id": organizationId() },
+        },
+        breadcrumbNode(locale, homeLabel, [
+          { name: journalLabel, path: journalPath(locale) },
+          { name: article.title, path: journalPath(locale, article.id) },
+        ]),
+      ]
+    : [
+        webPageNode({ locale, path: journalPath(locale), title: seoTitle, description: seoDescription, type: "CollectionPage" }),
+        breadcrumbNode(locale, homeLabel, [{ name: journalLabel, path: journalPath(locale) }]),
+      ];
 
   return (
     <>
-      {article && <StructuredData data={{ "@graph": [
-        {
-          "@type": "Article", headline: article.title, inLanguage: locale,
-          image: absoluteSiteUrl(article.image),
-          mainEntityOfPage: absoluteSiteUrl(journalPath(locale, article.id)),
-          publisher: { "@id": absoluteSiteUrl("/") + "#organization" },
-        },
-        {
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: homeLabel, item: absoluteSiteUrl(homePaths[locale]) },
-            { "@type": "ListItem", position: 2, name: journalLabel, item: absoluteSiteUrl(journalPath(locale)) },
-            { "@type": "ListItem", position: 3, name: article.title, item: absoluteSiteUrl(journalPath(locale, article.id)) },
-          ],
-        },
-      ] }} />}
+      <StructuredData data={{ "@graph": schemaGraph }} />
       <SiteHeader locale={locale} view={article ? "article" : "journal"} slug={id} availableLocales={article?.locales} />
       <main>
         {article ? (
