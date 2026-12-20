@@ -4,6 +4,15 @@ import { siteEmail } from "@/config/site";
 import type { Locale } from "@/i18n/config";
 import type { ClientQuote } from "@/types/quote";
 
+const STRICT_EMAIL_REGEX = /^[^\s@<>,"'\\]+@[^\s@<>,"'\\]+\.[^\s@<>,"'\\]+$/;
+
+export function parseStrictEmail(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed || /[\s\u0000-\u001f\u007f<>]/.test(trimmed)) return null;
+  if ((trimmed.match(/@/g) ?? []).length !== 1) return null;
+  return STRICT_EMAIL_REGEX.test(trimmed) ? trimmed : null;
+}
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -100,10 +109,14 @@ export async function sendQuoteNotificationEmail(quote: ClientQuote, locale?: Lo
   const port = Number(process.env.SMTP_PORT || 465);
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
-  const to = process.env.QUOTE_RECEIVER_EMAIL?.trim() || siteEmail;
+  const to = parseStrictEmail(process.env.QUOTE_RECEIVER_EMAIL || siteEmail) || siteEmail;
+  const clientEmail = parseStrictEmail(quote.email);
 
   if (!host || !user || !pass || pass.includes("REPLACE_WITH")) {
     return { sent: false, reason: "SMTP credentials not configured" };
+  }
+  if (!clientEmail) {
+    return { sent: false, reason: "Invalid recipient email address" };
   }
 
   const transporter = nodemailer.createTransport({
@@ -130,7 +143,7 @@ export async function sendQuoteNotificationEmail(quote: ClientQuote, locale?: Lo
     transporter.sendMail({
       from: `"AMAC Group Website" <${user}>`,
       to,
-      replyTo: quote.email,
+      replyTo: { name: "", address: clientEmail },
       subject: `New Quote Request ${quote.reference} — ${quote.product || "General Enquiry"}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; color: #203b31;">
@@ -150,7 +163,7 @@ export async function sendQuoteNotificationEmail(quote: ClientQuote, locale?: Lo
     }),
     transporter.sendMail({
       from: `"AMAC Group" <${user}>`,
-      to: quote.email,
+      to: { name: "", address: clientEmail },
       replyTo: to,
       subject: reply.subject(quote.reference),
       attachments: [{

@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
-import { sendQuoteNotificationEmail } from "@/lib/mailer";
+import { parseStrictEmail, sendQuoteNotificationEmail } from "@/lib/mailer";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import type { ClientQuote, CreateQuoteInput } from "@/types/quote";
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function cleanField(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -36,7 +34,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
     }
     const name = cleanField(body.name, 180);
-    const email = cleanField(body.email, 180);
+    const email = parseStrictEmail(cleanField(body.email, 180)) ?? "";
     const company = cleanField(body.company, 180);
     const country = cleanField(body.country, 180);
     const rawProduct = cleanField(body.product, 180);
@@ -47,7 +45,7 @@ export async function POST(request: Request) {
     if (name.length < 2) {
       return NextResponse.json({ error: "Please enter your full name." }, { status: 400 });
     }
-    if (!EMAIL_REGEX.test(email)) {
+    if (!email) {
       return NextResponse.json({ error: "Please enter a valid work email address." }, { status: 400 });
     }
     if (enquiryType === "product" && !rawProduct) {
