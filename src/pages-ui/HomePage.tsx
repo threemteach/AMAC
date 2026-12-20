@@ -7,7 +7,6 @@ import { getCatalog } from "@/data/catalog";
 import { seoCopy } from "@/data/seo";
 import { ConsideredJourney } from "@/features/home/considered-journey";
 import { ContactBanner } from "@/features/home/contact-banner";
-import { FactoryProcess } from "@/features/home/factory-process";
 import { FeaturedHarvest } from "@/features/home/featured-harvest";
 import { FieldsIntro } from "@/features/home/fields-intro";
 import { HomeHero } from "@/features/home/home-hero";
@@ -91,7 +90,6 @@ export function HomePage({ locale }: { locale: Locale }) {
         <QualityConfidence locale={locale} />
         <OurStory locale={locale} />
         <ConsideredJourney locale={locale} />
-        <FactoryProcess locale={locale} />
         <ShippingRoutes locale={locale} />
         <ContactBanner locale={locale} />
       </main>
