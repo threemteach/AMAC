@@ -6,7 +6,7 @@ export const exportEmail = "exportation@amacgroup-eg.com";
 
 export function normalizeEmailTypo(value?: string | null) {
   const trimmed = value?.trim();
-  return trimmed ? trimmed.replace(/^exportaion@/i, "exportation@") : "";
+  return trimmed ? trimmed.replace(/^(?:expotation|exportaion)@/i, "exportation@") : "";
 }
 export const siteWhatsAppNumber = "+20 10 00264168";
 export const siteWhatsAppDigits = "201000264168";
