@@ -18,6 +18,7 @@ import {
   type SiteView,
 } from "@/i18n/config";
 import styles from "@/components/layout/SiteHeader.module.css";
+import { LocaleFlag } from "@/components/ui/LocaleFlag";
 
 export function LanguagePicker({ locale, view, slug, category, enquiryKind, availableLocales }: {
   locale: Locale; view: SiteView; slug?: string; category?: Category; enquiryKind?: EnquiryKind; availableLocales?: Locale[];
@@ -70,7 +71,10 @@ export function LanguagePicker({ locale, view, slug, category, enquiryKind, avai
       }}
     >
       <summary ref={trigger} className={styles.language} aria-label={localeLabels[locale].language}>
-        {languageNames[locale]}
+        <span className={styles.languageCurrent}>
+          <LocaleFlag locale={locale} />
+          <span>{languageNames[locale]}</span>
+        </span>
       </summary>
       <ul className={styles.languageOptions}>
         {(Object.keys(languageNames) as Locale[]).map((language) => (
@@ -82,7 +86,8 @@ export function LanguagePicker({ locale, view, slug, category, enquiryKind, avai
               dir={language === "ar" ? "rtl" : "ltr"}
               aria-current={language === locale ? "page" : undefined}
             >
-              {languageNames[language]}
+              <LocaleFlag locale={language} />
+              <span>{languageNames[language]}</span>
             </a>
           </li>
         ))}
