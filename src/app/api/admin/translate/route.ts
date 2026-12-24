@@ -34,6 +34,8 @@ const DOMAIN_GLOSSARY: Record<string, Partial<Record<Locale, string>>> = {
   halves: { en: "Halves", ar: "أنصاف", fr: "Moitiés", de: "Halbiert", it: "A metà", ru: "Половинки", zh: "半切" },
   diced: { en: "Diced", ar: "مكعبات", fr: "En dés", de: "Gewürfelt", it: "A cubetti", ru: "Кубиками", zh: "切丁" },
   sliced: { en: "Sliced", ar: "شرائح", fr: "Tranchées", de: "In Scheiben", it: "A fette", ru: "Ломтики", zh: "切片" },
+  bulk: { en: "Bulk", ar: "جملة", fr: "Vrac", de: "Großpackung", it: "Sfuso", ru: "Опт", zh: "散装" },
+  "bulk: 10 kg": { en: "Bulk: 10 kg", ar: "جملة: 10 كجم", fr: "Vrac : 10 kg", de: "Großpackung: 10 kg", it: "Sfuso: 10 kg", ru: "Опт: 10 кг", zh: "散装：10 千克" },
   "private label": { en: "Private label", ar: "علامة خاصة (Private Label)", fr: "Marque privée", de: "Private Label", it: "Private Label", ru: "СТМ (Private Label)", zh: "贴牌定制 (Private Label)" },
 };
 
